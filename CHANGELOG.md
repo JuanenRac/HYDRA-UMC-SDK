@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+- **The document-policy check reads the output of git as UTF-8, and the check of the copies lets the families move one at a time:** the canonical `doc_policy.py` now carries the two lines (`encoding="utf-8"`, `errors="replace"`) that the copies of the other family already hold, and `tools/sync_doc_policy.py --check` accepts, until every copy has been brought up to date, a copy without them. Writing always brings a copy to the current text.
+
 ## [0.7.8] - Root helper confirmation, model attribution, dispatcher hold and a lock of the shared tools
 
 - **The contract of the update of the whole device carries the confirmation of the root helper:** `POST /api/admin/fleet-update/apply` and `/resume` declare `planId` and `code`, `/resume` also `rollback`, and the report declares `helper`, `planId`, `totpRequired` and, per program, `previous`. The generated clients and the OpenAPI document are regenerated.

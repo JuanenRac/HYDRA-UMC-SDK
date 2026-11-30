@@ -115,12 +115,24 @@ def vendored_text(repo_name: str) -> str:
     return VENDORED_HEADER.format(name=repo_name) + "\n" + canonical_body()
 
 
+# The two lines that read the output of git as UTF-8. The copies of the URTC repositories carry them; the HYDRA-UMC copies are given them as they are
+# synchronised. Until every copy has them, `--check` accepts a copy without them too (the text this canonical file had before), so that a family that is
+# one step ahead does not turn the check red; writing always brings a copy to the current text.
+_ENCODING_LINES = '            encoding="utf-8",\n            errors="replace",\n'
+
+
+def legacy_vendored_text(repo_name: str) -> str:
+    return VENDORED_HEADER.format(name=repo_name) + "\n" + canonical_body().replace(_ENCODING_LINES, "", 1)
+
+
 def sync_one(repo: Path, check_only: bool) -> str:
     vendored_path = repo / "tools" / "_doc_policy.py"
     ci_validate_path = repo / "tools" / "ci_validate.py"
 
     new_vendored = vendored_text(repo.name)
-    vendored_changed = not vendored_path.is_file() or vendored_path.read_text(encoding="utf-8") != new_vendored
+    held = vendored_path.read_text(encoding="utf-8") if vendored_path.is_file() else None
+    accepted = {new_vendored, legacy_vendored_text(repo.name)} if check_only else {new_vendored}
+    vendored_changed = held not in accepted
 
     ci_text = ci_validate_path.read_text(encoding="utf-8")
     if IMPORT_LINE in ci_text:
