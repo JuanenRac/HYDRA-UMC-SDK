@@ -10,7 +10,7 @@
     ".github/actions/hydra-baseline/action.yml": "07c7146eeddcab37e3bb5277e811ccd35dec78a15e38add482c05b333242b077",
     ".github/workflows/dashboard-dispatch.yml": "3d5217a90b7f4ac86004ab73acb3d7b89a840a4c5ab9c60b25a4b701fa301118",
     "bump_manifest_version.py": "25cc896936eabf025810c2ee4cf81a250e6ef4a64b2d59c789859a7f2b913cb6",
-    "tools/_doc_policy.py": "c88626dafcc84b70137236ce7bea86daa109b2c556f7980c622512da5079946a",
+    "tools/_doc_policy.py": "ec50fae4c05537eb6a729d583be1856da370706971919663980d47850ac88363",
     "tools/_readme_parity.py": "1d32a1c6c7e52f0481fb8cec7f80f1e218296aa815d1edf6d897f52f6303c1f4",
     "tools/build_test.py": "a94f109778a8b2d7b4628236af11c54b2b548b396d5564ae43349ec1ff35d4bc",
     "tools/ci_validate.py": "5b00c5b5bd1e86f1140a8a61cb0e012c47178e1fa37a8e2af41296df4f66b878",
