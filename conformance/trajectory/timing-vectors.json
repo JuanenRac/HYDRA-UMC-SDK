@@ -1,0 +1,20 @@
+{
+  "description": "Shared cases of the timing check of a timed trajectory (hydra_umc_sdk.trajectory_check). Each case gives the points, the options and the findings as [index, code]; an empty list means valid.",
+  "cases": [
+    {"name": "valid joints", "points": [{"t": 0, "j1": 0.0}, {"t": 0.5, "j1": 0.1}, {"t": 1.0, "j1": 0.2}], "options": {}, "expect": []},
+    {"name": "single point", "points": [{"t": 0, "x": 1.0, "y": 2.0}], "options": {}, "expect": []},
+    {"name": "time goes back", "points": [{"t": 0, "j1": 0}, {"t": 1, "j1": 0}, {"t": 0.5, "j1": 0}], "options": {}, "expect": [[2, "time-not-increasing"]]},
+    {"name": "same time twice", "points": [{"t": 0, "j1": 0}, {"t": 0.5, "j1": 1}, {"t": 0.5, "j1": 2}], "options": {}, "expect": [[2, "zero-duration"]]},
+    {"name": "step at the minimum is refused", "points": [{"t": 0, "j1": 0}, {"t": 0.5, "j1": 0}], "options": {"min_step_s": 0.5}, "expect": [[1, "zero-duration"]]},
+    {"name": "negative start", "points": [{"t": -0.1, "j1": 0}, {"t": 1, "j1": 0}], "options": {}, "expect": [[0, "negative-time"]]},
+    {"name": "jump with one limit", "points": [{"t": 0, "j1": 0}, {"t": 0.1, "j1": 5}], "options": {"max_speed": 10}, "expect": [[1, "too-fast"]]},
+    {"name": "jump with a limit per axis", "points": [{"t": 0, "j1": 0, "j2": 0}, {"t": 1, "j1": 0.5, "j2": 3}], "options": {"max_speed": {"j1": 1, "j2": 2}}, "expect": [[1, "too-fast"]]},
+    {"name": "axis without a limit is free", "points": [{"t": 0, "j1": 0, "j2": 0}, {"t": 1, "j1": 0.5, "j2": 300}], "options": {"max_speed": {"j1": 1}}, "expect": []},
+    {"name": "mixed axes", "points": [{"t": 0, "j1": 0}, {"t": 1, "x": 0}], "options": {}, "expect": [[1, "mixed-axes"]]},
+    {"name": "point without time", "points": [{"j1": 0}], "options": {}, "expect": [[0, "bad-point"]]},
+    {"name": "not an object", "points": [[0, 1]], "options": {}, "expect": [[0, "bad-point"]]},
+    {"name": "a boolean is not a number", "points": [{"t": 0, "j1": true}], "options": {}, "expect": [[0, "not-finite"]]},
+    {"name": "empty list", "points": [], "options": {}, "expect": [[-1, "too-many-points"]]},
+    {"name": "a text is not a list", "points": "abc", "options": {}, "expect": [[-1, "not-a-list"]]}
+  ]
+}
