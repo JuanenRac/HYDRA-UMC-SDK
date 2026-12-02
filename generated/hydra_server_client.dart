@@ -1647,6 +1647,63 @@ class HydraGetOpsAgentProposalsResult {
 }
 
 /// An object of the server contract.
+class HydraGetRobotByIdGuardAbortResult {
+  const HydraGetRobotByIdGuardAbortResult({
+    required this.robotId,
+    required this.abort,
+  });
+
+  factory HydraGetRobotByIdGuardAbortResult.fromJson(Map<String, dynamic> json) => HydraGetRobotByIdGuardAbortResult(
+        robotId: (json['robotId'] as num).toInt(),
+        abort: json['abort'] == null ? null : HydraGetRobotByIdGuardAbortResultAbort.fromJson(_hydraMap(json['abort'])),
+      );
+
+  final int robotId;
+  /// The last refusal, or null.
+  final HydraGetRobotByIdGuardAbortResultAbort? abort;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['robotId'] = robotId;
+    hydraOut['abort'] = abort?.toJson();
+    return hydraOut;
+  }
+}
+
+/// The last refusal, or null.
+class HydraGetRobotByIdGuardAbortResultAbort {
+  const HydraGetRobotByIdGuardAbortResultAbort({
+    required this.code,
+    required this.index,
+    required this.detail,
+    required this.at,
+  });
+
+  factory HydraGetRobotByIdGuardAbortResultAbort.fromJson(Map<String, dynamic> json) => HydraGetRobotByIdGuardAbortResultAbort(
+        code: json['code'] as String,
+        index: (json['index'] as num).toInt(),
+        detail: json['detail'] as String,
+        at: json['at'] as String,
+      );
+
+  final String code;
+  /// The point of the path that failed.
+  final int index;
+  final String detail;
+  /// When it happened, as a date-time.
+  final String at;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['code'] = code;
+    hydraOut['index'] = index;
+    hydraOut['detail'] = detail;
+    hydraOut['at'] = at;
+    return hydraOut;
+  }
+}
+
+/// An object of the server contract.
 class HydraGetRobotByIdResult {
   const HydraGetRobotByIdResult({
     required this.robot,
@@ -7545,6 +7602,12 @@ class HydraServerClient {
     return HydraPostRobotByIdCommandResult.fromJson(_hydraMap(raw));
   }
 
+  /// GET /api/robot/{id}/guard-abort (access: user)
+  Future<HydraGetRobotByIdGuardAbortResult> getRobotByIdGuardAbort({required int id}) async {
+    final raw = await _transport(HydraRequest('GET', fillPath('/api/robot/{id}/guard-abort', {'id': id}), const <String, String>{}, null, 'user'));
+    return HydraGetRobotByIdGuardAbortResult.fromJson(_hydraMap(raw));
+  }
+
   /// POST /api/robot/{id}/heartbeat (access: user)
   Future<HydraSuccess> postRobotByIdHeartbeat({required int id}) async {
     final raw = await _transport(HydraRequest('POST', fillPath('/api/robot/{id}/heartbeat', {'id': id}), const <String, String>{}, null, 'user'));
@@ -7961,6 +8024,7 @@ const List<String> hydraClientOperations = [
   'getRobotById',
   'postRobotByIdClaim',
   'postRobotByIdCommand',
+  'getRobotByIdGuardAbort',
   'postRobotByIdHeartbeat',
   'postRobotByIdJogArm',
   'postRobotByIdRelease',

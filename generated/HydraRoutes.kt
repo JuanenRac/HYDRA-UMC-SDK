@@ -99,6 +99,7 @@ val HYDRA_ROUTES: List<HydraRoute> = listOf(
     HydraRoute("GET", "/api/robot/{id}", "user", "robot", listOf(), listOf("200", "404", "409")),
     HydraRoute("POST", "/api/robot/{id}/claim", "user", "robot", listOf(), listOf("200", "400", "404", "409", "412")),
     HydraRoute("POST", "/api/robot/{id}/command", "user", "robot", listOf(), listOf("200", "400", "403", "404", "409", "412", "423")),
+    HydraRoute("GET", "/api/robot/{id}/guard-abort", "user", "robot", listOf(), listOf("200", "404", "409")),
     HydraRoute("POST", "/api/robot/{id}/heartbeat", "user", "robot", listOf(), listOf("200", "404", "409")),
     HydraRoute("POST", "/api/robot/{id}/jog-arm", "user", "robot", listOf(), listOf("200", "400", "404", "409", "423")),
     HydraRoute("POST", "/api/robot/{id}/release", "user", "robot", listOf(), listOf("200", "400", "404", "409", "412")),

@@ -1310,6 +1310,55 @@ data class HydraGetOpsAgentProposalsResult(
 }
 
 /** An object of the server contract. */
+data class HydraGetRobotByIdGuardAbortResult(
+    val robotId: Long,
+    /** The last refusal, or null. */
+    val abort: HydraGetRobotByIdGuardAbortResultAbort?,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["robotId"] = robotId
+        jsonOut["abort"] = abort?.toJson()
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraGetRobotByIdGuardAbortResult = HydraGetRobotByIdGuardAbortResult(
+            robotId = (json["robotId"] as Number).toLong(),
+            abort = json["abort"]?.let { v0 -> HydraGetRobotByIdGuardAbortResultAbort.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
+/** The last refusal, or null. */
+data class HydraGetRobotByIdGuardAbortResultAbort(
+    val code: String,
+    /** The point of the path that failed. */
+    val index: Long,
+    val detail: String,
+    /** When it happened, as a date-time. */
+    val at: String,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["code"] = code
+        jsonOut["index"] = index
+        jsonOut["detail"] = detail
+        jsonOut["at"] = at
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraGetRobotByIdGuardAbortResultAbort = HydraGetRobotByIdGuardAbortResultAbort(
+            code = json["code"] as String,
+            index = (json["index"] as Number).toLong(),
+            detail = json["detail"] as String,
+            at = json["at"] as String,
+        )
+    }
+}
+
+/** An object of the server contract. */
 data class HydraGetRobotByIdResult(
     val robot: Map<String, Any?>,
     val revision: String,
@@ -6181,6 +6230,12 @@ class HydraServerClient(private val transport: HydraTransport) {
         return HydraPostRobotByIdCommandResult.fromJson(hydraMap(raw))
     }
 
+    /** GET /api/robot/{id}/guard-abort (access: user) */
+    suspend fun getRobotByIdGuardAbort(id: Long): HydraGetRobotByIdGuardAbortResult {
+        val raw = transport.send(HydraRequest("GET", fillPath("/api/robot/{id}/guard-abort", mapOf("id" to id)), emptyMap(), null, "user"))
+        return HydraGetRobotByIdGuardAbortResult.fromJson(hydraMap(raw))
+    }
+
     /** POST /api/robot/{id}/heartbeat (access: user) */
     suspend fun postRobotByIdHeartbeat(id: Long): HydraSuccess {
         val raw = transport.send(HydraRequest("POST", fillPath("/api/robot/{id}/heartbeat", mapOf("id" to id)), emptyMap(), null, "user"))
@@ -6603,6 +6658,7 @@ val HYDRA_CLIENT_OPERATIONS: List<String> = listOf(
     "getRobotById",
     "postRobotByIdClaim",
     "postRobotByIdCommand",
+    "getRobotByIdGuardAbort",
     "postRobotByIdHeartbeat",
     "postRobotByIdJogArm",
     "postRobotByIdRelease",
