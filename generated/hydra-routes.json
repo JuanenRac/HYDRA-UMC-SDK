@@ -1042,6 +1042,16 @@
       ]
     },
     {
+      "method": "GET",
+      "path": "/api/motion/capability",
+      "access": "user",
+      "group": "robot",
+      "query": [],
+      "statuses": [
+        "200"
+      ]
+    },
+    {
       "method": "POST",
       "path": "/api/operator/confirmations",
       "access": "user",
@@ -1245,6 +1255,22 @@
         "400",
         "404",
         "409",
+        "423"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/robot/{id}/motion",
+      "access": "user",
+      "group": "robot",
+      "query": [],
+      "statuses": [
+        "200",
+        "400",
+        "403",
+        "404",
+        "409",
+        "412",
         "423"
       ]
     },
