@@ -350,6 +350,19 @@ EXAMPLE_PAYLOADS: dict[str, dict[str, Any]] = {
     "VisibleDetections": {
         "detections": [{"label": "person", "confidence": 0.91, "age_ms": 120}]
     },
+    "MotionRequest": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {"joints": {"j1": 0, "j2": -25, "j3": 20, "j4": 0, "j5": 0, "j6": 0}},
+        "preset": "slow"
+    },
+    "MotionProfile": {
+        "schema_version": "2.0",
+        "slow": {"tcp_speed_limit_mm_s": 50, "speed_pct": 30, "accel_pct": 30, "end_tolerance": {"pos_mm": 0.5, "rot_deg": 0.5}, "end_settle_ms": 300, "stop_ramp_ms": 400, "stop_min_speed_mm_s": 2, "deadline_ms": 120000},
+        "medium": {"tcp_speed_limit_mm_s": 150, "speed_pct": 60, "accel_pct": 60, "end_tolerance": {"pos_mm": 1.0, "rot_deg": 1.0}, "end_settle_ms": 200, "stop_ramp_ms": 300, "stop_min_speed_mm_s": 5, "deadline_ms": 60000},
+        "fast": {"tcp_speed_limit_mm_s": 250, "speed_pct": 100, "accel_pct": 100, "end_tolerance": {"pos_mm": 2.0, "rot_deg": 2.0}, "end_settle_ms": 100, "stop_ramp_ms": 250, "stop_min_speed_mm_s": 10, "deadline_ms": 30000},
+        "enabled": False
+    },
     "SafetyZonesState": {
         "sdkSafetyState": {"schema_version": "1.0", "state": "SAFE_STOP", "source": "safety-zones", "timestamp_utc": "2026-01-01T00:00:00Z"},
         "reason": "arm-1 is inside the red zone",

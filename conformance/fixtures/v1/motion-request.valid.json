@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0",
+  "motion_type": "joint",
+  "target": {
+    "joints": {
+      "j1": 0,
+      "j2": -25,
+      "j3": 20,
+      "j4": 0,
+      "j5": 0,
+      "j6": 0
+    }
+  },
+  "preset": "slow",
+  "speed_pct": 40,
+  "end_tolerance": {
+    "pos_mm": 0.5,
+    "rot_deg": 0.5
+  },
+  "tcp_speed_limit_mm_s": 50,
+  "max_plans": 1,
+  "max_attempts": 1,
+  "valid_for_ms": 5000,
+  "request_id": "mv-0001"
+}

@@ -37,6 +37,8 @@ according to its use case.
 | `RobotLiveness` | Server (`GET /api/robots/liveness`) | Studio, Suite, apps, OPC UA server |
 | `RobotRoster` | Any reader of the settings of the server (adapters, gateways, tools) | Adapters, gateways, tools |
 | `VisibleDetections` | Vision node (`GET /detections`, off unless the node turns the route on) | Safety zones, server, visual servoing |
+| `MotionRequest` | Studio, Suite, apps (a declared request to move a robot, version 2.0, off by default) | Server (the motion route, declared when the server offers it) |
+| `MotionProfile` | The `motion` section of the safety file of the server (the presets a request is clipped to) | Server, Studio, Suite |
 | `ConfirmationProof` | The layer that records a human confirmation (approval of a proposal, signed result of the voice interface) | Controllers and nodes that act only on a confirmed action |
 | `ProductionEvent` | Orchestrator, bridges, robots (one finished cycle) | Production reports, Data Lake |
 | `CommandLifecycleEvent` | Server (the step a robot command reached: accepted, running, completed, failed, cancelled) | Studio, Suite, apps |
@@ -184,6 +186,29 @@ The routes of the connections (`GET /api/connections/clients` and `GET /api/conn
 ## Answers generated for the apps
 
 `python tools/make_app_fixtures.py` writes `conformance/app-fixtures/v1/server-answers.json` from the shapes of `contracts/openapi/v1/server.full.openapi.json`: for every route that names the shape of an answer, one `minimal` body (the required fields) and one `full` body (every declared field), per status code. An app replays these answers against its own models, so the inventory is the one description of the server that every client is tested with; `--check` fails when the file is not what the inventory produces, and a test proves that every body conforms to its shape.
+
+## Motion request, version 2.0 (off by default)
+
+`motion-request.schema.json` (`MotionRequest`) and `motion-profile.schema.json` (`MotionProfile`) are closed contracts of version `2.0` that live next to the version 1
+schemas in `contracts/json-schema/v1/` and change none of them. A request declares what to do (`motion_type`: `joint`, `linear`, `circular`, `jog`, `home` or
+`stop_ramp`; a `target` that has exactly the fields of the type; a `preset`; `speed_pct`, `accel_pct`; the tolerance and settle time of the arrival; the stop ramp;
+a limit of the speed of the tool center point; the number of plans and attempts; a `deadline_ms` and a `valid_for_ms`) and the machine says how far it may go:
+
+* **The values live in the safety file of the server** (`safety.json`, section `motion`): three presets, `maxPreset` (`slow` until the owner raises it), `defaultPreset`,
+  `allowedTypes` (`joint`, `jog`, `home` and `stop_ramp`; `linear` and `circular` are declared and stay off until there is a validated inverse kinematics for the model) and
+  the master switch `enabled`, false as shipped. The presets of departure are `slow` 50, `medium` 150 and `fast` 250 mm/s of the tool center point, with a hard ceiling of
+  250 that no file can raise. They are values to start from, not measured ones.
+* **A request can only tighten.** The server takes the stricter of the request and the preset for every field and answers with `effective` (what it applied) and `clipped`
+  (for each value it lowered or raised, `field`, `requested`, `applied` and `reason`). Nothing in a request raises a limit; to raise one the owner edits the safety file.
+* **A value that is not understood refuses the whole request** (an unknown version, type or preset, a field outside the contract, a number out of range, a target that is not
+  the one of the type, a request that expired). An absent field takes the value of the preset. No zero and no null means no limit: a zero is out of range.
+* **The emergency stop never goes through here.** `stop` and `stop-all` stay version 1 commands with no rate limit; `stop_ramp` is a controlled stop and a stop that arrives
+  during the ramp wins. A move that already began is never tried again: `max_attempts` only counts attempts of the planning.
+* **Off in three places.** The `enabled` switch of the safety file, the option of each client (`motionV2`) and the capability the server announces (`motion_v2`, false
+  while the first is off). A client asks for the capability first and sends no version 2.0 request unless it is true. Version 1 works exactly as before.
+* **Evidence: simulator.** The cases that every client checks the same way are in `conformance/motion/schema-vectors.json`; what the machine takes of a request is in
+  `conformance/motion/clip-vectors.json` and in `effective_motion` of the Python client. Nothing here has moved a real robot: the speed of the tool center point is an order,
+  not a measurement, and the safety chain must not trust it until it is measured.
 
 ## Kinematic data of the robot models
 

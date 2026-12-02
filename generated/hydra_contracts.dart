@@ -999,6 +999,362 @@ class MaintenanceIncident {
       };
 }
 
+class MotionProfile {
+  final String schema_version;
+  final MotionProfileSlow slow;
+  final MotionProfileMedium medium;
+  final MotionProfileFast fast;
+  final String? maxPreset;
+  final String? defaultPreset;
+  final List<String>? allowedTypes;
+  final bool? enabled;
+  const MotionProfile({required this.schema_version, required this.slow, required this.medium, required this.fast, this.maxPreset, this.defaultPreset, this.allowedTypes, this.enabled});
+  factory MotionProfile.fromJson(Map<String, dynamic> json) => MotionProfile(
+        schema_version: json["schema_version"] as String,
+        slow: MotionProfileSlow.fromJson(Map<String, dynamic>.from(json["slow"] as Map)),
+        medium: MotionProfileMedium.fromJson(Map<String, dynamic>.from(json["medium"] as Map)),
+        fast: MotionProfileFast.fromJson(Map<String, dynamic>.from(json["fast"] as Map)),
+        maxPreset: json["maxPreset"] == null ? null : json["maxPreset"] as String,
+        defaultPreset: json["defaultPreset"] == null ? null : json["defaultPreset"] as String,
+        allowedTypes: json["allowedTypes"] == null ? null : (json["allowedTypes"] as List).map((e0) => e0 as String).toList(),
+        enabled: json["enabled"] == null ? null : json["enabled"] as bool,
+      );
+  Map<String, dynamic> toJson() => {
+        "schema_version": schema_version,
+        "slow": slow.toJson(),
+        "medium": medium.toJson(),
+        "fast": fast.toJson(),
+        if (maxPreset != null) "maxPreset": maxPreset,
+        if (defaultPreset != null) "defaultPreset": defaultPreset,
+        if (allowedTypes != null) "allowedTypes": allowedTypes,
+        if (enabled != null) "enabled": enabled,
+      };
+}
+
+class MotionProfileSlow {
+  final double tcp_speed_limit_mm_s;
+  final double speed_pct;
+  final double accel_pct;
+  final MotionProfileSlowEndTolerance end_tolerance;
+  final int end_settle_ms;
+  final int stop_ramp_ms;
+  final double stop_min_speed_mm_s;
+  final int deadline_ms;
+  const MotionProfileSlow({required this.tcp_speed_limit_mm_s, required this.speed_pct, required this.accel_pct, required this.end_tolerance, required this.end_settle_ms, required this.stop_ramp_ms, required this.stop_min_speed_mm_s, required this.deadline_ms});
+  factory MotionProfileSlow.fromJson(Map<String, dynamic> json) => MotionProfileSlow(
+        tcp_speed_limit_mm_s: (json["tcp_speed_limit_mm_s"] as num).toDouble(),
+        speed_pct: (json["speed_pct"] as num).toDouble(),
+        accel_pct: (json["accel_pct"] as num).toDouble(),
+        end_tolerance: MotionProfileSlowEndTolerance.fromJson(Map<String, dynamic>.from(json["end_tolerance"] as Map)),
+        end_settle_ms: (json["end_settle_ms"] as num).toInt(),
+        stop_ramp_ms: (json["stop_ramp_ms"] as num).toInt(),
+        stop_min_speed_mm_s: (json["stop_min_speed_mm_s"] as num).toDouble(),
+        deadline_ms: (json["deadline_ms"] as num).toInt(),
+      );
+  Map<String, dynamic> toJson() => {
+        "tcp_speed_limit_mm_s": tcp_speed_limit_mm_s,
+        "speed_pct": speed_pct,
+        "accel_pct": accel_pct,
+        "end_tolerance": end_tolerance.toJson(),
+        "end_settle_ms": end_settle_ms,
+        "stop_ramp_ms": stop_ramp_ms,
+        "stop_min_speed_mm_s": stop_min_speed_mm_s,
+        "deadline_ms": deadline_ms,
+      };
+}
+
+class MotionProfileSlowEndTolerance {
+  final double pos_mm;
+  final double rot_deg;
+  const MotionProfileSlowEndTolerance({required this.pos_mm, required this.rot_deg});
+  factory MotionProfileSlowEndTolerance.fromJson(Map<String, dynamic> json) => MotionProfileSlowEndTolerance(
+        pos_mm: (json["pos_mm"] as num).toDouble(),
+        rot_deg: (json["rot_deg"] as num).toDouble(),
+      );
+  Map<String, dynamic> toJson() => {
+        "pos_mm": pos_mm,
+        "rot_deg": rot_deg,
+      };
+}
+
+class MotionProfileMedium {
+  final double tcp_speed_limit_mm_s;
+  final double speed_pct;
+  final double accel_pct;
+  final MotionProfileMediumEndTolerance end_tolerance;
+  final int end_settle_ms;
+  final int stop_ramp_ms;
+  final double stop_min_speed_mm_s;
+  final int deadline_ms;
+  const MotionProfileMedium({required this.tcp_speed_limit_mm_s, required this.speed_pct, required this.accel_pct, required this.end_tolerance, required this.end_settle_ms, required this.stop_ramp_ms, required this.stop_min_speed_mm_s, required this.deadline_ms});
+  factory MotionProfileMedium.fromJson(Map<String, dynamic> json) => MotionProfileMedium(
+        tcp_speed_limit_mm_s: (json["tcp_speed_limit_mm_s"] as num).toDouble(),
+        speed_pct: (json["speed_pct"] as num).toDouble(),
+        accel_pct: (json["accel_pct"] as num).toDouble(),
+        end_tolerance: MotionProfileMediumEndTolerance.fromJson(Map<String, dynamic>.from(json["end_tolerance"] as Map)),
+        end_settle_ms: (json["end_settle_ms"] as num).toInt(),
+        stop_ramp_ms: (json["stop_ramp_ms"] as num).toInt(),
+        stop_min_speed_mm_s: (json["stop_min_speed_mm_s"] as num).toDouble(),
+        deadline_ms: (json["deadline_ms"] as num).toInt(),
+      );
+  Map<String, dynamic> toJson() => {
+        "tcp_speed_limit_mm_s": tcp_speed_limit_mm_s,
+        "speed_pct": speed_pct,
+        "accel_pct": accel_pct,
+        "end_tolerance": end_tolerance.toJson(),
+        "end_settle_ms": end_settle_ms,
+        "stop_ramp_ms": stop_ramp_ms,
+        "stop_min_speed_mm_s": stop_min_speed_mm_s,
+        "deadline_ms": deadline_ms,
+      };
+}
+
+class MotionProfileMediumEndTolerance {
+  final double pos_mm;
+  final double rot_deg;
+  const MotionProfileMediumEndTolerance({required this.pos_mm, required this.rot_deg});
+  factory MotionProfileMediumEndTolerance.fromJson(Map<String, dynamic> json) => MotionProfileMediumEndTolerance(
+        pos_mm: (json["pos_mm"] as num).toDouble(),
+        rot_deg: (json["rot_deg"] as num).toDouble(),
+      );
+  Map<String, dynamic> toJson() => {
+        "pos_mm": pos_mm,
+        "rot_deg": rot_deg,
+      };
+}
+
+class MotionProfileFast {
+  final double tcp_speed_limit_mm_s;
+  final double speed_pct;
+  final double accel_pct;
+  final MotionProfileFastEndTolerance end_tolerance;
+  final int end_settle_ms;
+  final int stop_ramp_ms;
+  final double stop_min_speed_mm_s;
+  final int deadline_ms;
+  const MotionProfileFast({required this.tcp_speed_limit_mm_s, required this.speed_pct, required this.accel_pct, required this.end_tolerance, required this.end_settle_ms, required this.stop_ramp_ms, required this.stop_min_speed_mm_s, required this.deadline_ms});
+  factory MotionProfileFast.fromJson(Map<String, dynamic> json) => MotionProfileFast(
+        tcp_speed_limit_mm_s: (json["tcp_speed_limit_mm_s"] as num).toDouble(),
+        speed_pct: (json["speed_pct"] as num).toDouble(),
+        accel_pct: (json["accel_pct"] as num).toDouble(),
+        end_tolerance: MotionProfileFastEndTolerance.fromJson(Map<String, dynamic>.from(json["end_tolerance"] as Map)),
+        end_settle_ms: (json["end_settle_ms"] as num).toInt(),
+        stop_ramp_ms: (json["stop_ramp_ms"] as num).toInt(),
+        stop_min_speed_mm_s: (json["stop_min_speed_mm_s"] as num).toDouble(),
+        deadline_ms: (json["deadline_ms"] as num).toInt(),
+      );
+  Map<String, dynamic> toJson() => {
+        "tcp_speed_limit_mm_s": tcp_speed_limit_mm_s,
+        "speed_pct": speed_pct,
+        "accel_pct": accel_pct,
+        "end_tolerance": end_tolerance.toJson(),
+        "end_settle_ms": end_settle_ms,
+        "stop_ramp_ms": stop_ramp_ms,
+        "stop_min_speed_mm_s": stop_min_speed_mm_s,
+        "deadline_ms": deadline_ms,
+      };
+}
+
+class MotionProfileFastEndTolerance {
+  final double pos_mm;
+  final double rot_deg;
+  const MotionProfileFastEndTolerance({required this.pos_mm, required this.rot_deg});
+  factory MotionProfileFastEndTolerance.fromJson(Map<String, dynamic> json) => MotionProfileFastEndTolerance(
+        pos_mm: (json["pos_mm"] as num).toDouble(),
+        rot_deg: (json["rot_deg"] as num).toDouble(),
+      );
+  Map<String, dynamic> toJson() => {
+        "pos_mm": pos_mm,
+        "rot_deg": rot_deg,
+      };
+}
+
+class MotionRequest {
+  final String schema_version;
+  final String motion_type;
+  final MotionRequestTarget target;
+  final String? preset;
+  final double? speed_pct;
+  final double? accel_pct;
+  final MotionRequestEndTolerance? end_tolerance;
+  final int? end_settle_ms;
+  final int? stop_ramp_ms;
+  final double? stop_min_speed_mm_s;
+  final double? tcp_speed_limit_mm_s;
+  final int? max_plans;
+  final int? max_attempts;
+  final int? deadline_ms;
+  final int? valid_for_ms;
+  final String? request_id;
+  final int? seq;
+  final bool? dry_run;
+  const MotionRequest({required this.schema_version, required this.motion_type, required this.target, this.preset, this.speed_pct, this.accel_pct, this.end_tolerance, this.end_settle_ms, this.stop_ramp_ms, this.stop_min_speed_mm_s, this.tcp_speed_limit_mm_s, this.max_plans, this.max_attempts, this.deadline_ms, this.valid_for_ms, this.request_id, this.seq, this.dry_run});
+  factory MotionRequest.fromJson(Map<String, dynamic> json) => MotionRequest(
+        schema_version: json["schema_version"] as String,
+        motion_type: json["motion_type"] as String,
+        target: MotionRequestTarget.fromJson(Map<String, dynamic>.from(json["target"] as Map)),
+        preset: json["preset"] == null ? null : json["preset"] as String,
+        speed_pct: json["speed_pct"] == null ? null : (json["speed_pct"] as num).toDouble(),
+        accel_pct: json["accel_pct"] == null ? null : (json["accel_pct"] as num).toDouble(),
+        end_tolerance: json["end_tolerance"] == null ? null : MotionRequestEndTolerance.fromJson(Map<String, dynamic>.from(json["end_tolerance"] as Map)),
+        end_settle_ms: json["end_settle_ms"] == null ? null : (json["end_settle_ms"] as num).toInt(),
+        stop_ramp_ms: json["stop_ramp_ms"] == null ? null : (json["stop_ramp_ms"] as num).toInt(),
+        stop_min_speed_mm_s: json["stop_min_speed_mm_s"] == null ? null : (json["stop_min_speed_mm_s"] as num).toDouble(),
+        tcp_speed_limit_mm_s: json["tcp_speed_limit_mm_s"] == null ? null : (json["tcp_speed_limit_mm_s"] as num).toDouble(),
+        max_plans: json["max_plans"] == null ? null : (json["max_plans"] as num).toInt(),
+        max_attempts: json["max_attempts"] == null ? null : (json["max_attempts"] as num).toInt(),
+        deadline_ms: json["deadline_ms"] == null ? null : (json["deadline_ms"] as num).toInt(),
+        valid_for_ms: json["valid_for_ms"] == null ? null : (json["valid_for_ms"] as num).toInt(),
+        request_id: json["request_id"] == null ? null : json["request_id"] as String,
+        seq: json["seq"] == null ? null : (json["seq"] as num).toInt(),
+        dry_run: json["dry_run"] == null ? null : json["dry_run"] as bool,
+      );
+  Map<String, dynamic> toJson() => {
+        "schema_version": schema_version,
+        "motion_type": motion_type,
+        "target": target.toJson(),
+        if (preset != null) "preset": preset,
+        if (speed_pct != null) "speed_pct": speed_pct,
+        if (accel_pct != null) "accel_pct": accel_pct,
+        if (end_tolerance != null) "end_tolerance": end_tolerance!.toJson(),
+        if (end_settle_ms != null) "end_settle_ms": end_settle_ms,
+        if (stop_ramp_ms != null) "stop_ramp_ms": stop_ramp_ms,
+        if (stop_min_speed_mm_s != null) "stop_min_speed_mm_s": stop_min_speed_mm_s,
+        if (tcp_speed_limit_mm_s != null) "tcp_speed_limit_mm_s": tcp_speed_limit_mm_s,
+        if (max_plans != null) "max_plans": max_plans,
+        if (max_attempts != null) "max_attempts": max_attempts,
+        if (deadline_ms != null) "deadline_ms": deadline_ms,
+        if (valid_for_ms != null) "valid_for_ms": valid_for_ms,
+        if (request_id != null) "request_id": request_id,
+        if (seq != null) "seq": seq,
+        if (dry_run != null) "dry_run": dry_run,
+      };
+}
+
+class MotionRequestTarget {
+  final MotionRequestTargetJoints? joints;
+  final MotionRequestTargetPose? pose;
+  final MotionRequestTargetVia? via;
+  final String? axis;
+  final double? amount;
+  final bool? absolute;
+  const MotionRequestTarget({this.joints, this.pose, this.via, this.axis, this.amount, this.absolute});
+  factory MotionRequestTarget.fromJson(Map<String, dynamic> json) => MotionRequestTarget(
+        joints: json["joints"] == null ? null : MotionRequestTargetJoints.fromJson(Map<String, dynamic>.from(json["joints"] as Map)),
+        pose: json["pose"] == null ? null : MotionRequestTargetPose.fromJson(Map<String, dynamic>.from(json["pose"] as Map)),
+        via: json["via"] == null ? null : MotionRequestTargetVia.fromJson(Map<String, dynamic>.from(json["via"] as Map)),
+        axis: json["axis"] == null ? null : json["axis"] as String,
+        amount: json["amount"] == null ? null : (json["amount"] as num).toDouble(),
+        absolute: json["absolute"] == null ? null : json["absolute"] as bool,
+      );
+  Map<String, dynamic> toJson() => {
+        if (joints != null) "joints": joints!.toJson(),
+        if (pose != null) "pose": pose!.toJson(),
+        if (via != null) "via": via!.toJson(),
+        if (axis != null) "axis": axis,
+        if (amount != null) "amount": amount,
+        if (absolute != null) "absolute": absolute,
+      };
+}
+
+class MotionRequestTargetJoints {
+  final double j1;
+  final double j2;
+  final double j3;
+  final double j4;
+  final double j5;
+  final double j6;
+  const MotionRequestTargetJoints({required this.j1, required this.j2, required this.j3, required this.j4, required this.j5, required this.j6});
+  factory MotionRequestTargetJoints.fromJson(Map<String, dynamic> json) => MotionRequestTargetJoints(
+        j1: (json["j1"] as num).toDouble(),
+        j2: (json["j2"] as num).toDouble(),
+        j3: (json["j3"] as num).toDouble(),
+        j4: (json["j4"] as num).toDouble(),
+        j5: (json["j5"] as num).toDouble(),
+        j6: (json["j6"] as num).toDouble(),
+      );
+  Map<String, dynamic> toJson() => {
+        "j1": j1,
+        "j2": j2,
+        "j3": j3,
+        "j4": j4,
+        "j5": j5,
+        "j6": j6,
+      };
+}
+
+class MotionRequestTargetPose {
+  final double x;
+  final double y;
+  final double z;
+  final double a;
+  final double b;
+  final double c;
+  final String frame;
+  const MotionRequestTargetPose({required this.x, required this.y, required this.z, required this.a, required this.b, required this.c, required this.frame});
+  factory MotionRequestTargetPose.fromJson(Map<String, dynamic> json) => MotionRequestTargetPose(
+        x: (json["x"] as num).toDouble(),
+        y: (json["y"] as num).toDouble(),
+        z: (json["z"] as num).toDouble(),
+        a: (json["a"] as num).toDouble(),
+        b: (json["b"] as num).toDouble(),
+        c: (json["c"] as num).toDouble(),
+        frame: json["frame"] as String,
+      );
+  Map<String, dynamic> toJson() => {
+        "x": x,
+        "y": y,
+        "z": z,
+        "a": a,
+        "b": b,
+        "c": c,
+        "frame": frame,
+      };
+}
+
+class MotionRequestTargetVia {
+  final double x;
+  final double y;
+  final double z;
+  final double a;
+  final double b;
+  final double c;
+  final String frame;
+  const MotionRequestTargetVia({required this.x, required this.y, required this.z, required this.a, required this.b, required this.c, required this.frame});
+  factory MotionRequestTargetVia.fromJson(Map<String, dynamic> json) => MotionRequestTargetVia(
+        x: (json["x"] as num).toDouble(),
+        y: (json["y"] as num).toDouble(),
+        z: (json["z"] as num).toDouble(),
+        a: (json["a"] as num).toDouble(),
+        b: (json["b"] as num).toDouble(),
+        c: (json["c"] as num).toDouble(),
+        frame: json["frame"] as String,
+      );
+  Map<String, dynamic> toJson() => {
+        "x": x,
+        "y": y,
+        "z": z,
+        "a": a,
+        "b": b,
+        "c": c,
+        "frame": frame,
+      };
+}
+
+class MotionRequestEndTolerance {
+  final double pos_mm;
+  final double rot_deg;
+  const MotionRequestEndTolerance({required this.pos_mm, required this.rot_deg});
+  factory MotionRequestEndTolerance.fromJson(Map<String, dynamic> json) => MotionRequestEndTolerance(
+        pos_mm: (json["pos_mm"] as num).toDouble(),
+        rot_deg: (json["rot_deg"] as num).toDouble(),
+      );
+  Map<String, dynamic> toJson() => {
+        "pos_mm": pos_mm,
+        "rot_deg": rot_deg,
+      };
+}
+
 class NodeSnapshot {
   final String? schema_version;
   final String sourceNode;

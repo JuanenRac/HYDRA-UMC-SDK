@@ -345,6 +345,129 @@ data class MaintenanceIncident(
     val correlationId: String
 )
 
+data class MotionProfile(
+    val schema_version: String,
+    val slow: MotionProfileSlow,
+    val medium: MotionProfileMedium,
+    val fast: MotionProfileFast,
+    val maxPreset: String? = null,
+    val defaultPreset: String? = null,
+    val allowedTypes: List<String>? = null,
+    val enabled: Boolean? = null
+)
+
+data class MotionProfileSlow(
+    val tcp_speed_limit_mm_s: Double,
+    val speed_pct: Double,
+    val accel_pct: Double,
+    val end_tolerance: MotionProfileSlowEndTolerance,
+    val end_settle_ms: Long,
+    val stop_ramp_ms: Long,
+    val stop_min_speed_mm_s: Double,
+    val deadline_ms: Long
+)
+
+data class MotionProfileSlowEndTolerance(
+    val pos_mm: Double,
+    val rot_deg: Double
+)
+
+data class MotionProfileMedium(
+    val tcp_speed_limit_mm_s: Double,
+    val speed_pct: Double,
+    val accel_pct: Double,
+    val end_tolerance: MotionProfileMediumEndTolerance,
+    val end_settle_ms: Long,
+    val stop_ramp_ms: Long,
+    val stop_min_speed_mm_s: Double,
+    val deadline_ms: Long
+)
+
+data class MotionProfileMediumEndTolerance(
+    val pos_mm: Double,
+    val rot_deg: Double
+)
+
+data class MotionProfileFast(
+    val tcp_speed_limit_mm_s: Double,
+    val speed_pct: Double,
+    val accel_pct: Double,
+    val end_tolerance: MotionProfileFastEndTolerance,
+    val end_settle_ms: Long,
+    val stop_ramp_ms: Long,
+    val stop_min_speed_mm_s: Double,
+    val deadline_ms: Long
+)
+
+data class MotionProfileFastEndTolerance(
+    val pos_mm: Double,
+    val rot_deg: Double
+)
+
+data class MotionRequest(
+    val schema_version: String,
+    val motion_type: String,
+    val target: MotionRequestTarget,
+    val preset: String? = null,
+    val speed_pct: Double? = null,
+    val accel_pct: Double? = null,
+    val end_tolerance: MotionRequestEndTolerance? = null,
+    val end_settle_ms: Long? = null,
+    val stop_ramp_ms: Long? = null,
+    val stop_min_speed_mm_s: Double? = null,
+    val tcp_speed_limit_mm_s: Double? = null,
+    val max_plans: Long? = null,
+    val max_attempts: Long? = null,
+    val deadline_ms: Long? = null,
+    val valid_for_ms: Long? = null,
+    val request_id: String? = null,
+    val seq: Long? = null,
+    val dry_run: Boolean? = null
+)
+
+data class MotionRequestTarget(
+    val joints: MotionRequestTargetJoints? = null,
+    val pose: MotionRequestTargetPose? = null,
+    val via: MotionRequestTargetVia? = null,
+    val axis: String? = null,
+    val amount: Double? = null,
+    val absolute: Boolean? = null
+)
+
+data class MotionRequestTargetJoints(
+    val j1: Double,
+    val j2: Double,
+    val j3: Double,
+    val j4: Double,
+    val j5: Double,
+    val j6: Double
+)
+
+data class MotionRequestTargetPose(
+    val x: Double,
+    val y: Double,
+    val z: Double,
+    val a: Double,
+    val b: Double,
+    val c: Double,
+    val frame: String
+)
+
+data class MotionRequestTargetVia(
+    val x: Double,
+    val y: Double,
+    val z: Double,
+    val a: Double,
+    val b: Double,
+    val c: Double,
+    val frame: String
+)
+
+data class MotionRequestEndTolerance(
+    val pos_mm: Double,
+    val rot_deg: Double
+)
+
 data class NodeSnapshot(
     val schema_version: String? = null,
     val sourceNode: String,
