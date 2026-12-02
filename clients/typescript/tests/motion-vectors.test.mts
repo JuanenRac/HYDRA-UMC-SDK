@@ -26,6 +26,7 @@ test("the shared motion vectors get their verdict", { skip: !fs.existsSync(VECTO
   const doc = JSON.parse(fs.readFileSync(VECTORS, "utf-8")) as Record<string, { valid: Vector[]; invalid: Vector[] }>;
   for (const contract of ["MotionRequest", "MotionProfile"] as ContractName[]) {
     const set = doc[contract];
+    assert.ok(set, `${contract}: no vectors`);
     assert.ok(set.valid.length >= 4, `${contract}: too few valid vectors`);
     assert.ok(set.invalid.length >= 20, `${contract}: too few invalid vectors`);
     for (const entry of set.valid) {
