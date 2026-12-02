@@ -2397,6 +2397,34 @@ class VelocityCommand {
       };
 }
 
+class VisibleDetections {
+  final List<VisibleDetectionsDetections> detections;
+  const VisibleDetections({required this.detections});
+  factory VisibleDetections.fromJson(Map<String, dynamic> json) => VisibleDetections(
+        detections: (json["detections"] as List).map((e0) => VisibleDetectionsDetections.fromJson(Map<String, dynamic>.from(e0 as Map))).toList(),
+      );
+  Map<String, dynamic> toJson() => {
+        "detections": detections.map((e0) => e0.toJson()).toList(),
+      };
+}
+
+class VisibleDetectionsDetections {
+  final String label;
+  final double confidence;
+  final int age_ms;
+  const VisibleDetectionsDetections({required this.label, required this.confidence, required this.age_ms});
+  factory VisibleDetectionsDetections.fromJson(Map<String, dynamic> json) => VisibleDetectionsDetections(
+        label: json["label"] as String,
+        confidence: (json["confidence"] as num).toDouble(),
+        age_ms: (json["age_ms"] as num).toInt(),
+      );
+  Map<String, dynamic> toJson() => {
+        "label": label,
+        "confidence": confidence,
+        "age_ms": age_ms,
+      };
+}
+
 class VisualTargetRequest {
   final String schema_version;
   final String frame_id;

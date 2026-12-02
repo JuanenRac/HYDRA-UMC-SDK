@@ -920,6 +920,18 @@ export interface VelocityCommand {
   [extra: string]: unknown;
 }
 
+export interface VisibleDetections {
+  detections: VisibleDetectionsDetections[];
+  [extra: string]: unknown;
+}
+
+export interface VisibleDetectionsDetections {
+  label: string;
+  confidence: number;
+  age_ms: number;
+  [extra: string]: unknown;
+}
+
 export interface VisualTargetRequest {
   schema_version: "1.0";
   frame_id: string;

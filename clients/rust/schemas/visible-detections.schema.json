@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juanenrac.github.io/HYDRA-UMC-SDK/contracts/json-schema/v1/visible-detections.schema.json",
+  "title": "VisibleDetections",
+  "description": "What is in front of a camera right now and how old that knowledge is: the answer of GET /detections of a vision node (off unless the node turns the route on). It lists the detections of the newest frame only, strongest first, each with the label, the confidence and the age in milliseconds from the capture of the frame to the read; detections older than the limit of the node are not listed, so an empty list means nothing is known to be there, not that the camera sees nothing. It carries no boxes and no model identity (the DetectionFrame does). A reader that acts on it, such as the safety zones, must also treat an unreachable node, a refused read or an answer that does not validate as no knowledge, never as an all clear.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "detections"
+  ],
+  "properties": {
+    "detections": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "confidence",
+          "age_ms"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "age_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          }
+        }
+      }
+    }
+  }
+}

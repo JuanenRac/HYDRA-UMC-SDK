@@ -158,6 +158,10 @@
       "sha256": "e1e0287df41eda01ab825855e4b5e0e7bd89860074a445c82ae5f9c65131eef3"
     },
     {
+      "file": "visible-detections.schema.json",
+      "sha256": "08b802b1b241a67d9412c82e23b276bdb65aa3e89b5a1d74b6d8c8c410247817"
+    },
+    {
       "file": "visual-target-request.schema.json",
       "sha256": "f276ad113b0b9ff492fb1e83efba918ca22b1480dbaca564c461d60d83082d51"
     },

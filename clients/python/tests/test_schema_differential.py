@@ -42,6 +42,7 @@ CONTRACT_FILES = {
     "ConnectionEvent": "connection-event",
     "ConnectionClient": "connection-client",
     "ConfirmationProof": "confirmation-proof",
+    "VisibleDetections": "visible-detections",
     "ProductionEvent": "production-event",
     "EcosystemHealth": "ecosystem-health",
     "RobotLiveness": "robot-liveness",

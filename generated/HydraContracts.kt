@@ -830,6 +830,16 @@ data class VelocityCommand(
     val gate: String? = null
 )
 
+data class VisibleDetections(
+    val detections: List<VisibleDetectionsDetections>
+)
+
+data class VisibleDetectionsDetections(
+    val label: String,
+    val confidence: Double,
+    val age_ms: Long
+)
+
 data class VisualTargetRequest(
     val schema_version: String,
     val frame_id: String,

@@ -1,0 +1,9 @@
+{
+  "detections": [
+    {
+      "label": "person",
+      "confidence": 1.7,
+      "age_ms": 120
+    }
+  ]
+}

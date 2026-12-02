@@ -39,6 +39,7 @@ const CONTRACT_FIXTURE_STEM: Record<ContractName, string> = {
   ConnectionEvent: "connection-event",
   ConnectionClient: "connection-client",
   ConfirmationProof: "confirmation-proof",
+  VisibleDetections: "visible-detections",
   ProductionEvent: "production-event",
   EcosystemHealth: "ecosystem-health",
   RobotLiveness: "robot-liveness",
@@ -70,7 +71,7 @@ function readFixture(name: string): unknown {
   return JSON.parse(fs.readFileSync(path.join(FIXTURES, name), "utf-8"));
 }
 
-test("knownContracts lists all 41 real contracts", () => {
+test("knownContracts lists all 42 real contracts", () => {
   assert.deepEqual(knownContracts(), [
     "CanIds",
     "CanaryDeployResult",
@@ -111,6 +112,7 @@ test("knownContracts lists all 41 real contracts", () => {
     "TwinState",
     "UpdateManifest",
     "VelocityCommand",
+    "VisibleDetections",
     "VisualTargetRequest",
     "VlaApproval",
   ]);
