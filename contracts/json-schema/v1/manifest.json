@@ -87,7 +87,7 @@
     },
     {
       "file": "motion-request.schema.json",
-      "sha256": "58648da078f1f2b2b5bdf2c9b5aa9fe7626cbfc86c9d57e1f429a25ac45e0289"
+      "sha256": "90a93b6fa1b434bd2ec1c53c9090c2eae1c0ca6c441dda7146682fcfaad13364"
     },
     {
       "file": "node-snapshot.schema.json",
