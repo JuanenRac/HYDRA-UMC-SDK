@@ -347,6 +347,9 @@ EXAMPLE_PAYLOADS: dict[str, dict[str, Any]] = {
         "text": "SAFE_STOP: the tool left the allowed area.",
         "state": "raised"
     },
+    "VisibleDetections": {
+        "detections": [{"label": "person", "confidence": 0.91, "age_ms": 120}]
+    },
     "SafetyZonesState": {
         "sdkSafetyState": {"schema_version": "1.0", "state": "SAFE_STOP", "source": "safety-zones", "timestamp_utc": "2026-01-01T00:00:00Z"},
         "reason": "arm-1 is inside the red zone",

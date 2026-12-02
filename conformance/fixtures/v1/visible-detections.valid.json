@@ -1,0 +1,14 @@
+{
+  "detections": [
+    {
+      "label": "person",
+      "confidence": 0.91,
+      "age_ms": 120
+    },
+    {
+      "label": "box",
+      "confidence": 0.4,
+      "age_ms": 120
+    }
+  ]
+}

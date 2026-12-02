@@ -294,6 +294,7 @@ export type ContractName =
   | "ConnectionEvent"
   | "ConnectionClient"
   | "ConfirmationProof"
+  | "VisibleDetections"
   | "ProductionEvent"
   | "EcosystemHealth"
   | "RobotLiveness"

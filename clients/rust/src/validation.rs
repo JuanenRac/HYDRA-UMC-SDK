@@ -74,6 +74,7 @@ const CONTRACT_FILES: &[(&str, &str)] = &[
     ("ConnectionEvent", "connection-event.schema.json"),
     ("ConnectionClient", "connection-client.schema.json"),
     ("ConfirmationProof", "confirmation-proof.schema.json"),
+    ("VisibleDetections", "visible-detections.schema.json"),
     ("ProductionEvent", "production-event.schema.json"),
     ("EcosystemHealth", "ecosystem-health.schema.json"),
     ("RobotLiveness", "robot-liveness.schema.json"),
@@ -172,6 +173,10 @@ const SCHEMA_FILES: &[(&str, &str)] = &[
     (
         "confirmation-proof.schema.json",
         include_str!("../schemas/confirmation-proof.schema.json"),
+    ),
+    (
+        "visible-detections.schema.json",
+        include_str!("../schemas/visible-detections.schema.json"),
     ),
     (
         "production-event.schema.json",
