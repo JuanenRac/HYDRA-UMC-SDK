@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juanenrac.github.io/HYDRA-UMC-SDK/contracts/json-schema/v1/motion-request.schema.json",
+  "title": "MotionRequest",
+  "description": "A declarative request to move a robot, version 2.0. The request can only tighten what the machine configuration allows: the server clips it and answers with the values it applied. An absent field takes the value of the default preset; a value that is not understood rejects the whole request, and no zero or null means no limit. The emergency stop never goes through this contract. Off by default at the server, in every client and in the capability the server announces. The schema is closed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "motion_type",
+    "target"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0",
+      "description": "Tells this request from the version 1 command; any other value is refused."
+    },
+    "motion_type": {
+      "enum": [
+        "joint",
+        "linear",
+        "circular",
+        "jog",
+        "home",
+        "stop_ramp"
+      ],
+      "description": "What kind of move it is. stop_ramp is a controlled stop and never replaces the stop or the stop-all of version 1."
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "joints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "j1",
+            "j2",
+            "j3",
+            "j4",
+            "j5",
+            "j6"
+          ],
+          "properties": {
+            "j1": {
+              "type": "number",
+              "description": "Target angle of joint 1, in degrees."
+            },
+            "j2": {
+              "type": "number",
+              "description": "Target angle of joint 2, in degrees."
+            },
+            "j3": {
+              "type": "number",
+              "description": "Target angle of joint 3, in degrees."
+            },
+            "j4": {
+              "type": "number",
+              "description": "Target angle of joint 4, in degrees."
+            },
+            "j5": {
+              "type": "number",
+              "description": "Target angle of joint 5, in degrees."
+            },
+            "j6": {
+              "type": "number",
+              "description": "Target angle of joint 6, in degrees."
+            }
+          },
+          "description": "The six joint angles of the target; the server checks them against the limits of the model of the robot."
+        },
+        "pose": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "z",
+            "a",
+            "b",
+            "c",
+            "frame"
+          ],
+          "properties": {
+            "x": {
+              "type": "number",
+              "description": "Position along x, in millimeters."
+            },
+            "y": {
+              "type": "number",
+              "description": "Position along y, in millimeters."
+            },
+            "z": {
+              "type": "number",
+              "description": "Position along z, in millimeters."
+            },
+            "a": {
+              "type": "number",
+              "description": "Rotation about z, in degrees."
+            },
+            "b": {
+              "type": "number",
+              "description": "Rotation about y, in degrees."
+            },
+            "c": {
+              "type": "number",
+              "description": "Rotation about x, in degrees."
+            },
+            "frame": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,64}$",
+              "description": "The coordinate frame the pose is given in."
+            }
+          },
+          "description": "The target pose of a linear move, or the end pose of a circular one."
+        },
+        "via": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "z",
+            "a",
+            "b",
+            "c",
+            "frame"
+          ],
+          "properties": {
+            "x": {
+              "type": "number",
+              "description": "Position along x, in millimeters."
+            },
+            "y": {
+              "type": "number",
+              "description": "Position along y, in millimeters."
+            },
+            "z": {
+              "type": "number",
+              "description": "Position along z, in millimeters."
+            },
+            "a": {
+              "type": "number",
+              "description": "Rotation about z, in degrees."
+            },
+            "b": {
+              "type": "number",
+              "description": "Rotation about y, in degrees."
+            },
+            "c": {
+              "type": "number",
+              "description": "Rotation about x, in degrees."
+            },
+            "frame": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,64}$",
+              "description": "The coordinate frame the pose is given in."
+            }
+          },
+          "description": "The intermediate pose of a circular move."
+        },
+        "axis": {
+          "enum": [
+            "x",
+            "y",
+            "z",
+            "a",
+            "b",
+            "c"
+          ],
+          "description": "The axis of a jog."
+        },
+        "amount": {
+          "type": "number",
+          "description": "How far a jog moves; the server limits it as it does for version 1."
+        },
+        "absolute": {
+          "type": "boolean",
+          "description": "True when the amount of a jog is a position, not a distance."
+        }
+      },
+      "description": "Exactly the fields of the motion_type: joints for joint, pose for linear, via and pose for circular, axis and amount (and absolute) for jog, nothing for home and stop_ramp."
+    },
+    "preset": {
+      "enum": [
+        "slow",
+        "medium",
+        "fast",
+        "custom"
+      ],
+      "description": "The named set of limits; slow when absent. custom takes the loose values of the request, clipped to the highest preset the machine allows."
+    },
+    "speed_pct": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Percent of the speed of the preset; it can only lower it."
+    },
+    "accel_pct": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Percent of the acceleration of the preset; it can only lower it."
+    },
+    "end_tolerance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pos_mm",
+        "rot_deg"
+      ],
+      "properties": {
+        "pos_mm": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5.0,
+          "description": "Position tolerance of the arrival, in millimeters."
+        },
+        "rot_deg": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5.0,
+          "description": "Rotation tolerance of the arrival, in degrees."
+        }
+      },
+      "description": "The tolerance of the arrival; a request can only ask for one that is stricter than the preset."
+    },
+    "end_settle_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000,
+      "description": "How long the tool must stay inside the tolerance before the move counts as completed; it can only be longer than the preset."
+    },
+    "stop_ramp_ms": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 2000,
+      "description": "Duration of the controlled stop ramp; it is raised to the minimum of the machine."
+    },
+    "stop_min_speed_mm_s": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 50,
+      "description": "Speed below which the robot counts as stopped, in millimeters per second; it can only be lower than the preset."
+    },
+    "tcp_speed_limit_mm_s": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 250,
+      "description": "Limit of the speed of the tool center point, in millimeters per second; it can only be lower than the preset. Zero is refused, never unlimited."
+    },
+    "max_plans": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "How many candidate plans to evaluate; 1 means no comparison."
+    },
+    "max_attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3,
+      "description": "How many times the planning may be tried; a move that already started is never tried again."
+    },
+    "deadline_ms": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 600000,
+      "description": "Total time allowed; once over, the move is cancelled with the reason deadline."
+    },
+    "valid_for_ms": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 60000,
+      "description": "How long the request may still be acted on after it was issued; 5000 when absent."
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,64}$",
+      "description": "Correlates the request with its operation and makes a repeat harmless; the server makes one when absent."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Orders the requests of one controller, as in version 1."
+    },
+    "dry_run": {
+      "type": "boolean",
+      "description": "True to validate and plan without moving."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "motion_type": {
+            "const": "joint"
+          }
+        },
+        "required": [
+          "motion_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "target": {
+            "type": "object",
+            "required": [
+              "joints"
+            ],
+            "propertyNames": {
+              "enum": [
+                "joints"
+              ]
+            },
+            "properties": {
+              "joints": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "motion_type": {
+            "const": "linear"
+          }
+        },
+        "required": [
+          "motion_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "target": {
+            "type": "object",
+            "required": [
+              "pose"
+            ],
+            "propertyNames": {
+              "enum": [
+                "pose"
+              ]
+            },
+            "properties": {
+              "pose": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "motion_type": {
+            "const": "circular"
+          }
+        },
+        "required": [
+          "motion_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "target": {
+            "type": "object",
+            "required": [
+              "via",
+              "pose"
+            ],
+            "propertyNames": {
+              "enum": [
+                "via",
+                "pose"
+              ]
+            },
+            "properties": {
+              "via": {},
+              "pose": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "motion_type": {
+            "const": "jog"
+          }
+        },
+        "required": [
+          "motion_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "target": {
+            "type": "object",
+            "required": [
+              "axis",
+              "amount"
+            ],
+            "propertyNames": {
+              "enum": [
+                "axis",
+                "amount",
+                "absolute"
+              ]
+            },
+            "properties": {
+              "axis": {},
+              "amount": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "motion_type": {
+            "const": "home"
+          }
+        },
+        "required": [
+          "motion_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "target": {
+            "type": "object",
+            "maxProperties": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "motion_type": {
+            "const": "stop_ramp"
+          }
+        },
+        "required": [
+          "motion_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "target": {
+            "type": "object",
+            "maxProperties": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1941 @@
+{
+  "about": "Each case gives the profile of a machine and a request; `effective` is what the machine takes and `clipped` what the request asked for and did not get. A refused case is refused whole.",
+  "cases": [
+    {
+      "name": "a minimal request takes every value of the default preset",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        }
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 120000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": []
+    },
+    {
+      "name": "a request for the fast preset is lowered to the highest the machine allows",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "fast"
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "medium",
+        "limits_of": "medium",
+        "speed_pct": 60,
+        "accel_pct": 60,
+        "end_tolerance": {
+          "pos_mm": 1.0,
+          "rot_deg": 1.0
+        },
+        "end_settle_ms": 200,
+        "stop_ramp_ms": 300,
+        "stop_min_speed_mm_s": 5,
+        "tcp_speed_limit_mm_s": 150,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 60000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": [
+        {
+          "field": "preset",
+          "requested": "fast",
+          "applied": "medium",
+          "reason": "above the highest preset the machine allows"
+        }
+      ]
+    },
+    {
+      "name": "speed, acceleration and tcp limit are lowered to the ceilings of the preset",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "speed_pct": 100,
+        "accel_pct": 45,
+        "tcp_speed_limit_mm_s": 250
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 120000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": [
+        {
+          "field": "speed_pct",
+          "requested": 100,
+          "applied": 30,
+          "reason": "above the ceiling of the preset"
+        },
+        {
+          "field": "accel_pct",
+          "requested": 45,
+          "applied": 30,
+          "reason": "above the ceiling of the preset"
+        },
+        {
+          "field": "tcp_speed_limit_mm_s",
+          "requested": 250,
+          "applied": 50,
+          "reason": "above the ceiling of the preset"
+        }
+      ]
+    },
+    {
+      "name": "a lower speed than the ceiling is kept",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "speed_pct": 10,
+        "accel_pct": 20,
+        "tcp_speed_limit_mm_s": 25
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 10,
+        "accel_pct": 20,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 25,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 120000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": []
+    },
+    {
+      "name": "a looser tolerance is tightened and a stricter one is kept",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "end_tolerance": {
+          "pos_mm": 3.0,
+          "rot_deg": 0.1
+        }
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.1
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 120000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": [
+        {
+          "field": "end_tolerance.pos_mm",
+          "requested": 3.0,
+          "applied": 0.5,
+          "reason": "looser than the preset"
+        }
+      ]
+    },
+    {
+      "name": "a shorter settle is lengthened and a longer one is kept",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "end_settle_ms": 50
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 120000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": [
+        {
+          "field": "end_settle_ms",
+          "requested": 50,
+          "applied": 300,
+          "reason": "shorter than the preset"
+        }
+      ]
+    },
+    {
+      "name": "a longer settle is kept",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "end_settle_ms": 1000
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 1000,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 120000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": []
+    },
+    {
+      "name": "a stop ramp shorter than the minimum is raised to it",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "stop_ramp",
+        "target": {},
+        "stop_ramp_ms": 20
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "stop_ramp",
+        "target": {},
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 120000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": [
+        {
+          "field": "stop_ramp_ms",
+          "requested": 20,
+          "applied": 400,
+          "reason": "shorter than the minimum of the machine"
+        }
+      ]
+    },
+    {
+      "name": "a stop threshold above the preset is lowered",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "stop_min_speed_mm_s": 40
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 120000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": [
+        {
+          "field": "stop_min_speed_mm_s",
+          "requested": 40,
+          "applied": 2,
+          "reason": "above the threshold of the preset"
+        }
+      ]
+    },
+    {
+      "name": "a deadline longer than the preset is shortened",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "deadline_ms": 600000
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 120000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": [
+        {
+          "field": "deadline_ms",
+          "requested": 600000,
+          "applied": 120000,
+          "reason": "longer than the preset allows"
+        }
+      ]
+    },
+    {
+      "name": "a shorter deadline is kept",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "deadline_ms": 5000
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 5000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": []
+    },
+    {
+      "name": "custom values are clipped by the highest preset the machine allows",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "custom",
+        "tcp_speed_limit_mm_s": 200,
+        "speed_pct": 90
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "custom",
+        "limits_of": "medium",
+        "speed_pct": 60,
+        "accel_pct": 60,
+        "end_tolerance": {
+          "pos_mm": 1.0,
+          "rot_deg": 1.0
+        },
+        "end_settle_ms": 200,
+        "stop_ramp_ms": 300,
+        "stop_min_speed_mm_s": 5,
+        "tcp_speed_limit_mm_s": 150,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 60000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": [
+        {
+          "field": "speed_pct",
+          "requested": 90,
+          "applied": 60,
+          "reason": "above the ceiling of the preset"
+        },
+        {
+          "field": "tcp_speed_limit_mm_s",
+          "requested": 200,
+          "applied": 150,
+          "reason": "above the ceiling of the preset"
+        }
+      ]
+    },
+    {
+      "name": "a jog of the medium preset",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "jog",
+        "target": {
+          "axis": "x",
+          "amount": 3
+        },
+        "preset": "medium"
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "jog",
+        "target": {
+          "axis": "x",
+          "amount": 3
+        },
+        "preset": "medium",
+        "limits_of": "medium",
+        "speed_pct": 60,
+        "accel_pct": 60,
+        "end_tolerance": {
+          "pos_mm": 1.0,
+          "rot_deg": 1.0
+        },
+        "end_settle_ms": 200,
+        "stop_ramp_ms": 300,
+        "stop_min_speed_mm_s": 5,
+        "tcp_speed_limit_mm_s": 150,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 60000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": []
+    },
+    {
+      "name": "the request id, the sequence and the dry run are carried",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "request_id": "mv-9",
+        "seq": 4,
+        "dry_run": true,
+        "valid_for_ms": 2000,
+        "max_plans": 2,
+        "max_attempts": 2
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "slow",
+        "limits_of": "slow",
+        "speed_pct": 30,
+        "accel_pct": 30,
+        "end_tolerance": {
+          "pos_mm": 0.5,
+          "rot_deg": 0.5
+        },
+        "end_settle_ms": 300,
+        "stop_ramp_ms": 400,
+        "stop_min_speed_mm_s": 2,
+        "tcp_speed_limit_mm_s": 50,
+        "max_plans": 2,
+        "max_attempts": 2,
+        "deadline_ms": 120000,
+        "valid_for_ms": 2000,
+        "dry_run": true,
+        "request_id": "mv-9",
+        "seq": 4
+      },
+      "clipped": []
+    },
+    {
+      "name": "a machine that allows the fast preset",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "fast"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "fast",
+        "tcp_speed_limit_mm_s": 250
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "fast",
+        "limits_of": "fast",
+        "speed_pct": 100,
+        "accel_pct": 100,
+        "end_tolerance": {
+          "pos_mm": 2.0,
+          "rot_deg": 2.0
+        },
+        "end_settle_ms": 100,
+        "stop_ramp_ms": 250,
+        "stop_min_speed_mm_s": 10,
+        "tcp_speed_limit_mm_s": 250,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 30000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": []
+    },
+    {
+      "name": "a machine whose default preset is medium",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium",
+        "defaultPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        }
+      },
+      "effective": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "preset": "medium",
+        "limits_of": "medium",
+        "speed_pct": 60,
+        "accel_pct": 60,
+        "end_tolerance": {
+          "pos_mm": 1.0,
+          "rot_deg": 1.0
+        },
+        "end_settle_ms": 200,
+        "stop_ramp_ms": 300,
+        "stop_min_speed_mm_s": 5,
+        "tcp_speed_limit_mm_s": 150,
+        "max_plans": 1,
+        "max_attempts": 1,
+        "deadline_ms": 60000,
+        "valid_for_ms": 5000,
+        "dry_run": false
+      },
+      "clipped": []
+    }
+  ],
+  "refused": [
+    {
+      "name": "the switch is off",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": false,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "the switch is absent",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "a linear move while the type is not allowed",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "linear",
+        "target": {
+          "pose": {
+            "x": 250.0,
+            "y": 0.0,
+            "z": 180.0,
+            "a": 0.0,
+            "b": 90.0,
+            "c": 0.0,
+            "frame": "base"
+          }
+        }
+      }
+    },
+    {
+      "name": "a circular move while the type is not allowed",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "circular",
+        "target": {
+          "via": {
+            "x": 250.0,
+            "y": 0.0,
+            "z": 180.0,
+            "a": 0.0,
+            "b": 90.0,
+            "c": 0.0,
+            "frame": "base"
+          },
+          "pose": {
+            "x": 250.0,
+            "y": 0.0,
+            "z": 180.0,
+            "a": 0.0,
+            "b": 90.0,
+            "c": 0.0,
+            "frame": "base"
+          }
+        }
+      }
+    },
+    {
+      "name": "a home move on a machine that allows no type",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium",
+        "allowedTypes": []
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "home",
+        "target": {}
+      }
+    },
+    {
+      "name": "a request with a zero limit",
+      "profile": {
+        "slow": {
+          "tcp_speed_limit_mm_s": 50,
+          "speed_pct": 30,
+          "accel_pct": 30,
+          "end_tolerance": {
+            "pos_mm": 0.5,
+            "rot_deg": 0.5
+          },
+          "end_settle_ms": 300,
+          "stop_ramp_ms": 400,
+          "stop_min_speed_mm_s": 2,
+          "deadline_ms": 120000
+        },
+        "medium": {
+          "tcp_speed_limit_mm_s": 150,
+          "speed_pct": 60,
+          "accel_pct": 60,
+          "end_tolerance": {
+            "pos_mm": 1.0,
+            "rot_deg": 1.0
+          },
+          "end_settle_ms": 200,
+          "stop_ramp_ms": 300,
+          "stop_min_speed_mm_s": 5,
+          "deadline_ms": 60000
+        },
+        "fast": {
+          "tcp_speed_limit_mm_s": 250,
+          "speed_pct": 100,
+          "accel_pct": 100,
+          "end_tolerance": {
+            "pos_mm": 2.0,
+            "rot_deg": 2.0
+          },
+          "end_settle_ms": 100,
+          "stop_ramp_ms": 250,
+          "stop_min_speed_mm_s": 10,
+          "deadline_ms": 30000
+        },
+        "schema_version": "2.0",
+        "enabled": true,
+        "maxPreset": "medium"
+      },
+      "request": {
+        "schema_version": "2.0",
+        "motion_type": "joint",
+        "target": {
+          "joints": {
+            "j1": 0,
+            "j2": -25,
+            "j3": 20,
+            "j4": 0,
+            "j5": 0,
+            "j6": 0
+          }
+        },
+        "tcp_speed_limit_mm_s": 0
+      }
+    }
+  ]
+}

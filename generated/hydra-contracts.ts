@@ -378,6 +378,142 @@ export interface MaintenanceIncident {
   [extra: string]: unknown;
 }
 
+export interface MotionProfile {
+  schema_version: "2.0";
+  slow: MotionProfileSlow;
+  medium: MotionProfileMedium;
+  fast: MotionProfileFast;
+  maxPreset?: "slow" | "medium" | "fast";
+  defaultPreset?: "slow" | "medium" | "fast";
+  allowedTypes?: ("joint" | "linear" | "circular" | "jog" | "home" | "stop_ramp")[];
+  enabled?: boolean;
+  [extra: string]: unknown;
+}
+
+export interface MotionProfileSlow {
+  tcp_speed_limit_mm_s: number;
+  speed_pct: number;
+  accel_pct: number;
+  end_tolerance: MotionProfileSlowEndTolerance;
+  end_settle_ms: number;
+  stop_ramp_ms: number;
+  stop_min_speed_mm_s: number;
+  deadline_ms: number;
+  [extra: string]: unknown;
+}
+
+export interface MotionProfileSlowEndTolerance {
+  pos_mm: number;
+  rot_deg: number;
+  [extra: string]: unknown;
+}
+
+export interface MotionProfileMedium {
+  tcp_speed_limit_mm_s: number;
+  speed_pct: number;
+  accel_pct: number;
+  end_tolerance: MotionProfileMediumEndTolerance;
+  end_settle_ms: number;
+  stop_ramp_ms: number;
+  stop_min_speed_mm_s: number;
+  deadline_ms: number;
+  [extra: string]: unknown;
+}
+
+export interface MotionProfileMediumEndTolerance {
+  pos_mm: number;
+  rot_deg: number;
+  [extra: string]: unknown;
+}
+
+export interface MotionProfileFast {
+  tcp_speed_limit_mm_s: number;
+  speed_pct: number;
+  accel_pct: number;
+  end_tolerance: MotionProfileFastEndTolerance;
+  end_settle_ms: number;
+  stop_ramp_ms: number;
+  stop_min_speed_mm_s: number;
+  deadline_ms: number;
+  [extra: string]: unknown;
+}
+
+export interface MotionProfileFastEndTolerance {
+  pos_mm: number;
+  rot_deg: number;
+  [extra: string]: unknown;
+}
+
+export interface MotionRequest {
+  schema_version: "2.0";
+  motion_type: "joint" | "linear" | "circular" | "jog" | "home" | "stop_ramp";
+  target: MotionRequestTarget;
+  preset?: "slow" | "medium" | "fast" | "custom";
+  speed_pct?: number;
+  accel_pct?: number;
+  end_tolerance?: MotionRequestEndTolerance;
+  end_settle_ms?: number;
+  stop_ramp_ms?: number;
+  stop_min_speed_mm_s?: number;
+  tcp_speed_limit_mm_s?: number;
+  max_plans?: number;
+  max_attempts?: number;
+  deadline_ms?: number;
+  valid_for_ms?: number;
+  request_id?: string;
+  seq?: number;
+  dry_run?: boolean;
+  [extra: string]: unknown;
+}
+
+export interface MotionRequestTarget {
+  joints?: MotionRequestTargetJoints;
+  pose?: MotionRequestTargetPose;
+  via?: MotionRequestTargetVia;
+  axis?: "x" | "y" | "z" | "a" | "b" | "c";
+  amount?: number;
+  absolute?: boolean;
+  [extra: string]: unknown;
+}
+
+export interface MotionRequestTargetJoints {
+  j1: number;
+  j2: number;
+  j3: number;
+  j4: number;
+  j5: number;
+  j6: number;
+  [extra: string]: unknown;
+}
+
+export interface MotionRequestTargetPose {
+  x: number;
+  y: number;
+  z: number;
+  a: number;
+  b: number;
+  c: number;
+  frame: string;
+  [extra: string]: unknown;
+}
+
+export interface MotionRequestTargetVia {
+  x: number;
+  y: number;
+  z: number;
+  a: number;
+  b: number;
+  c: number;
+  frame: string;
+  [extra: string]: unknown;
+}
+
+export interface MotionRequestEndTolerance {
+  pos_mm: number;
+  rot_deg: number;
+  [extra: string]: unknown;
+}
+
 export interface NodeSnapshot {
   schema_version?: "1.0";
   sourceNode: string;

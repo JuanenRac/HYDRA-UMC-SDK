@@ -38,6 +38,8 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "TwinState": ("schema_version", "source", "frame", "timestamp_utc", "joint_states"),
     "RobotState": ("schema_version", "robot_id", "state", "updated_at_utc"),
     "VisibleDetections": ("detections",),
+    "MotionRequest": ("schema_version", "motion_type", "target"),
+    "MotionProfile": ("schema_version", "slow", "medium", "fast"),
     "ConfirmationProof": ("schema_version", "kind", "action_id", "subject_id", "operator", "approved_at_ms", "expires_at_ms", "signature"),
     "ProductionEvent": ("schema_version", "source_id", "at_utc", "good", "cycle_time_s"),
     "EcosystemHealth": ("schema_version", "generated_at_utc", "available", "summary", "services", "certificate", "warnings"),
@@ -248,6 +250,16 @@ def validate(contract: str, payload: dict[str, Any]) -> None:
         from .visible_detections import validate_visible_detections  # imported here: the module needs this module's error type
 
         validate_visible_detections(payload)
+        return
+    if contract == "MotionRequest":
+        from .motion_request import validate_motion_request  # imported here: the module needs this module's error type
+
+        validate_motion_request(payload)
+        return
+    if contract == "MotionProfile":
+        from .motion_request import validate_motion_profile  # imported here: the module needs this module's error type
+
+        validate_motion_profile(payload)
         return
     if contract == "ConfirmationProof":
         from .confirmation_proof import validate_confirmation_proof  # imported here: confirmation_proof.py needs this module's error type

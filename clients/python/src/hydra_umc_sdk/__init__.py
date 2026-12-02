@@ -65,6 +65,7 @@ from .evidence_bundle import bundle_checksum, bundle_matches_checksum, seal_bund
 from .fault_event import validate_fault_event
 from .safety_zones_state import validate_safety_zones_state
 from .visible_detections import detections_are_current, validate_visible_detections
+from .motion_request import MotionRefused, effective_motion, motion_profile_issues, motion_request_is_current, validate_motion_profile, validate_motion_request
 from .vla_approval import validate_vla_approval
 from .maintenance_agent import validate_canary_deploy_result, validate_change_proposal, validate_node_snapshot
 from .armor_alignment import DEFAULT_ALARM_TO_SAFETY, armor_alarm_to_safety_state, armor_state_to_event_envelope, armor_timestamp_ms_to_utc, utc_to_armor_timestamp_ms
@@ -188,6 +189,12 @@ __all__ = [
     "validate_safety_zones_state",
     "validate_visible_detections",
     "detections_are_current",
+    "MotionRefused",
+    "effective_motion",
+    "motion_profile_issues",
+    "motion_request_is_current",
+    "validate_motion_profile",
+    "validate_motion_request",
     "validate_vla_approval",
     "validate_evidence_bundle",
     "bundle_checksum",

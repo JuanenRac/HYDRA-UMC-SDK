@@ -61,6 +61,8 @@ const CONTRACT_FILES: Record<ContractName, string> = {
   ConnectionClient: "connection-client.schema.json",
   ConfirmationProof: "confirmation-proof.schema.json",
   VisibleDetections: "visible-detections.schema.json",
+  MotionRequest: "motion-request.schema.json",
+  MotionProfile: "motion-profile.schema.json",
   ProductionEvent: "production-event.schema.json",
   EcosystemHealth: "ecosystem-health.schema.json",
   RobotLiveness: "robot-liveness.schema.json",

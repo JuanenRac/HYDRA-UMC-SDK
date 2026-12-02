@@ -62,6 +62,8 @@ var contractFixtureFile = map[string]string{
 	"ConnectionClient":      "connection-client",
 	"ConfirmationProof":     "confirmation-proof",
 	"VisibleDetections":     "visible-detections",
+	"MotionRequest":         "motion-request",
+	"MotionProfile":         "motion-profile",
 	"ProductionEvent":       "production-event",
 	"EcosystemHealth":       "ecosystem-health",
 	"RobotLiveness":         "robot-liveness",
@@ -127,8 +129,8 @@ func TestUnknownContractIsRejected(t *testing.T) {
 
 func TestKnownContractsListsAllTwentySix(t *testing.T) {
 	names := KnownContracts()
-	if len(names) != 42 {
-		t.Fatalf("expected 42 known contracts, got %d: %v", len(names), names)
+	if len(names) != 44 {
+		t.Fatalf("expected 44 known contracts, got %d: %v", len(names), names)
 	}
 }
 

@@ -82,6 +82,14 @@
       "sha256": "474274308b3679b324019824bb1758f20216a4940b2a03dc6f756c677ee7b33c"
     },
     {
+      "file": "motion-profile.schema.json",
+      "sha256": "5867f83031e23b739e29d60f21299c721f7c281495c6f18151ad3f8ce2df43fb"
+    },
+    {
+      "file": "motion-request.schema.json",
+      "sha256": "90a93b6fa1b434bd2ec1c53c9090c2eae1c0ca6c441dda7146682fcfaad13364"
+    },
+    {
       "file": "node-snapshot.schema.json",
       "sha256": "f59b6dd1158988c98b46e731298b8f054ad2e03d2eed4898bcf2fd42c8596290"
     },

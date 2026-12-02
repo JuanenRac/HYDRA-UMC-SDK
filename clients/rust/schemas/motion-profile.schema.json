@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juanenrac.github.io/HYDRA-UMC-SDK/contracts/json-schema/v1/motion-profile.schema.json",
+  "title": "MotionProfile",
+  "description": "The presets of one machine or robot model: the limits a MotionRequest is clipped to, as the server reads them from the motion section of its safety file. Every number is a ceiling, never a target, and none of them is zero or unlimited. The master switch is off by default. The schema is closed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "slow",
+    "medium",
+    "fast"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0",
+      "description": "Any other value is refused."
+    },
+    "slow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tcp_speed_limit_mm_s",
+        "speed_pct",
+        "accel_pct",
+        "end_tolerance",
+        "end_settle_ms",
+        "stop_ramp_ms",
+        "stop_min_speed_mm_s",
+        "deadline_ms"
+      ],
+      "properties": {
+        "tcp_speed_limit_mm_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 250,
+          "description": "Ceiling of the speed of the tool center point, in millimeters per second. Never above the hard ceiling of 250."
+        },
+        "speed_pct": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Ceiling of speed_pct of a request that uses this preset."
+        },
+        "accel_pct": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Ceiling of accel_pct of a request that uses this preset."
+        },
+        "end_tolerance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pos_mm",
+            "rot_deg"
+          ],
+          "properties": {
+            "pos_mm": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 5.0,
+              "description": "Loosest position tolerance of the arrival, in millimeters."
+            },
+            "rot_deg": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 5.0,
+              "description": "Loosest rotation tolerance of the arrival, in degrees."
+            }
+          },
+          "description": "The loosest tolerance of the arrival that a request may ask for; a request can only ask for a stricter one."
+        },
+        "end_settle_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "Shortest time the tool must stay inside the tolerance before a move counts as completed."
+        },
+        "stop_ramp_ms": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000,
+          "description": "Shortest duration of a controlled stop ramp."
+        },
+        "stop_min_speed_mm_s": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 50,
+          "description": "Highest speed below which the robot counts as stopped, in millimeters per second."
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 600000,
+          "description": "Longest total time of a move of this preset."
+        }
+      }
+    },
+    "medium": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tcp_speed_limit_mm_s",
+        "speed_pct",
+        "accel_pct",
+        "end_tolerance",
+        "end_settle_ms",
+        "stop_ramp_ms",
+        "stop_min_speed_mm_s",
+        "deadline_ms"
+      ],
+      "properties": {
+        "tcp_speed_limit_mm_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 250,
+          "description": "Ceiling of the speed of the tool center point, in millimeters per second. Never above the hard ceiling of 250."
+        },
+        "speed_pct": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Ceiling of speed_pct of a request that uses this preset."
+        },
+        "accel_pct": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Ceiling of accel_pct of a request that uses this preset."
+        },
+        "end_tolerance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pos_mm",
+            "rot_deg"
+          ],
+          "properties": {
+            "pos_mm": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 5.0,
+              "description": "Loosest position tolerance of the arrival, in millimeters."
+            },
+            "rot_deg": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 5.0,
+              "description": "Loosest rotation tolerance of the arrival, in degrees."
+            }
+          },
+          "description": "The loosest tolerance of the arrival that a request may ask for; a request can only ask for a stricter one."
+        },
+        "end_settle_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "Shortest time the tool must stay inside the tolerance before a move counts as completed."
+        },
+        "stop_ramp_ms": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000,
+          "description": "Shortest duration of a controlled stop ramp."
+        },
+        "stop_min_speed_mm_s": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 50,
+          "description": "Highest speed below which the robot counts as stopped, in millimeters per second."
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 600000,
+          "description": "Longest total time of a move of this preset."
+        }
+      }
+    },
+    "fast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tcp_speed_limit_mm_s",
+        "speed_pct",
+        "accel_pct",
+        "end_tolerance",
+        "end_settle_ms",
+        "stop_ramp_ms",
+        "stop_min_speed_mm_s",
+        "deadline_ms"
+      ],
+      "properties": {
+        "tcp_speed_limit_mm_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 250,
+          "description": "Ceiling of the speed of the tool center point, in millimeters per second. Never above the hard ceiling of 250."
+        },
+        "speed_pct": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Ceiling of speed_pct of a request that uses this preset."
+        },
+        "accel_pct": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Ceiling of accel_pct of a request that uses this preset."
+        },
+        "end_tolerance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pos_mm",
+            "rot_deg"
+          ],
+          "properties": {
+            "pos_mm": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 5.0,
+              "description": "Loosest position tolerance of the arrival, in millimeters."
+            },
+            "rot_deg": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 5.0,
+              "description": "Loosest rotation tolerance of the arrival, in degrees."
+            }
+          },
+          "description": "The loosest tolerance of the arrival that a request may ask for; a request can only ask for a stricter one."
+        },
+        "end_settle_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "Shortest time the tool must stay inside the tolerance before a move counts as completed."
+        },
+        "stop_ramp_ms": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000,
+          "description": "Shortest duration of a controlled stop ramp."
+        },
+        "stop_min_speed_mm_s": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 50,
+          "description": "Highest speed below which the robot counts as stopped, in millimeters per second."
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 600000,
+          "description": "Longest total time of a move of this preset."
+        }
+      }
+    },
+    "maxPreset": {
+      "enum": [
+        "slow",
+        "medium",
+        "fast"
+      ],
+      "description": "The highest preset the machine allows; slow when absent."
+    },
+    "defaultPreset": {
+      "enum": [
+        "slow",
+        "medium",
+        "fast"
+      ],
+      "description": "The preset of a request that names none; slow when absent."
+    },
+    "allowedTypes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "joint",
+          "linear",
+          "circular",
+          "jog",
+          "home",
+          "stop_ramp"
+        ]
+      },
+      "description": "The motion types the machine accepts; joint, jog, home and stop_ramp when absent."
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "The master switch; false when absent. When false the server refuses version 2.0 requests."
+    }
+  }
+}
