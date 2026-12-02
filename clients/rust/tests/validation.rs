@@ -57,6 +57,7 @@ const CONTRACT_FIXTURE_STEM: &[(&str, &str)] = &[
     ("VelocityCommand", "velocity-command"),
     ("FrameMeta", "frame-meta"),
     ("DetectionFrame", "detection-frame"),
+    ("DetectionsBoard", "detections-board"),
     ("PoseEstimate", "pose-estimate"),
     ("JetsonStatus", "jetson-status"),
     ("MaintenanceIncident", "maintenance-incident"),
@@ -120,8 +121,8 @@ fn known_contracts_lists_all_twenty_six() {
     let names = known_contracts();
     assert_eq!(
         names.len(),
-        41,
-        "expected 41 known contracts, got {names:?}"
+        42,
+        "expected 42 known contracts, got {names:?}"
     );
 }
 

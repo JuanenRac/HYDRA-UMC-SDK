@@ -303,6 +303,7 @@ export type ContractName =
   | "VelocityCommand"
   | "FrameMeta"
   | "DetectionFrame"
+  | "DetectionsBoard"
   | "PoseEstimate"
   | "JetsonStatus"
   | "MaintenanceIncident"

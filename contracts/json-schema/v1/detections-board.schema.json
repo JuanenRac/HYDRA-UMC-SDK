@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juanenrac.github.io/HYDRA-UMC-SDK/contracts/json-schema/v1/detections-board.schema.json",
+  "title": "DetectionsBoard",
+  "description": "What the vision node answers on its short read route (off as shipped): the detections of the newest frame that are not older than the limit of the node, strongest first, each with the age of the knowledge in milliseconds. An empty list means that nothing is in front of the camera or that what the node knows is too old; a consumer that decides whether a target is visible treats an old or missing answer as not visible. The schema is closed and carries no schema_version, because the answer is the one the route already gives.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "detections"
+  ],
+  "properties": {
+    "detections": {
+      "type": "array",
+      "maxItems": 64,
+      "description": "The detections, strongest first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "confidence",
+          "age_ms"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The class name the detector gave."
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The score of the detector, 0 to 1."
+          },
+          "age_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Milliseconds from the capture of the frame to the read."
+          }
+        }
+      }
+    }
+  }
+}

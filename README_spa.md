@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-> **Comprobación de honestidad - qué funciona realmente hoy:** los cuarenta y un contratos JSON Schema v1 con un fixture válido y otro inválido cada uno, el validador de Python, el primer corte OpenAPI v1 de HYDRA-UMC-SERVER, los clientes de Go, TypeScript y Rust que aplican los mismos esquemas, las ayudas para puentes y la matriz de compatibilidad son reales y están probados en un ordenador (1329 pruebas de Python, más las suites de los otros tres clientes). Protobuf aún no se publica, la puerta de trabajos es una función de software compartida y no una función de seguridad certificada, y nada de esto se ha ejecutado en hardware real.
+> **Comprobación de honestidad - qué funciona realmente hoy:** los cuarenta y dos contratos JSON Schema v1 con un fixture válido y otro inválido cada uno, el validador de Python, el primer corte OpenAPI v1 de HYDRA-UMC-SERVER, los clientes de Go, TypeScript y Rust que aplican los mismos esquemas, las ayudas para puentes y la matriz de compatibilidad son reales y están probados en un ordenador (1329 pruebas de Python, más las suites de los otros tres clientes). Protobuf aún no se publica, la puerta de trabajos es una función de software compartida y no una función de seguridad certificada, y nada de esto se ha ejecutado en hardware real.
 
 ---
 
@@ -127,7 +127,7 @@ nunca se trate silenciosamente como utilizable; y un
 `hydra-umc-sdk-mock-server` (`mock_server.py`) que sirve un payload de
 ejemplo válido por cada contrato conocido sobre HTTP plano, para que una
 UI o un adaptador puedan desarrollarse antes de que exista hardware
-CM5/robot/MCU real. Los 41 contratos tienen al menos un accesorio de
+CM5/robot/MCU real. Los 42 contratos tienen al menos un accesorio de
 conformidad válido e inválido, verificados por la matriz de
 compatibilidad de arriba.
 
@@ -159,7 +159,7 @@ compatibilidad de arriba.
 
 | Topic o ruta | Qué lleva |
 |---|---|
-| `contracts/json-schema/v1/` | cuarenta y un contratos JSON Schema v1: capacidad, descriptor de dispositivo, sobre de evento, informe de salud, operación, manifiesto de proyecto, estado de seguridad, resultado de escenario, descubrimiento de servidor, manifiesto de actualización, cliente de conexión, evento de conexión, pose, evento de producción, estado del robot, estado del gemelo, salud del ecosistema, señal de vida del robot, evento del ciclo de vida de una orden, solicitud de objetivo visual, orden de velocidad, metadatos de fotograma, fotograma de detecciones, incidente de mantenimiento, descriptor de herramienta, estado de herramienta, instantánea de nodo, propuesta de cambio, resultado de despliegue canario, evento de fallo, paquete de evidencias, estado del Jetson, estimación de pose, lista de robots, estado de las zonas de seguridad, aprobación del VLA, cinemática, poses de articulaciones, identificadores CAN, brazos de herramienta |
+| `contracts/json-schema/v1/` | cuarenta y dos contratos JSON Schema v1: capacidad, descriptor de dispositivo, sobre de evento, informe de salud, operación, manifiesto de proyecto, estado de seguridad, resultado de escenario, descubrimiento de servidor, manifiesto de actualización, cliente de conexión, evento de conexión, pose, evento de producción, estado del robot, estado del gemelo, salud del ecosistema, señal de vida del robot, evento del ciclo de vida de una orden, solicitud de objetivo visual, orden de velocidad, metadatos de fotograma, fotograma de detecciones, incidente de mantenimiento, descriptor de herramienta, estado de herramienta, instantánea de nodo, propuesta de cambio, resultado de despliegue canario, evento de fallo, paquete de evidencias, estado del Jetson, estimación de pose, lista de robots, estado de las zonas de seguridad, aprobación del VLA, cinemática, poses de articulaciones, identificadores CAN, brazos de herramienta |
 | `contracts/openapi/v1/server.openapi.json` | el primer corte OpenAPI v1 de HYDRA-UMC-SERVER: descubrimiento, inicio de sesión, ajustes y órdenes (un subconjunto del `docs/openapi.json` del propio servidor) |
 | `contracts/ports.yaml` | el registro del puerto, la ruta de salud y la unidad systemd de cada servicio, generado por `tools/sync_ports.py` |
 | `hydra/bridges/<name>/cmd/#` | donde escucha un puente; responde en `.../<verbo>/result` |

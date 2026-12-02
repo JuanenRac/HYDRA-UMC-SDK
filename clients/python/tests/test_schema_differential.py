@@ -51,6 +51,7 @@ CONTRACT_FILES = {
     "VelocityCommand": "velocity-command",
     "FrameMeta": "frame-meta",
     "DetectionFrame": "detection-frame",
+    "DetectionsBoard": "detections-board",
     "PoseEstimate": "pose-estimate",
     "JetsonStatus": "jetson-status",
     "MaintenanceIncident": "maintenance-incident",

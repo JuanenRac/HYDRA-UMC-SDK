@@ -86,6 +86,7 @@ const CONTRACT_FILES: &[(&str, &str)] = &[
     ("VelocityCommand", "velocity-command.schema.json"),
     ("FrameMeta", "frame-meta.schema.json"),
     ("DetectionFrame", "detection-frame.schema.json"),
+    ("DetectionsBoard", "detections-board.schema.json"),
     ("PoseEstimate", "pose-estimate.schema.json"),
     ("JetsonStatus", "jetson-status.schema.json"),
     ("MaintenanceIncident", "maintenance-incident.schema.json"),
@@ -208,6 +209,10 @@ const SCHEMA_FILES: &[(&str, &str)] = &[
     (
         "detection-frame.schema.json",
         include_str!("../schemas/detection-frame.schema.json"),
+    ),
+    (
+        "detections-board.schema.json",
+        include_str!("../schemas/detections-board.schema.json"),
     ),
     (
         "pose-estimate.schema.json",

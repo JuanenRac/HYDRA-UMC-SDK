@@ -69,6 +69,7 @@ const CONTRACT_FILES: Record<ContractName, string> = {
   VelocityCommand: "velocity-command.schema.json",
   FrameMeta: "frame-meta.schema.json",
   DetectionFrame: "detection-frame.schema.json",
+  DetectionsBoard: "detections-board.schema.json",
   PoseEstimate: "pose-estimate.schema.json",
   JetsonStatus: "jetson-status.schema.json",
   MaintenanceIncident: "maintenance-incident.schema.json",

@@ -1,0 +1,9 @@
+{
+  "detections": [
+    {
+      "label": "housing",
+      "confidence": 1.5,
+      "age_ms": 120
+    }
+  ]
+}

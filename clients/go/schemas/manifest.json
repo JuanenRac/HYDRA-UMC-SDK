@@ -38,6 +38,10 @@
       "sha256": "93c2cc477fdba4c98bd2cdd114890cafcf35b9f6a994f714bfff8f05cc79c362"
     },
     {
+      "file": "detections-board.schema.json",
+      "sha256": "05d9381128ca68502f44d19d4e219e5da45b7e88e7890659f1b104280e1c4b6e"
+    },
+    {
       "file": "device-descriptor.schema.json",
       "sha256": "d82f8188b0a0d26d3fac722915823bc6af34cf1d0ee445fea85b980a1a721b09"
     },

@@ -43,6 +43,7 @@ according to its use case.
 | `VelocityCommand` | Visual servoing service | Robot controllers, Server |
 | `FrameMeta` | Vision node, vision streamer | Detection services |
 | `DetectionFrame` | Detection services (vision node, Hailo detection) | Visual servoing, Studio, Suite |
+| `DetectionsBoard` | Vision node (`GET /detections`, off as shipped: what the newest frame found, with the age of each detection) | Semantic planner (target visibility), Studio |
 | `JetsonStatus` | Jetson (the status it answers to the display interface of the H757: verdict of the safety zones, load, temperature, picture flag, uptime) | H757 display interface, Studio, Suite |
 | `PoseEstimate` | Pose estimation services (the pose of the detections of a frame) | Visual servoing, Studio, Suite |
 | `MaintenanceIncident` | Maintenance agent of a node | Development server, local technician, dashboard |

@@ -533,6 +533,34 @@ class DetectionFrameModel {
       };
 }
 
+class DetectionsBoard {
+  final List<DetectionsBoardDetections> detections;
+  const DetectionsBoard({required this.detections});
+  factory DetectionsBoard.fromJson(Map<String, dynamic> json) => DetectionsBoard(
+        detections: (json["detections"] as List).map((e0) => DetectionsBoardDetections.fromJson(Map<String, dynamic>.from(e0 as Map))).toList(),
+      );
+  Map<String, dynamic> toJson() => {
+        "detections": detections.map((e0) => e0.toJson()).toList(),
+      };
+}
+
+class DetectionsBoardDetections {
+  final String label;
+  final double confidence;
+  final int age_ms;
+  const DetectionsBoardDetections({required this.label, required this.confidence, required this.age_ms});
+  factory DetectionsBoardDetections.fromJson(Map<String, dynamic> json) => DetectionsBoardDetections(
+        label: json["label"] as String,
+        confidence: (json["confidence"] as num).toDouble(),
+        age_ms: (json["age_ms"] as num).toInt(),
+      );
+  Map<String, dynamic> toJson() => {
+        "label": label,
+        "confidence": confidence,
+        "age_ms": age_ms,
+      };
+}
+
 class DeviceDescriptor {
   final String schema_version;
   final String node_id;

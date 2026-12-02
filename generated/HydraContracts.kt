@@ -184,6 +184,16 @@ data class DetectionFrameModel(
     val pipeline_version: String
 )
 
+data class DetectionsBoard(
+    val detections: List<DetectionsBoardDetections>
+)
+
+data class DetectionsBoardDetections(
+    val label: String,
+    val confidence: Double,
+    val age_ms: Long
+)
+
 data class DeviceDescriptor(
     val schema_version: String,
     val node_id: String,

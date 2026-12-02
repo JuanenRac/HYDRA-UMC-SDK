@@ -176,6 +176,11 @@ EXAMPLE_PAYLOADS: dict[str, dict[str, Any]] = {
             }
         ]
     },
+    "DetectionsBoard": {
+        "detections": [
+            {"label": "fiducial", "confidence": 0.93, "age_ms": 120}
+        ]
+    },
     "DetectionFrame": {
         "schema_version": "1.0",
         "frame_id": "frame-0001",

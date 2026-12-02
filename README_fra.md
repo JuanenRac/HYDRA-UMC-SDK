@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-> **Vérification d'honnêteté - ce qui fonctionne réellement aujourd'hui :** les quarante et un contrats JSON Schema v1 avec une fixture valide et une invalide chacun, le validateur Python, la première tranche OpenAPI v1 de HYDRA-UMC-SERVER, les clients Go, TypeScript et Rust qui appliquent les mêmes schémas, les aides pour passerelles et la matrice de compatibilité sont réels et testés sur un ordinateur (1329 tests Python, plus les suites des trois autres clients). Protobuf n'est pas encore publié, la porte des jobs est une fonction logicielle partagée et non une fonction de sécurité certifiée, et rien ici n'a tourné sur du vrai matériel.
+> **Vérification d'honnêteté - ce qui fonctionne réellement aujourd'hui :** les quarante-deux contrats JSON Schema v1 avec une fixture valide et une invalide chacun, le validateur Python, la première tranche OpenAPI v1 de HYDRA-UMC-SERVER, les clients Go, TypeScript et Rust qui appliquent les mêmes schémas, les aides pour passerelles et la matrice de compatibilité sont réels et testés sur un ordinateur (1329 tests Python, plus les suites des trois autres clients). Protobuf n'est pas encore publié, la porte des jobs est une fonction logicielle partagée et non une fonction de sécurité certifiée, et rien ici n'a tourné sur du vrai matériel.
 
 ---
 
@@ -101,7 +101,7 @@ n'avait aucune entrée de validateur, et prouve désormais que chaque fixture
 de conformité est jugée comme son propre nom de fichier l'affirme, ainsi que les
 cas de contrat inconnu et de version de schéma incompatible.
 
-Des contrats supplémentaires ont été livrés depuis le premier jalon (41 au total)
+Des contrats supplémentaires ont été livrés depuis le premier jalon (42 au total)
 ci-dessous : un contrat public de pont vers des machines externes
 `BridgeJob`/`GateDecision` (voir
 [docs/BRIDGE_CONTRACT.md](docs/BRIDGE_CONTRACT.md)), partagé par
@@ -161,7 +161,7 @@ une invalide, vérifiées par la matrice de compatibilité ci-dessus.
 
 | Topic ou route | Ce qu'il porte |
 |---|---|
-| `contracts/json-schema/v1/` | quarante et un contrats JSON Schema v1 : capacité, descripteur d'appareil, enveloppe d'événement, rapport de santé, opération, manifeste de projet, état de sécurité, résultat de scénario, découverte de serveur, manifeste de mise à jour, client de connexion, événement de connexion, pose, événement de production, état du robot, état du jumeau, santé de l'écosystème, signe de vie du robot, événement de cycle de vie d'une commande, demande de cible visuelle, commande de vitesse, métadonnées d'image, image de détections, incident de maintenance, descripteur d'outil, état d'outil, instantané de nœud, proposition de changement, résultat de déploiement canari, événement de défaut, dossier de preuves, état du Jetson, estimation de pose, liste des robots, état des zones de sécurité, approbation du VLA, cinématique, poses articulaires, identifiants CAN, bras d'outil |
+| `contracts/json-schema/v1/` | quarante-deux contrats JSON Schema v1 : capacité, descripteur d'appareil, enveloppe d'événement, rapport de santé, opération, manifeste de projet, état de sécurité, résultat de scénario, découverte de serveur, manifeste de mise à jour, client de connexion, événement de connexion, pose, événement de production, état du robot, état du jumeau, santé de l'écosystème, signe de vie du robot, événement de cycle de vie d'une commande, demande de cible visuelle, commande de vitesse, métadonnées d'image, image de détections, incident de maintenance, descripteur d'outil, état d'outil, instantané de nœud, proposition de changement, résultat de déploiement canari, événement de défaut, dossier de preuves, état du Jetson, estimation de pose, liste des robots, état des zones de sécurité, approbation du VLA, cinématique, poses articulaires, identifiants CAN, bras d'outil |
 | `contracts/openapi/v1/server.openapi.json` | la première tranche OpenAPI v1 de HYDRA-UMC-SERVER : découverte, connexion, réglages et commandes (un sous-ensemble du `docs/openapi.json` du serveur lui-même) |
 | `contracts/ports.yaml` | le registre du port, du chemin de santé et de l'unité systemd de chaque service, produit par `tools/sync_ports.py` |
 | `hydra/bridges/<name>/cmd/#` | où une passerelle écoute ; elle répond sur `.../<verbe>/result` |

@@ -200,6 +200,18 @@ export interface DetectionFrameModel {
   [extra: string]: unknown;
 }
 
+export interface DetectionsBoard {
+  detections: DetectionsBoardDetections[];
+  [extra: string]: unknown;
+}
+
+export interface DetectionsBoardDetections {
+  label: string;
+  confidence: number;
+  age_ms: number;
+  [extra: string]: unknown;
+}
+
 export interface DeviceDescriptor {
   schema_version: "1.0";
   node_id: string;

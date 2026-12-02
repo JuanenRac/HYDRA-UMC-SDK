@@ -47,6 +47,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "VelocityCommand": ("schema_version", "vx", "vy", "vz", "wroll", "wpitch", "wyaw", "hold", "issued_at_ms", "valid_for_ms", "seq"),
     "FrameMeta": ("schema_version", "frame_id", "capture_ts_utc", "width", "height", "pixel_format"),
     "DetectionFrame": ("schema_version", "frame_id", "capture_ts_utc", "box_unit", "detections"),
+    "DetectionsBoard": ("detections",),
     "PoseEstimate": ("schema_version", "frame_id", "capture_ts_utc", "estimates"),
     "JetsonStatus": ("schema_version", "zone_level", "cpu_pct", "temperature_c", "camera_picture", "uptime_s"),
     "MaintenanceIncident": ("incidentId", "sourceNode", "detectedAt", "severity", "component", "symptom", "evidenceRefs", "redactionLevel", "requestedBy", "correlationId"),
@@ -302,6 +303,11 @@ def validate(contract: str, payload: dict[str, Any]) -> None:
         from .vision_pipeline import validate_detection_frame  # imported here: vision_pipeline.py needs this module's error type
 
         validate_detection_frame(payload)
+        return
+    if contract == "DetectionsBoard":
+        from .detections_board import validate_detections_board  # imported here: detections_board.py needs this module's error type
+
+        validate_detections_board(payload)
         return
     if contract == "PoseEstimate":
         from .vision_pipeline import validate_pose_estimate  # imported here: vision_pipeline.py needs this module's error type

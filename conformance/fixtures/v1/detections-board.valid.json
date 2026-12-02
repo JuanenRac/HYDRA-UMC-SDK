@@ -1,0 +1,14 @@
+{
+  "detections": [
+    {
+      "label": "housing",
+      "confidence": 0.93,
+      "age_ms": 120
+    },
+    {
+      "label": "fiducial",
+      "confidence": 0.41,
+      "age_ms": 120
+    }
+  ]
+}
