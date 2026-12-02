@@ -392,6 +392,214 @@
     },
     {
       "method": "post",
+      "path": "/api/robot/{id}/motion",
+      "summary": "POST /api/robot/{id}/motion",
+      "description": "Requires a signed-in account (bearer token). A MotionRequest of version 2.0 (contracts/json-schema/v1/motion-request.schema.json): the server validates it whole, clips it to the presets of its safety file (a request can only tighten, never loosen) and answers with the values it applied. Off as shipped: answers 404 with the error motion-v2-disabled until the motion section of the safety file is turned on, and a client asks GET /api/motion/capability first. The emergency stop never goes through this route.",
+      "access": "user",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": false,
+          "description": "The revision read from GET /api/robot/{id}; the command is refused (412, revision-mismatch) when the robot is no longer that version. Not applied to stop or disable.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "X-Controller-Id",
+          "in": "header",
+          "required": false,
+          "description": "The controller (one client of the account) that asks, 1 to 64 characters: letters, digits, . _ : - (the body field controllerId says the same).",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "X-Correlation-Id",
+          "in": "header",
+          "required": false,
+          "description": "A correlation id carried to the operation and its lifecycle events.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "request_body": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "schema_version",
+                "motion_type",
+                "target"
+              ],
+              "properties": {
+                "schema_version": {
+                  "type": "string",
+                  "description": "Only 2.0; any other value refuses the whole request."
+                },
+                "motion_type": {
+                  "type": "string",
+                  "description": "One of joint, linear, circular, jog, home and stop_ramp."
+                },
+                "target": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "The request was accepted. effective holds the values the server applied and clipped says, for each value that was lowered or raised to the limits of the machine, what was asked and what was applied. With dry_run nothing moved.",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean"
+              },
+              "revision": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "object"
+              },
+              "lifecycle": {
+                "type": "object"
+              },
+              "effective": {
+                "type": "object"
+              },
+              "clipped": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "requested": {
+                      "description": "What the request asked for."
+                    },
+                    "applied": {
+                      "description": "What the server took."
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "requested",
+                    "applied",
+                    "reason"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "success",
+              "revision",
+              "request_id",
+              "effective",
+              "clipped"
+            ]
+          }
+        },
+        "400": {
+          "description": "The request is refused whole: a value that is not understood, a field outside the contract, a joint outside the limits of the model, or a request that expired. Nothing moved. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "403": {
+          "description": "Signed in but not allowed. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "404": {
+          "description": "The robot is unknown, or the motion section of the safety file is off (the error motion-v2-disabled). The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "409": {
+          "description": "Conflict with the current state. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "412": {
+          "description": "The robot changed since it was read (If-Match). The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "423": {
+          "description": "The robot is disabled or the stop is latched. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/motion/capability",
+      "summary": "GET /api/motion/capability",
+      "description": "Requires a signed-in account (bearer token). Read only. Says whether the server takes motion requests of version 2.0 (the MotionRequest contract). Off as shipped: motion_v2 is false and a client must not send a version 2.0 request.",
+      "access": "user",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "The capability. motion_v2 is true only while the motion section of the safety file of the server is on; the other two fields are present only then.",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "motion_v2": {
+                "type": "boolean"
+              },
+              "allowed_types": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "joint",
+                    "linear",
+                    "circular",
+                    "jog",
+                    "home",
+                    "stop_ramp"
+                  ]
+                },
+                "description": "The motion types the machine takes."
+              },
+              "max_preset": {
+                "type": "string",
+                "enum": [
+                  "slow",
+                  "medium",
+                  "fast"
+                ],
+                "description": "The highest preset the machine allows."
+              }
+            },
+            "required": [
+              "motion_v2"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "post",
       "path": "/api/robot/{id}/heartbeat",
       "summary": "POST /api/robot/{id}/heartbeat",
       "description": "Requires a signed-in account (bearer token).",
