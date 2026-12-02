@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The contract declares the read route for the cause of the last refusal of the trajectory guard:** `GET /api/robot/{id}/guard-abort` (`contracts/sources/robot.routes.json`) answers `robotId` and `abort`, which is null or the stable `code`, the `index` of the point and the time `at`; the server answers 404 while the guard is off. The typed clients (TypeScript, Kotlin and Dart) and the route tables are generated again.
 - **A timing check for a timed trajectory, with shared vectors:** `trajectory_check.trajectory_issues` and `validate_trajectory_timing` refuse a trajectory whose time is negative, goes back or repeats, whose points carry different axes or a value that is not a finite number, that has more than 10000 points or, when a speed limit is given, that jumps faster than it; nothing is repaired. `conformance/trajectory/timing-vectors.json` holds the cases for every client, and `tests/test_trajectory_check.py` runs them plus a seeded walk over random trajectories.
 
 - **The document-policy check reads the output of git as UTF-8, and the check of the copies lets the families move one at a time:** the canonical `doc_policy.py` now carries the two lines (`encoding="utf-8"`, `errors="replace"`) that the copies of the other family already hold, and `tools/sync_doc_policy.py --check` accepts, until every copy has been brought up to date, a copy without them. Writing always brings a copy to the current text.

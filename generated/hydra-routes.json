@@ -1211,6 +1211,18 @@
       ]
     },
     {
+      "method": "GET",
+      "path": "/api/robot/{id}/guard-abort",
+      "access": "user",
+      "group": "robot",
+      "query": [],
+      "statuses": [
+        "200",
+        "404",
+        "409"
+      ]
+    },
+    {
       "method": "POST",
       "path": "/api/robot/{id}/heartbeat",
       "access": "user",

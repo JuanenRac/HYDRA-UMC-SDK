@@ -107,6 +107,7 @@ export const HYDRA_ROUTES: readonly HydraRoute[] = [
   { method: "GET", path: "/api/robot/{id}", access: "user", group: "robot", query: [], statuses: ["200", "404", "409"] },
   { method: "POST", path: "/api/robot/{id}/claim", access: "user", group: "robot", query: [], statuses: ["200", "400", "404", "409", "412"] },
   { method: "POST", path: "/api/robot/{id}/command", access: "user", group: "robot", query: [], statuses: ["200", "400", "403", "404", "409", "412", "423"] },
+  { method: "GET", path: "/api/robot/{id}/guard-abort", access: "user", group: "robot", query: [], statuses: ["200", "404", "409"] },
   { method: "POST", path: "/api/robot/{id}/heartbeat", access: "user", group: "robot", query: [], statuses: ["200", "404", "409"] },
   { method: "POST", path: "/api/robot/{id}/jog-arm", access: "user", group: "robot", query: [], statuses: ["200", "400", "404", "409", "423"] },
   { method: "POST", path: "/api/robot/{id}/release", access: "user", group: "robot", query: [], statuses: ["200", "400", "404", "409", "412"] },

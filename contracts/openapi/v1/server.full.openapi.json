@@ -9725,6 +9725,109 @@
         ]
       }
     },
+    "/api/robot/{id}/guard-abort": {
+      "get": {
+        "tags": [
+          "robot"
+        ],
+        "summary": "GET /api/robot/{id}/guard-abort",
+        "description": "Requires a signed-in account (bearer token). Read only. It exists only while the trajectory guard of the server is on (off as shipped: 404).",
+        "x-access": "user",
+        "responses": {
+          "200": {
+            "description": "Why the trajectory guard last refused or stopped the playback of the robot, or abort null when it refused nothing since the server started or since the last playback began.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "robotId": {
+                      "type": "integer"
+                    },
+                    "abort": {
+                      "description": "The last refusal, or null.",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "not-finite",
+                            "joint-out-of-range",
+                            "position-out-of-range",
+                            "start-too-far",
+                            "step-too-large",
+                            "point-unusable"
+                          ]
+                        },
+                        "index": {
+                          "type": "integer",
+                          "description": "The point of the path that failed."
+                        },
+                        "detail": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "string",
+                          "description": "When it happened, as a date-time."
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "index",
+                        "detail",
+                        "at"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "robotId",
+                    "abort"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found: the guard is off, or the robot is unknown. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with the current state. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/robot/{id}/heartbeat": {
       "post": {
         "tags": [
