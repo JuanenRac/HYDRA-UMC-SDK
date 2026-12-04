@@ -13,6 +13,7 @@
 //! `contracts/json-schema/v1/` remain the normative source.
 
 pub mod server_api;
+pub mod trajectory_check;
 pub mod types;
 pub mod validation;
 
