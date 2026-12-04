@@ -8,9 +8,9 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use hydra_umc_sdk::trajectory_check::{trajectory_issues, MaxSpeed, TrajectoryOptions};
+use hydra_umc_sdk::trajectory_check::{MaxSpeed, TrajectoryOptions, trajectory_issues};
 
 #[test]
 fn the_shared_trajectory_vectors_give_the_same_findings() {
