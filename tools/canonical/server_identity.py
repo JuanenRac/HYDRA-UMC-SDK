@@ -66,6 +66,14 @@ class Identity:
     role: str
 
 
+def _is_finite(value: int | float) -> bool:
+    """`math.isfinite`, except that an integer too large for a float is not finite instead of raising OverflowError."""
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def load_identity_key(path: str) -> bytes:
     """Read the verification key from a file. Raises ValueError (the message never holds the key).
 
@@ -126,15 +134,15 @@ def verify_token(token: str | None, key: bytes, *, now: float | None = None) -> 
     claims = _json_part(parts[1])
     moment = time.time() if now is None else now
     exp = claims.get("exp")
-    if isinstance(exp, bool) or not isinstance(exp, (int, float)) or not math.isfinite(exp):  # NaN compares false with everything: it would never expire
+    if isinstance(exp, bool) or not isinstance(exp, (int, float)) or not _is_finite(exp):  # NaN compares false with everything: it would never expire
         raise IdentityError("the token has no expiry")
     if exp <= moment:
         raise IdentityError("the token has expired")
     nbf = claims.get("nbf")
-    if nbf is not None and (isinstance(nbf, bool) or not isinstance(nbf, (int, float)) or not math.isfinite(nbf) or nbf > moment):
+    if nbf is not None and (isinstance(nbf, bool) or not isinstance(nbf, (int, float)) or not _is_finite(nbf) or nbf > moment):
         raise IdentityError("the token is not valid yet")
     iat = claims.get("iat")
-    if iat is not None and (isinstance(iat, bool) or not isinstance(iat, (int, float)) or not math.isfinite(iat) or iat > moment + IAT_SKEW_SECONDS):
+    if iat is not None and (isinstance(iat, bool) or not isinstance(iat, (int, float)) or not _is_finite(iat) or iat > moment + IAT_SKEW_SECONDS):
         raise IdentityError("the token was issued in the future")
     username, role = claims.get("username"), claims.get("role")
     if not isinstance(username, str) or not username:

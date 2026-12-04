@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The identity module of the Python services refuses a date too large for a float:** the canonical `tools/canonical/server_identity.py` refuses a token whose `exp`, `nbf` or `iat` is an integer that does not fit in a float, instead of failing with an overflow.
+
 ## [0.7.9] - Motion request contracts, vision detections and the read route of the trajectory guard
 
 - **The contract declares the routes of the motion request of version 2.0:** `POST /api/robot/{id}/motion` (the `MotionRequest` contract, answered with the values the server applied and the ones it clipped) and `GET /api/motion/capability` (`motion_v2`, false while the server has the feature off) in `contracts/sources/robot.routes.json`. The typed clients (TypeScript, Kotlin and Dart), the route tables and the app fixtures are generated again. Off by default: while off the server answers 404 with the error `motion-v2-disabled`.
