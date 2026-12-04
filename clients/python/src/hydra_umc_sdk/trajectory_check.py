@@ -34,7 +34,12 @@ CODES = ("not-a-list", "too-many-points", "bad-point", "not-finite", "mixed-axes
 
 
 def _is_number(value: Any) -> bool:
-    return type(value) in (int, float) and math.isfinite(value)
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:  # an integer too large for a float is refused, not a crash
+        return False
 
 
 def trajectory_issues(

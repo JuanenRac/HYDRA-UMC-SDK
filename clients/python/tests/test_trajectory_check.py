@@ -74,6 +74,9 @@ class SeededWalk(unittest.TestCase):
             codes = {code for index, code in trajectory_issues(broken) if index == victim}
             self.assertTrue(codes & {"zero-duration", "time-not-increasing"}, (victim, codes))
 
+    def test_an_integer_too_large_for_a_float_is_refused(self) -> None:
+        self.assertEqual(trajectory_issues([{"t": 0, "j1": 10**400}]), [(0, "not-finite")])
+
 
 if __name__ == "__main__":
     unittest.main()

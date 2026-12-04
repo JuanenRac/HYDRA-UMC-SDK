@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The timing check of a timed trajectory is in the TypeScript, Go, Rust and Dart clients too:** the same codes and limits as the Python one, checked on the shared cases of `conformance/trajectory/timing-vectors.json`.
+- **The Python timing check refuses an integer too large for a float** as `not-finite`; before, it ended with an overflow error.
 - **The identity module of the Python services refuses a date too large for a float:** the canonical `tools/canonical/server_identity.py` refuses a token whose `exp`, `nbf` or `iat` is an integer that does not fit in a float, instead of failing with an overflow.
 
 ## [0.7.9] - Motion request contracts, vision detections and the read route of the trajectory guard
