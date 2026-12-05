@@ -44,6 +44,7 @@ const List<HydraRoute> hydraRoutes = <HydraRoute>[
   HydraRoute('POST', '/api/admin/updates/manifest/check', 'admin', 'updates', <String>[], <String>['200', '400', '503']),
   HydraRoute('GET', '/api/admin/watch/release-notice', 'admin', 'watch', <String>[], <String>['200']),
   HydraRoute('GET', '/api/anomaly/verdicts', 'user', 'feeds', <String>['verdict', 'verify'], <String>['200', '400']),
+  HydraRoute('POST', '/api/assistant/tool-turn', 'user', 'operator', <String>[], <String>['200', '400', '403', '404', '502', '503']),
   HydraRoute('GET', '/api/audit', 'admin', 'audit', <String>['afterSeq', 'format', 'limit', 'robotId', 'type', 'verify'], <String>['200', '404']),
   HydraRoute('GET', '/api/bridges', 'user', 'bridges', <String>[], <String>['200', '404']),
   HydraRoute('POST', '/api/bridges/{name}/cmd/{verb}', 'user', 'bridges', <String>[], <String>['200', '202', '400', '403', '404', '409', '413', '429', '502', '503']),
