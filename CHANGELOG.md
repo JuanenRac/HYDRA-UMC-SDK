@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The tool turn of a language model is part of the server contract:** `POST /api/assistant/tool-turn` (off unless the installation switches it on) is declared with its request, its answer and its status codes, and is in the generated route table and clients.
 - **The timing check of a timed trajectory is in the TypeScript, Go, Rust and Dart clients too:** the same codes and limits as the Python one, checked on the shared cases of `conformance/trajectory/timing-vectors.json`.
 - **The Python timing check refuses an integer too large for a float** as `not-finite`; before, it ended with an overflow error.
 - **The identity module of the Python services refuses a date too large for a float:** the canonical `tools/canonical/server_identity.py` refuses a token whose `exp`, `nbf` or `iat` is an integer that does not fit in a float, instead of failing with an overflow.

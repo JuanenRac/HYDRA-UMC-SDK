@@ -399,6 +399,21 @@
       ]
     },
     {
+      "method": "POST",
+      "path": "/api/assistant/tool-turn",
+      "access": "user",
+      "group": "operator",
+      "query": [],
+      "statuses": [
+        "200",
+        "400",
+        "403",
+        "404",
+        "502",
+        "503"
+      ]
+    },
+    {
       "method": "GET",
       "path": "/api/audit",
       "access": "admin",

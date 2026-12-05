@@ -37,6 +37,7 @@ val HYDRA_ROUTES: List<HydraRoute> = listOf(
     HydraRoute("POST", "/api/admin/updates/manifest/check", "admin", "updates", listOf(), listOf("200", "400", "503")),
     HydraRoute("GET", "/api/admin/watch/release-notice", "admin", "watch", listOf(), listOf("200")),
     HydraRoute("GET", "/api/anomaly/verdicts", "user", "feeds", listOf("verdict", "verify"), listOf("200", "400")),
+    HydraRoute("POST", "/api/assistant/tool-turn", "user", "operator", listOf(), listOf("200", "400", "403", "404", "502", "503")),
     HydraRoute("GET", "/api/audit", "admin", "audit", listOf("afterSeq", "format", "limit", "robotId", "type", "verify"), listOf("200", "404")),
     HydraRoute("GET", "/api/bridges", "user", "bridges", listOf(), listOf("200", "404")),
     HydraRoute("POST", "/api/bridges/{name}/cmd/{verb}", "user", "bridges", listOf(), listOf("200", "202", "400", "403", "404", "409", "413", "429", "502", "503")),

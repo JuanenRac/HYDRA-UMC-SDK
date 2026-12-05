@@ -45,6 +45,7 @@ export const HYDRA_ROUTES: readonly HydraRoute[] = [
   { method: "POST", path: "/api/admin/updates/manifest/check", access: "admin", group: "updates", query: [], statuses: ["200", "400", "503"] },
   { method: "GET", path: "/api/admin/watch/release-notice", access: "admin", group: "watch", query: [], statuses: ["200"] },
   { method: "GET", path: "/api/anomaly/verdicts", access: "user", group: "feeds", query: ["verdict", "verify"], statuses: ["200", "400"] },
+  { method: "POST", path: "/api/assistant/tool-turn", access: "user", group: "operator", query: [], statuses: ["200", "400", "403", "404", "502", "503"] },
   { method: "GET", path: "/api/audit", access: "admin", group: "audit", query: ["afterSeq", "format", "limit", "robotId", "type", "verify"], statuses: ["200", "404"] },
   { method: "GET", path: "/api/bridges", access: "user", group: "bridges", query: [], statuses: ["200", "404"] },
   { method: "POST", path: "/api/bridges/{name}/cmd/{verb}", access: "user", group: "bridges", query: [], statuses: ["200", "202", "400", "403", "404", "409", "413", "429", "502", "503"] },
