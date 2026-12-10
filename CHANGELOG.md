@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.0.0] - Update from an uploaded file, tool turn of a language model and timing check in every client
+
+- **The table of CAN identifiers lists the command that clears a latched error of a tool head** (`CLEAR_ERROR`, 0x1B2, host to board) and says protocol version 2 of the tool head (the heads declare the bit rate of their bus), as the specification of URTC does.
 - **A consumer left behind fails the validator:** when the repositories of the family are checked out next to the SDK, `tools/ci_validate.py` fails for every file of theirs that names anything but the newest release tag (an older tag, a branch or a bare commit); the weekly workflow `Sync check` does the same with fresh copies.
 - **The server contract declares the update from an uploaded file** (`GET /api/admin/update-bundle`, `POST /api/admin/update-bundle/upload` with the file as `application/octet-stream`, `POST /api/admin/update-bundle/install`), with `UpdateBundleStatus`; the report of an update gains `source`, `bundle` and, in each program, `downgrade` and `changes`. The generated clients, route tables and recorded answers are regenerated.
 

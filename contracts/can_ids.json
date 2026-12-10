@@ -139,7 +139,7 @@
   },
   "tool_head": {
     "source": "URTC-COMMON spec/can_protocol.json",
-    "protocol_version": 1,
+    "protocol_version": 2,
     "bit_rate_bps": 1000000,
     "bus": "tool_head_downlink",
     "messages": [
@@ -371,6 +371,11 @@
       {
         "id": 432,
         "name": "ELECTROMAGNET_CMD",
+        "direction": "host_to_board"
+      },
+      {
+        "id": 434,
+        "name": "CLEAR_ERROR",
         "direction": "host_to_board"
       },
       {
