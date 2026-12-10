@@ -43,3 +43,7 @@ jobs:
           done < repos.txt
       - name: Run the checks, which write nothing
         run: python HYDRA-UMC-SDK/tools/sync_repo_tools.py --check --all --workspace "$PWD"
+      - name: Fail when a repository is left on an older SDK
+        run: |
+          git -C HYDRA-UMC-SDK fetch --quiet --tags origin
+          python HYDRA-UMC-SDK/tools/pin_sdk.py --check --workspace "$PWD"

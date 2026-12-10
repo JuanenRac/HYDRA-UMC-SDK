@@ -100,7 +100,7 @@ hydra-umc-sdk @ git+https://github.com/JuanenRac/HYDRA-UMC-SDK.git@v0.3.6#subdir
 ```
 
 After publishing a new SDK release, run `python tools/pin_sdk.py` to move every consumer to it and
-`python tools/pin_sdk.py --check` to list the ones that are behind.
+`python tools/pin_sdk.py --check` to list the ones that are behind. The check also runs by itself: the validator of this repository (`tools/ci_validate.py`) fails while a repository checked out next to it names anything but the newest release tag, and so does the weekly workflow `Sync check`.
 
 ## The validator, the secret redaction and the port registry
 

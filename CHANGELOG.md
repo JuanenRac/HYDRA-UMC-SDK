@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A consumer left behind fails the validator:** when the repositories of the family are checked out next to the SDK, `tools/ci_validate.py` fails for every file of theirs that names anything but the newest release tag (an older tag, a branch or a bare commit); the weekly workflow `Sync check` does the same with fresh copies.
 - **The server contract declares the update from an uploaded file** (`GET /api/admin/update-bundle`, `POST /api/admin/update-bundle/upload` with the file as `application/octet-stream`, `POST /api/admin/update-bundle/install`), with `UpdateBundleStatus`; the report of an update gains `source`, `bundle` and, in each program, `downgrade` and `changes`. The generated clients, route tables and recorded answers are regenerated.
 
 - **The tool turn of a language model is part of the server contract:** `POST /api/assistant/tool-turn` (off unless the installation switches it on) is declared with its request, its answer and its status codes, and is in the generated route table and clients.

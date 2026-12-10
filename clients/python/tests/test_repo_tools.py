@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,6 +28,7 @@ def _load(name: str):
 PIN = _load("pin_sdk")
 SYNC = _load("sync_repo_tools")
 VERSIONS = _load("sync_version_tools")
+EXTRA = _load("extra_checks")
 
 PYPROJECT = (
     '[project]\nname = "x"\ndependencies = ["hydra-umc-sdk @ git+https://github.com/JuanenRac/'
@@ -195,6 +198,31 @@ class PinWorkspaceTests(WorkspaceFixture):
 
     def test_a_tag_that_is_not_a_release_tag_is_refused(self):
         self.assertEqual(PIN.main(["--workspace", str(self.workspace), "--tag", "main"]), 2)
+
+
+class ConsumerGuardTests(WorkspaceFixture):
+    """The validator of the SDK fails while a neighbour is behind its newest tag."""
+
+    def sdk_with_tag(self, tag: str) -> Path:
+        sdk = self.repo("HYDRA-UMC-SDK", {"file.txt": "x"})
+        for command in (["init", "--quiet"], ["add", "file.txt"], ["-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "x"], ["-c", "tag.gpgsign=false", "tag", "-a", tag, "-m", tag]):
+            subprocess.run(["git", *command], cwd=sdk, check=True, capture_output=True, env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"})
+        return sdk
+
+    def test_a_consumer_on_an_older_tag_or_a_commit_is_named_and_a_current_one_is_not(self):
+        sdk = self.sdk_with_tag("v0.3.4")
+        self.repo("HYDRA-UMC-BRIDGE-OLD", {"pyproject.toml": PYPROJECT.format(ref="v0.3.3")})
+        self.repo("HYDRA-UMC-BRIDGE-SHA", {".github/workflows/ci.yml": WORKFLOW_INLINE.format(ref="a" * 40)})
+        self.repo("HYDRA-UMC-BRIDGE-NEW", {"pyproject.toml": PYPROJECT.format(ref="v0.3.4")})
+        problems = EXTRA.consumers_behind(sdk)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("HYDRA-UMC-BRIDGE-OLD/pyproject.toml", problems[0])
+        self.assertIn("HYDRA-UMC-BRIDGE-SHA/.github/workflows/ci.yml", problems[1])
+
+    def test_a_checkout_without_tags_has_nothing_to_compare(self):
+        sdk = self.repo("HYDRA-UMC-SDK")
+        self.repo("HYDRA-UMC-BRIDGE-OLD", {"pyproject.toml": PYPROJECT.format(ref="main")})
+        self.assertEqual(EXTRA.consumers_behind(sdk), [])
 
 
 class SyncCanonicalTests(WorkspaceFixture):
