@@ -1239,6 +1239,8 @@ class HydraFleetUpdateReport {
     this.helper,
     this.planId,
     this.totpRequired,
+    this.source,
+    this.bundle,
   });
 
   factory HydraFleetUpdateReport.fromJson(Map<String, dynamic> json) => HydraFleetUpdateReport(
@@ -1256,6 +1258,8 @@ class HydraFleetUpdateReport {
         helper: json['helper'] == null ? null : json['helper'] as String,
         planId: json['planId'] == null ? null : json['planId'] as String,
         totpRequired: json['totpRequired'] == null ? null : json['totpRequired'] as bool,
+        source: json['source'] == null ? null : json['source'] as String,
+        bundle: json['bundle'] == null ? null : HydraFleetUpdateReportBundle.fromJson(_hydraMap(json['bundle'])),
       );
 
   final String schema;
@@ -1273,6 +1277,9 @@ class HydraFleetUpdateReport {
   /// Root helper only: the identifier of this look, empty when the helper gave none that is valid.
   final String? planId;
   final bool? totpRequired;
+  /// Present when the report is about an uploaded bundle and not about the releases of GitHub.
+  final String? source;
+  final HydraFleetUpdateReportBundle? bundle;
 
   Map<String, dynamic> toJson() {
     final hydraOut = <String, dynamic>{};
@@ -1293,6 +1300,42 @@ class HydraFleetUpdateReport {
     if (hydraField12 != null) hydraOut['planId'] = hydraField12;
     final hydraField13 = totpRequired;
     if (hydraField13 != null) hydraOut['totpRequired'] = hydraField13;
+    final hydraField14 = source;
+    if (hydraField14 != null) hydraOut['source'] = hydraField14;
+    final hydraField15 = bundle;
+    if (hydraField15 != null) hydraOut['bundle'] = hydraField15.toJson();
+    return hydraOut;
+  }
+}
+
+/// An object of the server contract.
+class HydraFleetUpdateReportBundle {
+  const HydraFleetUpdateReportBundle({
+    required this.name,
+    required this.downgrade,
+    required this.rolledBack,
+    required this.detail,
+  });
+
+  factory HydraFleetUpdateReportBundle.fromJson(Map<String, dynamic> json) => HydraFleetUpdateReportBundle(
+        name: json['name'] as String,
+        downgrade: json['downgrade'] as bool,
+        rolledBack: json['rolledBack'] == null ? null : json['rolledBack'] as bool,
+        detail: json['detail'] as String,
+      );
+
+  final String name;
+  final bool downgrade;
+  /// After a failed installation: whether every program came back to what was there.
+  final bool? rolledBack;
+  final String detail;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['name'] = name;
+    hydraOut['downgrade'] = downgrade;
+    hydraOut['rolledBack'] = rolledBack;
+    hydraOut['detail'] = detail;
     return hydraOut;
   }
 }
@@ -1343,6 +1386,8 @@ class HydraFleetUpdateRow {
     this.unitRestored,
     required this.log,
     this.previous,
+    this.downgrade,
+    this.changes,
   });
 
   factory HydraFleetUpdateRow.fromJson(Map<String, dynamic> json) => HydraFleetUpdateRow(
@@ -1366,6 +1411,8 @@ class HydraFleetUpdateRow {
         unitRestored: json['unitRestored'] == null ? null : json['unitRestored'] as bool,
         log: (json['log'] as List).map((v0) => HydraFleetUpdateRowLogItem.fromJson(_hydraMap(v0))).toList(),
         previous: json['previous'] == null ? null : json['previous'] as String,
+        downgrade: json['downgrade'] == null ? null : json['downgrade'] as bool,
+        changes: json['changes'] == null ? null : (json['changes'] as List).map((v0) => v0 as String).toList(),
       );
 
   final String name;
@@ -1389,6 +1436,10 @@ class HydraFleetUpdateRow {
   final List<HydraFleetUpdateRowLogItem> log;
   /// Root helper only: the version kept to go back to.
   final String? previous;
+  /// Uploaded bundle only: this program goes to an older version.
+  final bool? downgrade;
+  /// Uploaded bundle only: the lines of the CHANGELOG of the program.
+  final List<String>? changes;
 
   Map<String, dynamic> toJson() {
     final hydraOut = <String, dynamic>{};
@@ -1419,6 +1470,10 @@ class HydraFleetUpdateRow {
     hydraOut['log'] = log.map((v0) => v0.toJson()).toList();
     final hydraField19 = previous;
     if (hydraField19 != null) hydraOut['previous'] = hydraField19;
+    final hydraField20 = downgrade;
+    if (hydraField20 != null) hydraOut['downgrade'] = hydraField20;
+    final hydraField21 = changes;
+    if (hydraField21 != null) hydraOut['changes'] = hydraField21;
     return hydraOut;
   }
 }
@@ -2945,6 +3000,41 @@ class HydraPostAdminSelfUpdateRollbackBody {
     final hydraOut = <String, dynamic>{};
     hydraOut['component'] = component;
     hydraOut['confirm'] = confirm;
+    return hydraOut;
+  }
+}
+
+/// An object of the server contract.
+class HydraPostAdminUpdateBundleInstallBody {
+  const HydraPostAdminUpdateBundleInstallBody({
+    required this.confirm,
+    required this.planId,
+    this.code,
+    this.password,
+  });
+
+  factory HydraPostAdminUpdateBundleInstallBody.fromJson(Map<String, dynamic> json) => HydraPostAdminUpdateBundleInstallBody(
+        confirm: json['confirm'] as bool,
+        planId: json['planId'] as String,
+        code: json['code'] == null ? null : json['code'] as String,
+        password: json['password'] == null ? null : json['password'] as String,
+      );
+
+  final bool confirm;
+  final String planId;
+  /// The one-time code of the root helper, required while the report says totpRequired.
+  final String? code;
+  /// The password of the account, required when the report says the bundle goes back to an older version.
+  final String? password;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['confirm'] = confirm;
+    hydraOut['planId'] = planId;
+    final hydraField2 = code;
+    if (hydraField2 != null) hydraOut['code'] = hydraField2;
+    final hydraField3 = password;
+    if (hydraField3 != null) hydraOut['password'] = hydraField3;
     return hydraOut;
   }
 }
@@ -6836,6 +6926,33 @@ class HydraTotpStatus {
   }
 }
 
+/// The size an uploaded bundle may have, whether a look or a run is going on, and the report of the last uploaded bundle (null when there is none).
+class HydraUpdateBundleStatus {
+  const HydraUpdateBundleStatus({
+    required this.maxBytes,
+    required this.busy,
+    required this.report,
+  });
+
+  factory HydraUpdateBundleStatus.fromJson(Map<String, dynamic> json) => HydraUpdateBundleStatus(
+        maxBytes: (json['maxBytes'] as num).toInt(),
+        busy: json['busy'] as bool,
+        report: json['report'] == null ? null : HydraFleetUpdateReport.fromJson(_hydraMap(json['report'])),
+      );
+
+  final int maxBytes;
+  final bool busy;
+  final HydraFleetUpdateReport? report;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['maxBytes'] = maxBytes;
+    hydraOut['busy'] = busy;
+    hydraOut['report'] = report?.toJson();
+    return hydraOut;
+  }
+}
+
 /// An object of the server contract.
 class HydraUpdateItem {
   const HydraUpdateItem({
@@ -7433,6 +7550,24 @@ class HydraServerClient {
   Future<HydraServiceIdentityStatus> getAdminServiceIdentity() async {
     final raw = await _transport(HydraRequest('GET', '/api/admin/service-identity', const <String, String>{}, null, 'admin'));
     return HydraServiceIdentityStatus.fromJson(_hydraMap(raw));
+  }
+
+  /// GET /api/admin/update-bundle (access: admin)
+  Future<HydraUpdateBundleStatus> getAdminUpdateBundle() async {
+    final raw = await _transport(HydraRequest('GET', '/api/admin/update-bundle', const <String, String>{}, null, 'admin'));
+    return HydraUpdateBundleStatus.fromJson(_hydraMap(raw));
+  }
+
+  /// POST /api/admin/update-bundle/install (access: admin)
+  Future<HydraUpdateBundleStatus> postAdminUpdateBundleInstall({required HydraPostAdminUpdateBundleInstallBody body}) async {
+    final raw = await _transport(HydraRequest('POST', '/api/admin/update-bundle/install', const <String, String>{}, body.toJson(), 'admin'));
+    return HydraUpdateBundleStatus.fromJson(_hydraMap(raw));
+  }
+
+  /// POST /api/admin/update-bundle/upload (access: admin)
+  Future<HydraUpdateBundleStatus> postAdminUpdateBundleUpload({required List<int> body}) async {
+    final raw = await _transport(HydraRequest('POST', '/api/admin/update-bundle/upload', const <String, String>{}, body, 'admin', contentType: 'application/octet-stream'));
+    return HydraUpdateBundleStatus.fromJson(_hydraMap(raw));
   }
 
   /// GET /api/admin/updates (access: admin)
@@ -8211,6 +8346,9 @@ const List<String> hydraClientOperations = [
   'getAdminServerConfig',
   'putAdminServerConfig',
   'getAdminServiceIdentity',
+  'getAdminUpdateBundle',
+  'postAdminUpdateBundleInstall',
+  'postAdminUpdateBundleUpload',
   'getAdminUpdates',
   'postAdminUpdatesManifestCheck',
   'getAdminWatchReleaseNotice',

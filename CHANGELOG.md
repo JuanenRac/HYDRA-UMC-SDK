@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The server contract declares the update from an uploaded file** (`GET /api/admin/update-bundle`, `POST /api/admin/update-bundle/upload` with the file as `application/octet-stream`, `POST /api/admin/update-bundle/install`), with `UpdateBundleStatus`; the report of an update gains `source`, `bundle` and, in each program, `downgrade` and `changes`. The generated clients, route tables and recorded answers are regenerated.
+
 - **The tool turn of a language model is part of the server contract:** `POST /api/assistant/tool-turn` (off unless the installation switches it on) is declared with its request, its answer and its status codes, and is in the generated route table and clients.
 - **The timing check of a timed trajectory is in the TypeScript, Go, Rust and Dart clients too:** the same codes and limits as the Python one, checked on the shared cases of `conformance/trajectory/timing-vectors.json`.
 - **The Python timing check refuses an integer too large for a float** as `not-finite`; before, it ended with an overflow error.

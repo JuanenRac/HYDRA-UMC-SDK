@@ -350,6 +350,50 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/update-bundle",
+      "access": "admin",
+      "group": "update-bundle",
+      "query": [],
+      "statuses": [
+        "200",
+        "404"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/update-bundle/install",
+      "access": "admin",
+      "group": "update-bundle",
+      "query": [],
+      "statuses": [
+        "200",
+        "400",
+        "403",
+        "404",
+        "409",
+        "502"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/update-bundle/upload",
+      "access": "admin",
+      "group": "update-bundle",
+      "query": [],
+      "statuses": [
+        "200",
+        "400",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "502",
+        "507"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/updates",
       "access": "admin",
       "group": "updates",

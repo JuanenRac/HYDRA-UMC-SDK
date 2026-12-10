@@ -1,0 +1,148 @@
+{
+  "source_version": "1",
+  "group": "update-bundle",
+  "kind": "inventory",
+  "routes": [
+    {
+      "method": "get",
+      "path": "/api/admin/update-bundle",
+      "summary": "GET /api/admin/update-bundle",
+      "description": "Requires a signed-in account with the admin role. Off by default (bundleUpload.enabled and maintenance.enabled): it then answers 404.",
+      "access": "admin",
+      "responses": {
+        "200": {
+          "description": "Success. The body is documented in docs/REMOTE_API.md.",
+          "shape": "UpdateBundleStatus"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    },
+    {
+      "method": "post",
+      "path": "/api/admin/update-bundle/install",
+      "summary": "POST /api/admin/update-bundle/install",
+      "description": "Requires a signed-in account with the admin role. Off by default (bundleUpload.enabled and maintenance.enabled): it then answers 404. Needs confirm: true and the identifier of the look; an older version needs the password again.",
+      "access": "admin",
+      "request_body": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "confirm",
+                "planId"
+              ],
+              "properties": {
+                "confirm": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "planId": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "code": {
+                  "type": "string",
+                  "pattern": "^[0-9]{6}$",
+                  "description": "The one-time code of the root helper, required while the report says totpRequired."
+                },
+                "password": {
+                  "type": "string",
+                  "description": "The password of the account, required when the report says the bundle goes back to an older version."
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Success. The body is documented in docs/REMOTE_API.md.",
+          "shape": "UpdateBundleStatus"
+        },
+        "400": {
+          "description": "Invalid request. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "403": {
+          "description": "Not allowed. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "409": {
+          "description": "Conflict with the current state. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "502": {
+          "description": "Upstream service rejected the request. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    },
+    {
+      "method": "post",
+      "path": "/api/admin/update-bundle/upload",
+      "summary": "POST /api/admin/update-bundle/upload",
+      "description": "Requires a signed-in account with the admin role. Off by default (bundleUpload.enabled and maintenance.enabled): it then answers 404. The body is the signed bundle file. The root helper checks it and answers what it would change; nothing is installed.",
+      "access": "admin",
+      "request_body": {
+        "required": true,
+        "content": {
+          "application/octet-stream": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Success. The body is documented in docs/REMOTE_API.md.",
+          "shape": "UpdateBundleStatus"
+        },
+        "400": {
+          "description": "Invalid request. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "409": {
+          "description": "Conflict with the current state. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "413": {
+          "description": "Too large. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "415": {
+          "description": "Unsupported media type. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "422": {
+          "description": "The device refused the file. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "502": {
+          "description": "Upstream service rejected the request. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "507": {
+          "description": "Not enough free disk. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    }
+  ]
+}
