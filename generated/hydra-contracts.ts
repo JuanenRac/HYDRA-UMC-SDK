@@ -81,6 +81,30 @@ export interface CapabilityTarget {
   [extra: string]: unknown;
 }
 
+export interface CellPositions {
+  schema_version: "1.0";
+  evidence: "simulator" | "camera";
+  observedAt?: string;
+  calibration_version?: string;
+  objects?: CellPositionsObjects[];
+  error?: string;
+  [extra: string]: unknown;
+}
+
+export interface CellPositionsObjects {
+  id: string;
+  position: CellPositionsObjectsPosition;
+  radiusM: number;
+  [extra: string]: unknown;
+}
+
+export interface CellPositionsObjectsPosition {
+  x: number;
+  y: number;
+  z: number;
+  [extra: string]: unknown;
+}
+
 export interface ChangeProposal {
   schema_version?: "1.0";
   proposalId: string;

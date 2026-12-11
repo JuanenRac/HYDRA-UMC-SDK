@@ -74,6 +74,27 @@ data class CapabilityTarget(
     val id: String
 )
 
+data class CellPositions(
+    val schema_version: String,
+    val evidence: String,
+    val observedAt: String? = null,
+    val calibration_version: String? = null,
+    val objects: List<CellPositionsObjects>? = null,
+    val error: String? = null
+)
+
+data class CellPositionsObjects(
+    val id: String,
+    val position: CellPositionsObjectsPosition,
+    val radiusM: Double
+)
+
+data class CellPositionsObjectsPosition(
+    val x: Double,
+    val y: Double,
+    val z: Double
+)
+
 data class ChangeProposal(
     val schema_version: String? = null,
     val proposalId: String,

@@ -14,6 +14,10 @@
       "sha256": "f435d0562cd27f9b345266b39619b04a7d078355bc900efdbba337ddc5fa0048"
     },
     {
+      "file": "cell-positions.schema.json",
+      "sha256": "952544c07e7d82d7749a5edce4b4a2bf86e67482fb6142ca8c2fa2b2d995ac30"
+    },
+    {
       "file": "change-proposal.schema.json",
       "sha256": "8f1ef2c2c26870567d1bd02619c37c769e3873beb70bd34deb46d075e0d512f8"
     },
@@ -179,4 +183,3 @@
     }
   ]
 }
-

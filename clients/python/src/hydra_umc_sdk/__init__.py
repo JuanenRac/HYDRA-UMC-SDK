@@ -64,6 +64,7 @@ from .maintenance import incident_may_be_stored, validate_maintenance_incident
 from .evidence_bundle import bundle_checksum, bundle_matches_checksum, seal_bundle, validate_evidence_bundle
 from .fault_event import validate_fault_event
 from .safety_zones_state import validate_safety_zones_state
+from .cell_positions import validate_cell_positions
 from .visible_detections import detections_are_current, validate_visible_detections
 from .motion_request import MotionRefused, effective_motion, motion_profile_issues, motion_request_is_current, validate_motion_profile, validate_motion_request
 from .vla_approval import validate_vla_approval
@@ -188,6 +189,7 @@ __all__ = [
     "validate_fault_event",
     "validate_safety_zones_state",
     "validate_visible_detections",
+    "validate_cell_positions",
     "detections_are_current",
     "MotionRefused",
     "effective_motion",

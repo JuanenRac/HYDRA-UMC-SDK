@@ -295,6 +295,7 @@ export type ContractName =
   | "ConnectionClient"
   | "ConfirmationProof"
   | "VisibleDetections"
+  | "CellPositions"
   | "MotionRequest"
   | "MotionProfile"
   | "ProductionEvent"

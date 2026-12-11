@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juanenrac.github.io/HYDRA-UMC-SDK/contracts/json-schema/v1/cell-positions.schema.json",
+  "title": "CellPositions",
+  "description": "Where the people a tracker or a camera sees are, in meters, in the frame of the safety zones: the feed that the observer of the safety zones reads. It says one of two things, never both: what it sees (observedAt, the instant the picture was taken, calibration_version and objects, where an empty list means it looked, with a valid calibration, and saw nobody in the area it watches) or why it cannot see (error, with no objects). A reader must treat an unreachable feed, an old observedAt, an answer that does not validate and an error as no knowledge, never as an empty cell. evidence says where the data comes from: simulator data must never release a real cell. It is not a certified safety function and replaces no physical stop. The schema is closed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "evidence": {
+      "enum": [
+        "simulator",
+        "camera"
+      ],
+      "description": "simulator: a simulated detector or camera; camera: a real one."
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the newest picture these positions rest on was taken."
+    },
+    "calibration_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+    },
+    "objects": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "position",
+          "radiusM"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+          },
+          "position": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            }
+          },
+          "radiusM": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Why nothing can be seen."
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "observedAt": true,
+        "calibration_version": true,
+        "objects": true
+      },
+      "required": [
+        "observedAt",
+        "calibration_version",
+        "objects"
+      ],
+      "not": {
+        "type": "object",
+        "properties": {
+          "error": true
+        },
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "type": "object",
+      "properties": {
+        "error": true
+      },
+      "required": [
+        "error"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "observedAt": true
+            },
+            "required": [
+              "observedAt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "objects": true
+            },
+            "required": [
+              "objects"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

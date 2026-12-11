@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The `CellPositions` contract declares where the people a camera sees are:** the feed the observer of the safety zones reads, in meters in the frame of the zones. It says what it sees (`observedAt`, `calibration_version`, `objects`) or why it cannot (`error`), never both, and `evidence` (`simulator` or `camera`) says where the data comes from; simulator data must never release a real cell. In the JSON Schema, the generated types, the Go, Rust, TypeScript and Python clients. Evidence: simulator; it is not a certified safety function and replaces no physical stop.
 - **The server contract declares the update of the Android apps from the device:** `GET /api/app-updates` and `GET /api/app-updates/{app}/apk` (any signed-in account) give the phone app and the watch app the server holds, and `GET /api/admin/app-updates`, `POST /api/admin/app-updates/upload` (the APK as `application/octet-stream`) and `DELETE /api/admin/app-updates/{app}` manage them, with the answers `AppUpdateList`, `AppUpdatePackage` and `AppUpdateAdminStatus`. All of them are off by default. A row of the update of the whole device may also be of kind `app`. The typed clients of TypeScript, Kotlin and Dart have the five calls.
 
 ## [0.8.0.0] - Update from an uploaded file, tool turn of a language model and timing check in every client

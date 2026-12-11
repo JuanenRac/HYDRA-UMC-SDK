@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "evidence": "simulator",
+  "observedAt": "2026-01-01T10:00:00.000Z",
+  "calibration_version": "cam1-cal-1",
+  "objects": [
+    {
+      "id": "person-1-0",
+      "position": {
+        "x": 1.2,
+        "y": 0.8,
+        "z": 0.0
+      },
+      "radiusM": 0.5
+    }
+  ]
+}

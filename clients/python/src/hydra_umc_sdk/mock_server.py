@@ -347,6 +347,13 @@ EXAMPLE_PAYLOADS: dict[str, dict[str, Any]] = {
         "text": "SAFE_STOP: the tool left the allowed area.",
         "state": "raised"
     },
+    "CellPositions": {
+        "schema_version": "1.0",
+        "evidence": "simulator",
+        "observedAt": "2026-01-01T00:00:00Z",
+        "calibration_version": "cam1-cal-1",
+        "objects": []
+    },
     "VisibleDetections": {
         "detections": [{"label": "person", "confidence": 0.91, "age_ms": 120}]
     },

@@ -212,6 +212,66 @@ class CapabilityTarget {
       };
 }
 
+class CellPositions {
+  final String schema_version;
+  final String evidence;
+  final String? observedAt;
+  final String? calibration_version;
+  final List<CellPositionsObjects>? objects;
+  final String? error;
+  const CellPositions({required this.schema_version, required this.evidence, this.observedAt, this.calibration_version, this.objects, this.error});
+  factory CellPositions.fromJson(Map<String, dynamic> json) => CellPositions(
+        schema_version: json["schema_version"] as String,
+        evidence: json["evidence"] as String,
+        observedAt: json["observedAt"] == null ? null : json["observedAt"] as String,
+        calibration_version: json["calibration_version"] == null ? null : json["calibration_version"] as String,
+        objects: json["objects"] == null ? null : (json["objects"] as List).map((e0) => CellPositionsObjects.fromJson(Map<String, dynamic>.from(e0 as Map))).toList(),
+        error: json["error"] == null ? null : json["error"] as String,
+      );
+  Map<String, dynamic> toJson() => {
+        "schema_version": schema_version,
+        "evidence": evidence,
+        if (observedAt != null) "observedAt": observedAt,
+        if (calibration_version != null) "calibration_version": calibration_version,
+        if (objects != null) "objects": objects!.map((e0) => e0.toJson()).toList(),
+        if (error != null) "error": error,
+      };
+}
+
+class CellPositionsObjects {
+  final String id;
+  final CellPositionsObjectsPosition position;
+  final double radiusM;
+  const CellPositionsObjects({required this.id, required this.position, required this.radiusM});
+  factory CellPositionsObjects.fromJson(Map<String, dynamic> json) => CellPositionsObjects(
+        id: json["id"] as String,
+        position: CellPositionsObjectsPosition.fromJson(Map<String, dynamic>.from(json["position"] as Map)),
+        radiusM: (json["radiusM"] as num).toDouble(),
+      );
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "position": position.toJson(),
+        "radiusM": radiusM,
+      };
+}
+
+class CellPositionsObjectsPosition {
+  final double x;
+  final double y;
+  final double z;
+  const CellPositionsObjectsPosition({required this.x, required this.y, required this.z});
+  factory CellPositionsObjectsPosition.fromJson(Map<String, dynamic> json) => CellPositionsObjectsPosition(
+        x: (json["x"] as num).toDouble(),
+        y: (json["y"] as num).toDouble(),
+        z: (json["z"] as num).toDouble(),
+      );
+  Map<String, dynamic> toJson() => {
+        "x": x,
+        "y": y,
+        "z": z,
+      };
+}
+
 class ChangeProposal {
   final String? schema_version;
   final String proposalId;

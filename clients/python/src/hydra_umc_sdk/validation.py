@@ -38,6 +38,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "TwinState": ("schema_version", "source", "frame", "timestamp_utc", "joint_states"),
     "RobotState": ("schema_version", "robot_id", "state", "updated_at_utc"),
     "VisibleDetections": ("detections",),
+    "CellPositions": ("schema_version", "evidence"),
     "MotionRequest": ("schema_version", "motion_type", "target"),
     "MotionProfile": ("schema_version", "slow", "medium", "fast"),
     "ConfirmationProof": ("schema_version", "kind", "action_id", "subject_id", "operator", "approved_at_ms", "expires_at_ms", "signature"),
@@ -245,6 +246,11 @@ def validate(contract: str, payload: dict[str, Any]) -> None:
         from .robot_state import validate_robot_state  # imported here: robot_state.py needs this module's error type
 
         validate_robot_state(payload)
+        return
+    if contract == "CellPositions":
+        from .cell_positions import validate_cell_positions  # imported here: the module needs this module's error type
+
+        validate_cell_positions(payload)
         return
     if contract == "VisibleDetections":
         from .visible_detections import validate_visible_detections  # imported here: the module needs this module's error type

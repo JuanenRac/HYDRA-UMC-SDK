@@ -36,6 +36,7 @@ according to its use case.
 | `EcosystemHealth` | Server (`GET /api/ecosystem/health`, off until an administrator turns it on) | Studio, Suite, apps, dashboard |
 | `RobotLiveness` | Server (`GET /api/robots/liveness`) | Studio, Suite, apps, OPC UA server |
 | `RobotRoster` | Any reader of the settings of the server (adapters, gateways, tools) | Adapters, gateways, tools |
+| `CellPositions` | The producer of people positions of a camera (`GET /cell-people` of a vision node, off unless the node turns it on; simulator evidence only today) | Observer of the safety zones |
 | `VisibleDetections` | Vision node (`GET /detections`, off unless the node turns the route on) | Safety zones, server, visual servoing |
 | `MotionRequest` | Studio, Suite, apps (a declared request to move a robot, version 2.0, off by default) | Server (the motion route, declared when the server offers it) |
 | `MotionProfile` | The `motion` section of the safety file of the server (the presets a request is clipped to) | Server, Studio, Suite |

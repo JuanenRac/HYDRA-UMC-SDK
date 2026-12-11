@@ -49,6 +49,7 @@ const CONTRACT_FIXTURE_STEM: &[(&str, &str)] = &[
     ("ConnectionClient", "connection-client"),
     ("ConfirmationProof", "confirmation-proof"),
     ("VisibleDetections", "visible-detections"),
+    ("CellPositions", "cell-positions"),
     ("MotionRequest", "motion-request"),
     ("MotionProfile", "motion-profile"),
     ("ProductionEvent", "production-event"),
@@ -123,8 +124,8 @@ fn known_contracts_lists_all_twenty_six() {
     let names = known_contracts();
     assert_eq!(
         names.len(),
-        44,
-        "expected 44 known contracts, got {names:?}"
+        45,
+        "expected 45 known contracts, got {names:?}"
     );
 }
 
