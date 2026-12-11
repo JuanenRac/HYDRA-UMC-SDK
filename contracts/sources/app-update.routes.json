@@ -1,0 +1,174 @@
+{
+  "source_version": "1",
+  "group": "app-update",
+  "kind": "inventory",
+  "routes": [
+    {
+      "method": "get",
+      "path": "/api/app-updates",
+      "summary": "GET /api/app-updates",
+      "description": "Requires a signed-in account (bearer token). The Android apps this server holds, one entry at most for the phone and one for the watch. Off by default (appUpdates.enabled): it then answers 404.",
+      "access": "user",
+      "responses": {
+        "200": {
+          "description": "Success. The body is documented in docs/REMOTE_API.md.",
+          "shape": "AppUpdateList"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/app-updates/{app}/apk",
+      "summary": "GET /api/app-updates/{app}/apk",
+      "description": "Requires a signed-in account (bearer token). The APK itself. The caller checks its SHA-256 against the list, and installs it only when its package and signing certificate are those of the installed app and its versionCode is higher. Off by default (appUpdates.enabled): it then answers 404.",
+      "access": "user",
+      "parameters": [
+        {
+          "name": "app",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "watch"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "The bytes of the APK.",
+          "other_media": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/admin/app-updates",
+      "summary": "GET /api/admin/app-updates",
+      "description": "Requires a signed-in account with the admin role. The apps held and the limits of an upload. Off by default (appUpdates.enabled and maintenance.enabled): it then answers 404.",
+      "access": "admin",
+      "responses": {
+        "200": {
+          "description": "Success. The body is documented in docs/REMOTE_API.md.",
+          "shape": "AppUpdateAdminStatus"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    },
+    {
+      "method": "post",
+      "path": "/api/admin/app-updates/upload",
+      "summary": "POST /api/admin/app-updates/upload",
+      "description": "Requires a signed-in account with the admin role and the proof of a recent sign-in. The body is the signed APK of the phone app or of the watch app; the server reads which of the two it is. It refuses another package, an APK without a signature of the v2 or v3 scheme, a signing certificate that is not an allowed one and a versionCode that is not higher than the one held. Off by default (appUpdates.enabled and maintenance.enabled): it then answers 404.",
+      "access": "admin",
+      "request_body": {
+        "required": true,
+        "content": {
+          "application/octet-stream": {
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Success. The body is documented in docs/REMOTE_API.md.",
+          "shape": "AppUpdateAdminStatus"
+        },
+        "400": {
+          "description": "Invalid request. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "403": {
+          "description": "Not allowed. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "409": {
+          "description": "Conflict with the current state. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "413": {
+          "description": "Too large. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "415": {
+          "description": "Unsupported media type. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "422": {
+          "description": "The server refused the file. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "507": {
+          "description": "Not enough free disk. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    },
+    {
+      "method": "delete",
+      "path": "/api/admin/app-updates/{app}",
+      "summary": "DELETE /api/admin/app-updates/{app}",
+      "description": "Requires a signed-in account with the admin role and the proof of a recent sign-in. Takes away the APK uploaded for that app; one that came inside an update bundle stays. Off by default (appUpdates.enabled and maintenance.enabled): it then answers 404.",
+      "access": "admin",
+      "parameters": [
+        {
+          "name": "app",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "watch"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success. The body is documented in docs/REMOTE_API.md.",
+          "shape": "AppUpdateAdminStatus"
+        },
+        "403": {
+          "description": "Not allowed. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "409": {
+          "description": "Conflict with the current state. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    }
+  ]
+}

@@ -2414,7 +2414,8 @@
             "enum": [
               "repo",
               "svc",
-              "frontend"
+              "frontend",
+              "app"
             ]
           },
           "repo": {
@@ -3287,6 +3288,102 @@
             ]
           }
         }
+      },
+      "AppUpdatePackage": {
+        "type": "object",
+        "required": [
+          "app",
+          "packageName",
+          "versionName",
+          "versionCode",
+          "size",
+          "sha256",
+          "signerSha256",
+          "source",
+          "addedAt"
+        ],
+        "description": "One Android app the server holds, as read from its APK.",
+        "properties": {
+          "app": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "watch"
+            ]
+          },
+          "packageName": {
+            "type": "string"
+          },
+          "versionName": {
+            "type": "string"
+          },
+          "versionCode": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "SHA-256 of the whole file, 64 lowercase hexadecimal digits."
+          },
+          "signerSha256": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "SHA-256 of each signing certificate named in the signature block of the APK."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "bundle"
+            ],
+            "description": "Uploaded in Studio, or brought by an update bundle."
+          },
+          "addedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "AppUpdateList": {
+        "type": "object",
+        "required": [
+          "apps"
+        ],
+        "description": "The Android apps the server offers; empty when it holds none.",
+        "properties": {
+          "apps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppUpdatePackage"
+            }
+          }
+        }
+      },
+      "AppUpdateAdminStatus": {
+        "type": "object",
+        "required": [
+          "maxBytes",
+          "signerPinned",
+          "apps"
+        ],
+        "description": "The apps held, the size an uploaded APK may have and whether only listed signing certificates are accepted.",
+        "properties": {
+          "maxBytes": {
+            "type": "integer"
+          },
+          "signerPinned": {
+            "type": "boolean"
+          },
+          "apps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppUpdatePackage"
+            }
+          }
+        }
       }
     }
   },
@@ -3387,6 +3484,232 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/app-updates": {
+      "get": {
+        "tags": [
+          "app-update"
+        ],
+        "summary": "GET /api/admin/app-updates",
+        "description": "Requires a signed-in account with the admin role. The apps held and the limits of an upload. Off by default (appUpdates.enabled and maintenance.enabled): it then answers 404.",
+        "x-access": "admin",
+        "responses": {
+          "200": {
+            "description": "Success. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppUpdateAdminStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/app-updates/upload": {
+      "post": {
+        "tags": [
+          "app-update"
+        ],
+        "summary": "POST /api/admin/app-updates/upload",
+        "description": "Requires a signed-in account with the admin role and the proof of a recent sign-in. The body is the signed APK of the phone app or of the watch app; the server reads which of the two it is. It refuses another package, an APK without a signature of the v2 or v3 scheme, a signing certificate that is not an allowed one and a versionCode that is not higher than the one held. Off by default (appUpdates.enabled and maintenance.enabled): it then answers 404.",
+        "x-access": "admin",
+        "responses": {
+          "200": {
+            "description": "Success. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppUpdateAdminStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with the current state. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Too large. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The server refused the file. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "Not enough free disk. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/app-updates/{app}": {
+      "delete": {
+        "tags": [
+          "app-update"
+        ],
+        "summary": "DELETE /api/admin/app-updates/{app}",
+        "description": "Requires a signed-in account with the admin role and the proof of a recent sign-in. Takes away the APK uploaded for that app; one that came inside an update bundle stays. Off by default (appUpdates.enabled and maintenance.enabled): it then answers 404.",
+        "x-access": "admin",
+        "responses": {
+          "200": {
+            "description": "Success. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppUpdateAdminStatus"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with the current state. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "app",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
             }
           }
         ],
@@ -5712,6 +6035,95 @@
             "required": false,
             "schema": {
               "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/app-updates": {
+      "get": {
+        "tags": [
+          "app-update"
+        ],
+        "summary": "GET /api/app-updates",
+        "description": "Requires a signed-in account (bearer token). The Android apps this server holds, one entry at most for the phone and one for the watch. Off by default (appUpdates.enabled): it then answers 404.",
+        "x-access": "user",
+        "responses": {
+          "200": {
+            "description": "Success. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppUpdateList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/app-updates/{app}/apk": {
+      "get": {
+        "tags": [
+          "app-update"
+        ],
+        "summary": "GET /api/app-updates/{app}/apk",
+        "description": "Requires a signed-in account (bearer token). The APK itself. The caller checks its SHA-256 against the list, and installs it only when its package and signing certificate are those of the installed app and its versionCode is higher. Off by default (appUpdates.enabled): it then answers 404.",
+        "x-access": "user",
+        "responses": {
+          "200": {
+            "description": "The bytes of the APK.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "app",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
             }
           }
         ],

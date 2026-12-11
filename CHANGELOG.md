@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The server contract declares the update of the Android apps from the device:** `GET /api/app-updates` and `GET /api/app-updates/{app}/apk` (any signed-in account) give the phone app and the watch app the server holds, and `GET /api/admin/app-updates`, `POST /api/admin/app-updates/upload` (the APK as `application/octet-stream`) and `DELETE /api/admin/app-updates/{app}` manage them, with the answers `AppUpdateList`, `AppUpdatePackage` and `AppUpdateAdminStatus`. All of them are off by default. A row of the update of the whole device may also be of kind `app`. The typed clients of TypeScript, Kotlin and Dart have the five calls.
+
 ## [0.8.0.0] - Update from an uploaded file, tool turn of a language model and timing check in every client
 
 - **The table of CAN identifiers lists the command that clears a latched error of a tool head** (`CLEAR_ERROR`, 0x1B2, host to board) and says protocol version 2 of the tool head (the heads declare the bit rate of their bus), as the specification of URTC does.

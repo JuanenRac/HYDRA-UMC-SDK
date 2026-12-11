@@ -10,6 +10,106 @@ typedef HydraPassthrough = Map<String, dynamic>;
 
 typedef HydraSupervisorSnapshot = Map<String, dynamic>;
 
+/// The apps held, the size an uploaded APK may have and whether only listed signing certificates are accepted.
+class HydraAppUpdateAdminStatus {
+  const HydraAppUpdateAdminStatus({
+    required this.maxBytes,
+    required this.signerPinned,
+    required this.apps,
+  });
+
+  factory HydraAppUpdateAdminStatus.fromJson(Map<String, dynamic> json) => HydraAppUpdateAdminStatus(
+        maxBytes: (json['maxBytes'] as num).toInt(),
+        signerPinned: json['signerPinned'] as bool,
+        apps: (json['apps'] as List).map((v0) => HydraAppUpdatePackage.fromJson(_hydraMap(v0))).toList(),
+      );
+
+  final int maxBytes;
+  final bool signerPinned;
+  final List<HydraAppUpdatePackage> apps;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['maxBytes'] = maxBytes;
+    hydraOut['signerPinned'] = signerPinned;
+    hydraOut['apps'] = apps.map((v0) => v0.toJson()).toList();
+    return hydraOut;
+  }
+}
+
+/// The Android apps the server offers; empty when it holds none.
+class HydraAppUpdateList {
+  const HydraAppUpdateList({
+    required this.apps,
+  });
+
+  factory HydraAppUpdateList.fromJson(Map<String, dynamic> json) => HydraAppUpdateList(
+        apps: (json['apps'] as List).map((v0) => HydraAppUpdatePackage.fromJson(_hydraMap(v0))).toList(),
+      );
+
+  final List<HydraAppUpdatePackage> apps;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['apps'] = apps.map((v0) => v0.toJson()).toList();
+    return hydraOut;
+  }
+}
+
+/// One Android app the server holds, as read from its APK.
+class HydraAppUpdatePackage {
+  const HydraAppUpdatePackage({
+    required this.app,
+    required this.packageName,
+    required this.versionName,
+    required this.versionCode,
+    required this.size,
+    required this.sha256,
+    required this.signerSha256,
+    required this.source,
+    required this.addedAt,
+  });
+
+  factory HydraAppUpdatePackage.fromJson(Map<String, dynamic> json) => HydraAppUpdatePackage(
+        app: json['app'] as String,
+        packageName: json['packageName'] as String,
+        versionName: json['versionName'] as String,
+        versionCode: (json['versionCode'] as num).toInt(),
+        size: (json['size'] as num).toInt(),
+        sha256: json['sha256'] as String,
+        signerSha256: (json['signerSha256'] as List).map((v0) => v0 as String).toList(),
+        source: json['source'] as String,
+        addedAt: json['addedAt'] as String,
+      );
+
+  final String app;
+  final String packageName;
+  final String versionName;
+  final int versionCode;
+  final int size;
+  /// SHA-256 of the whole file, 64 lowercase hexadecimal digits.
+  final String sha256;
+  /// SHA-256 of each signing certificate named in the signature block of the APK.
+  final List<String> signerSha256;
+  /// Uploaded in Studio, or brought by an update bundle.
+  final String source;
+  final String addedAt;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['app'] = app;
+    hydraOut['packageName'] = packageName;
+    hydraOut['versionName'] = versionName;
+    hydraOut['versionCode'] = versionCode;
+    hydraOut['size'] = size;
+    hydraOut['sha256'] = sha256;
+    hydraOut['signerSha256'] = signerSha256;
+    hydraOut['source'] = source;
+    hydraOut['addedAt'] = addedAt;
+    return hydraOut;
+  }
+}
+
 /// One line of the audit record: the hash chain (seq, prev, hash) around the event. The keys of an event the server adds later are kept.
 class HydraAuditEntry {
   const HydraAuditEntry({
@@ -7396,6 +7496,24 @@ class HydraServerClient {
     await _transport(HydraRequest('GET', fillPath('/api/adapters/{adapterId}', {'adapterId': adapterId}), const <String, String>{}, null, 'user'));
   }
 
+  /// GET /api/admin/app-updates (access: admin)
+  Future<HydraAppUpdateAdminStatus> getAdminAppUpdates() async {
+    final raw = await _transport(HydraRequest('GET', '/api/admin/app-updates', const <String, String>{}, null, 'admin'));
+    return HydraAppUpdateAdminStatus.fromJson(_hydraMap(raw));
+  }
+
+  /// POST /api/admin/app-updates/upload (access: admin)
+  Future<HydraAppUpdateAdminStatus> postAdminAppUpdatesUpload({required List<int> body}) async {
+    final raw = await _transport(HydraRequest('POST', '/api/admin/app-updates/upload', const <String, String>{}, body, 'admin', contentType: 'application/octet-stream'));
+    return HydraAppUpdateAdminStatus.fromJson(_hydraMap(raw));
+  }
+
+  /// DELETE /api/admin/app-updates/{app} (access: admin)
+  Future<HydraAppUpdateAdminStatus> deleteAdminAppUpdatesByApp({required String app}) async {
+    final raw = await _transport(HydraRequest('DELETE', fillPath('/api/admin/app-updates/{app}', {'app': app}), const <String, String>{}, null, 'admin'));
+    return HydraAppUpdateAdminStatus.fromJson(_hydraMap(raw));
+  }
+
   /// GET /api/admin/clients (access: admin)
   Future<HydraClients> getAdminClients() async {
     final raw = await _transport(HydraRequest('GET', '/api/admin/clients', const <String, String>{}, null, 'admin'));
@@ -7591,6 +7709,18 @@ class HydraServerClient {
   /// GET /api/anomaly/verdicts (access: user)
   Future<void> getAnomalyVerdicts({String? verdict, String? verify}) async {
     await _transport(HydraRequest('GET', '/api/anomaly/verdicts', queryOf({'verdict': verdict, 'verify': verify}), null, 'user'));
+  }
+
+  /// GET /api/app-updates (access: user)
+  Future<HydraAppUpdateList> getAppUpdates() async {
+    final raw = await _transport(HydraRequest('GET', '/api/app-updates', const <String, String>{}, null, 'user'));
+    return HydraAppUpdateList.fromJson(_hydraMap(raw));
+  }
+
+  /// GET /api/app-updates/{app}/apk (access: user)
+  Future<List<int>> getAppUpdatesByAppApk({required String app}) async {
+    final raw = await _transport(HydraRequest('GET', fillPath('/api/app-updates/{app}/apk', {'app': app}), const <String, String>{}, null, 'user', responseType: 'binary'));
+    return List<int>.from(raw as List);
   }
 
   /// POST /api/assistant/tool-turn (access: user)
@@ -8320,6 +8450,9 @@ const List<String> hydraClientOperations = [
   'getWellKnownJwksJson',
   'getAdapters',
   'getAdaptersByAdapterId',
+  'getAdminAppUpdates',
+  'postAdminAppUpdatesUpload',
+  'deleteAdminAppUpdatesByApp',
   'getAdminClients',
   'getAdminDeviceTokens',
   'postAdminDeviceTokens',
@@ -8353,6 +8486,8 @@ const List<String> hydraClientOperations = [
   'postAdminUpdatesManifestCheck',
   'getAdminWatchReleaseNotice',
   'getAnomalyVerdicts',
+  'getAppUpdates',
+  'getAppUpdatesByAppApk',
   'postAssistantToolTurn',
   'getAudit',
   'getBridges',

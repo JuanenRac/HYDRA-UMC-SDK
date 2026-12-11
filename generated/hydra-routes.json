@@ -35,6 +35,48 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/app-updates",
+      "access": "admin",
+      "group": "app-update",
+      "query": [],
+      "statuses": [
+        "200",
+        "404"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/app-updates/upload",
+      "access": "admin",
+      "group": "app-update",
+      "query": [],
+      "statuses": [
+        "200",
+        "400",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "507"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/app-updates/{app}",
+      "access": "admin",
+      "group": "app-update",
+      "query": [],
+      "statuses": [
+        "200",
+        "403",
+        "404",
+        "409"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/clients",
       "access": "admin",
       "group": "admin",
@@ -440,6 +482,28 @@
       "statuses": [
         "200",
         "400"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/app-updates",
+      "access": "user",
+      "group": "app-update",
+      "query": [],
+      "statuses": [
+        "200",
+        "404"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/app-updates/{app}/apk",
+      "access": "user",
+      "group": "app-update",
+      "query": [],
+      "statuses": [
+        "200",
+        "404"
       ]
     },
     {

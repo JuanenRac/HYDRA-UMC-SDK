@@ -10,6 +10,21 @@ private fun <T> roundTrip(label: String, example: Map<String, Any?>, read: (Map<
     if (again != example) failures.add("$label changed: $again instead of $example")
 }
 
+private fun roundTripHydraAppUpdateAdminStatus() {
+    roundTrip("HydraAppUpdateAdminStatus full", mapOf<String, Any?>("maxBytes" to 7L, "signerPinned" to true, "apps" to listOf<Any?>(mapOf<String, Any?>("app" to "phone", "packageName" to "text", "versionName" to "text", "versionCode" to 7L, "size" to 7L, "sha256" to "text", "signerSha256" to listOf<Any?>("text"), "source" to "upload", "addedAt" to "text"))), { HydraAppUpdateAdminStatus.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraAppUpdateAdminStatus required only", mapOf<String, Any?>("maxBytes" to 7L, "signerPinned" to true, "apps" to listOf<Any?>(mapOf<String, Any?>("app" to "phone", "packageName" to "text", "versionName" to "text", "versionCode" to 7L, "size" to 7L, "sha256" to "text", "signerSha256" to listOf<Any?>("text"), "source" to "upload", "addedAt" to "text"))), { HydraAppUpdateAdminStatus.fromJson(it) }, { it.toJson() })
+}
+
+private fun roundTripHydraAppUpdateList() {
+    roundTrip("HydraAppUpdateList full", mapOf<String, Any?>("apps" to listOf<Any?>(mapOf<String, Any?>("app" to "phone", "packageName" to "text", "versionName" to "text", "versionCode" to 7L, "size" to 7L, "sha256" to "text", "signerSha256" to listOf<Any?>("text"), "source" to "upload", "addedAt" to "text"))), { HydraAppUpdateList.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraAppUpdateList required only", mapOf<String, Any?>("apps" to listOf<Any?>(mapOf<String, Any?>("app" to "phone", "packageName" to "text", "versionName" to "text", "versionCode" to 7L, "size" to 7L, "sha256" to "text", "signerSha256" to listOf<Any?>("text"), "source" to "upload", "addedAt" to "text"))), { HydraAppUpdateList.fromJson(it) }, { it.toJson() })
+}
+
+private fun roundTripHydraAppUpdatePackage() {
+    roundTrip("HydraAppUpdatePackage full", mapOf<String, Any?>("app" to "phone", "packageName" to "text", "versionName" to "text", "versionCode" to 7L, "size" to 7L, "sha256" to "text", "signerSha256" to listOf<Any?>("text"), "source" to "upload", "addedAt" to "text"), { HydraAppUpdatePackage.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraAppUpdatePackage required only", mapOf<String, Any?>("app" to "phone", "packageName" to "text", "versionName" to "text", "versionCode" to 7L, "size" to 7L, "sha256" to "text", "signerSha256" to listOf<Any?>("text"), "source" to "upload", "addedAt" to "text"), { HydraAppUpdatePackage.fromJson(it) }, { it.toJson() })
+}
+
 private fun roundTripHydraAuditEntry() {
     roundTrip("HydraAuditEntry full", mapOf<String, Any?>("seq" to 7L, "ts" to "text", "prev" to "text", "hash" to "text", "type" to "text", "outcome" to "ok", "userId" to "sample", "username" to "text", "controllerId" to "text", "ip" to "text", "robotId" to 7L, "detail" to mapOf<String, Any?>("extraKey" to "extra"), "extraKey" to "extra"), { HydraAuditEntry.fromJson(it) }, { it.toJson() })
     roundTrip("HydraAuditEntry required only", mapOf<String, Any?>("seq" to 7L, "ts" to "text", "prev" to "text", "hash" to "text", "type" to "text", "outcome" to "ok"), { HydraAuditEntry.fromJson(it) }, { it.toJson() })
@@ -403,6 +418,9 @@ private fun roundTripHydraWatchStatus() {
 /** Runs every round trip and returns the failures (empty when all pass). */
 fun roundTripAll(): List<String> {
     failures.clear()
+    roundTripHydraAppUpdateAdminStatus()
+    roundTripHydraAppUpdateList()
+    roundTripHydraAppUpdatePackage()
     roundTripHydraAuditEntry()
     roundTripHydraAuditReport()
     roundTripHydraAuditVerification()
@@ -483,4 +501,4 @@ fun roundTripAll(): List<String> {
     roundTripHydraWatchStatus()
     return failures.toList()
 }
-const val ROUND_TRIP_CLASSES: Int = 78
+const val ROUND_TRIP_CLASSES: Int = 81
