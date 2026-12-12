@@ -7,7 +7,7 @@
       "method": "get",
       "path": "/api/docs/search",
       "summary": "GET /api/docs/search",
-      "description": "Requires a signed-in account (bearer token). Searches the documentation of the installation (HYDRA-UMC-DOCS-QA) for the question in `q` and gives back the matching sections with their citation. The server holds the credential of the service and says who is asking; the caller sends only its own session. Read-only: it changes nothing and never moves a machine. Off unless HYDRA-UMC-DOCS-QA is configured on the server (503 otherwise).",
+      "description": "Requires a signed-in account (bearer token). Searches the documentation of the installation (HYDRA-UMC-DOCS-QA) for the question in `q` and gives back the matching sections with their citation. The server reaches the service with a short token that names the signed-in person (an administrator or an operator), with its own identity, or with the token of the service; the caller sends only its own session. Read-only: it changes nothing and never moves a machine. Off unless HYDRA-UMC-DOCS-QA is configured on the server (503 otherwise).",
       "access": "user",
       "parameters": [
         {
