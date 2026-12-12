@@ -839,6 +839,23 @@
     },
     {
       "method": "GET",
+      "path": "/api/docs/search",
+      "access": "user",
+      "group": "docs",
+      "query": [
+        "q",
+        "top_k"
+      ],
+      "statuses": [
+        "200",
+        "400",
+        "404",
+        "502",
+        "503"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/droid-estop/settings",
       "access": "user",
       "group": "droid-estop",

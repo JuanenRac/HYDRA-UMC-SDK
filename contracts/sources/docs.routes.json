@@ -1,0 +1,54 @@
+{
+  "source_version": "1",
+  "group": "docs",
+  "kind": "inventory",
+  "routes": [
+    {
+      "method": "get",
+      "path": "/api/docs/search",
+      "summary": "GET /api/docs/search",
+      "description": "Requires a signed-in account (bearer token). Searches the documentation of the installation (HYDRA-UMC-DOCS-QA) for the question in `q` and gives back the matching sections with their citation. The server holds the credential of the service and says who is asking; the caller sends only its own session. Read-only: it changes nothing and never moves a machine. Off unless HYDRA-UMC-DOCS-QA is configured on the server (503 otherwise).",
+      "access": "user",
+      "parameters": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "top_k",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "The sections of the documentation that match, with their citation, or the reason none does.",
+          "shape": "DocsAnswer"
+        },
+        "400": {
+          "description": "Invalid request: `q` is missing, empty or longer than 500 characters, or `top_k` is not a whole number from 1 to 20.",
+          "shape": "Error"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "502": {
+          "description": "The documentation service rejected the question or answered something that is not a documentation answer.",
+          "shape": "Error"
+        },
+        "503": {
+          "description": "Not configured or unavailable. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    }
+  ]
+}

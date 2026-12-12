@@ -78,6 +78,7 @@ const List<HydraRoute> hydraRoutes = <HydraRoute>[
   HydraRoute('POST', '/api/connector-hub/gate/settings', 'admin', 'connector-hub-gate', <String>[], <String>['200', '400', '403', '404', '409', '503']),
   HydraRoute('GET', '/api/dev-server/status', 'user', 'feeds', <String>['verify'], <String>['200']),
   HydraRoute('POST', '/api/device/login', 'public', 'device', <String>[], <String>['200', '401', '403', '404']),
+  HydraRoute('GET', '/api/docs/search', 'user', 'docs', <String>['q', 'top_k'], <String>['200', '400', '404', '502', '503']),
   HydraRoute('GET', '/api/droid-estop/settings', 'user', 'droid-estop', <String>[], <String>['200', '404', '503']),
   HydraRoute('POST', '/api/droid-estop/settings', 'admin', 'droid-estop', <String>[], <String>['200', '400', '403', '404', '409', '503']),
   HydraRoute('GET', '/api/ecosystem/health', 'user', 'ecosystem', <String>[], <String>['200', '403', '404', '503']),

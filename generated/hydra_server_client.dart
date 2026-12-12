@@ -965,6 +965,124 @@ class HydraDeviceTokenView {
   }
 }
 
+/// The answer of the documentation search: the sections that match, or the reason none is good enough. `answerable` false means the documentation has nothing that answers the question, and `results` is then empty.
+class HydraDocsAnswer {
+  const HydraDocsAnswer({
+    required this.question,
+    required this.answerable,
+    this.reason,
+    required this.results,
+    this.corpus,
+  });
+
+  factory HydraDocsAnswer.fromJson(Map<String, dynamic> json) => HydraDocsAnswer(
+        question: json['question'] as String,
+        answerable: json['answerable'] as bool,
+        reason: json['reason'] == null ? null : json['reason'] as String,
+        results: (json['results'] as List).map((v0) => HydraDocsPassage.fromJson(_hydraMap(v0))).toList(),
+        corpus: json['corpus'] == null ? null : HydraDocsCorpus.fromJson(_hydraMap(json['corpus'])),
+      );
+
+  final String question;
+  final bool answerable;
+  /// Why the question is not answerable, empty when it is.
+  final String? reason;
+  final List<HydraDocsPassage> results;
+  final HydraDocsCorpus? corpus;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['question'] = question;
+    hydraOut['answerable'] = answerable;
+    final hydraField2 = reason;
+    if (hydraField2 != null) hydraOut['reason'] = hydraField2;
+    hydraOut['results'] = results.map((v0) => v0.toJson()).toList();
+    final hydraField4 = corpus;
+    if (hydraField4 != null) hydraOut['corpus'] = hydraField4.toJson();
+    return hydraOut;
+  }
+}
+
+/// Which documentation answered.
+class HydraDocsCorpus {
+  const HydraDocsCorpus({
+    this.release,
+    required this.signed,
+    this.builtAtMs,
+  });
+
+  factory HydraDocsCorpus.fromJson(Map<String, dynamic> json) => HydraDocsCorpus(
+        release: json['release'] == null ? null : json['release'] as String,
+        signed: json['signed'] as bool,
+        builtAtMs: json['builtAtMs'] == null ? null : (json['builtAtMs'] as num).toInt(),
+      );
+
+  /// The release the documentation bundle was built for; null for an index built from documents on the machine.
+  final String? release;
+  /// Whether the bundle carried a valid signature.
+  final bool signed;
+  final int? builtAtMs;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    final hydraField0 = release;
+    if (hydraField0 != null) hydraOut['release'] = hydraField0;
+    hydraOut['signed'] = signed;
+    final hydraField2 = builtAtMs;
+    if (hydraField2 != null) hydraOut['builtAtMs'] = hydraField2;
+    return hydraOut;
+  }
+}
+
+/// One section of the documentation that matches the question, as the documentation service found it. Nothing in it is generated: `text` is a piece of the document and `answer`, when asked for, is the sentence of it that holds most words of the question.
+class HydraDocsPassage {
+  const HydraDocsPassage({
+    required this.citation,
+    required this.source,
+    required this.heading,
+    required this.text,
+    this.answer,
+    required this.score,
+    required this.coverage,
+  });
+
+  factory HydraDocsPassage.fromJson(Map<String, dynamic> json) => HydraDocsPassage(
+        citation: json['citation'] as String,
+        source: json['source'] as String,
+        heading: json['heading'] as String,
+        text: json['text'] as String,
+        answer: json['answer'] == null ? null : json['answer'] as String,
+        score: json['score'] as num,
+        coverage: json['coverage'] as num,
+      );
+
+  /// Which document, which section of it and which bytes of it (`source#index@sha256`), so that anyone holding the file can check it.
+  final String citation;
+  /// The name of the document, with no folder.
+  final String source;
+  final String heading;
+  /// The text of the section, cut to at most 4000 characters.
+  final String text;
+  /// The sentence of the section that best answers the question; only when the server asked for it.
+  final String? answer;
+  final num score;
+  /// The share of the distinct words of the question that the section holds, 0 to 1.
+  final num coverage;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['citation'] = citation;
+    hydraOut['source'] = source;
+    hydraOut['heading'] = heading;
+    hydraOut['text'] = text;
+    final hydraField4 = answer;
+    if (hydraField4 != null) hydraOut['answer'] = hydraField4;
+    hydraOut['score'] = score;
+    hydraOut['coverage'] = coverage;
+    return hydraOut;
+  }
+}
+
 /// The health of the services of the ecosystem. Only on a server where ecosystemHealth.enabled is on (404 otherwise); for an operator or an administrator. The port, health path, unit and active state of a service are only in the answer to an administrator.
 class HydraEcosystemHealth {
   const HydraEcosystemHealth({
@@ -7879,6 +7997,12 @@ class HydraServerClient {
     return HydraLoginResult.fromJson(_hydraMap(raw));
   }
 
+  /// GET /api/docs/search (access: user)
+  Future<HydraDocsAnswer> getDocsSearch({required String q, String? topK}) async {
+    final raw = await _transport(HydraRequest('GET', '/api/docs/search', queryOf({'q': q, 'top_k': topK}), null, 'user'));
+    return HydraDocsAnswer.fromJson(_hydraMap(raw));
+  }
+
   /// GET /api/droid-estop/settings (access: user)
   Future<HydraGetDroidEstopSettingsResult> getDroidEstopSettings() async {
     final raw = await _transport(HydraRequest('GET', '/api/droid-estop/settings', const <String, String>{}, null, 'user'));
@@ -8514,6 +8638,7 @@ const List<String> hydraClientOperations = [
   'postConnectorHubGateSettings',
   'getDevServerStatus',
   'postDeviceLogin',
+  'getDocsSearch',
   'getDroidEstopSettings',
   'postDroidEstopSettings',
   'getEcosystemHealth',

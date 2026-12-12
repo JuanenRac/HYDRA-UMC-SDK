@@ -79,6 +79,7 @@ export const HYDRA_ROUTES: readonly HydraRoute[] = [
   { method: "POST", path: "/api/connector-hub/gate/settings", access: "admin", group: "connector-hub-gate", query: [], statuses: ["200", "400", "403", "404", "409", "503"] },
   { method: "GET", path: "/api/dev-server/status", access: "user", group: "feeds", query: ["verify"], statuses: ["200"] },
   { method: "POST", path: "/api/device/login", access: "public", group: "device", query: [], statuses: ["200", "401", "403", "404"] },
+  { method: "GET", path: "/api/docs/search", access: "user", group: "docs", query: ["q", "top_k"], statuses: ["200", "400", "404", "502", "503"] },
   { method: "GET", path: "/api/droid-estop/settings", access: "user", group: "droid-estop", query: [], statuses: ["200", "404", "503"] },
   { method: "POST", path: "/api/droid-estop/settings", access: "admin", group: "droid-estop", query: [], statuses: ["200", "400", "403", "404", "409", "503"] },
   { method: "GET", path: "/api/ecosystem/health", access: "user", group: "ecosystem", query: [], statuses: ["200", "403", "404", "503"] },

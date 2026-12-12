@@ -130,6 +130,21 @@ private fun roundTripHydraDeviceTokenView() {
     roundTrip("HydraDeviceTokenView required only", mapOf<String, Any?>("id" to "text", "name" to "text", "username" to "text", "createdAt" to "text", "expiresAt" to "text", "revokedAt" to "text", "lastUsedAt" to "text", "state" to "active"), { HydraDeviceTokenView.fromJson(it) }, { it.toJson() })
 }
 
+private fun roundTripHydraDocsAnswer() {
+    roundTrip("HydraDocsAnswer full", mapOf<String, Any?>("question" to "text", "answerable" to true, "reason" to "text", "results" to listOf<Any?>(mapOf<String, Any?>("citation" to "text", "source" to "text", "heading" to "text", "text" to "text", "answer" to "text", "score" to 1.5, "coverage" to 1.5)), "corpus" to mapOf<String, Any?>("release" to "text", "signed" to true, "builtAtMs" to 7L)), { HydraDocsAnswer.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraDocsAnswer required only", mapOf<String, Any?>("question" to "text", "answerable" to true, "results" to listOf<Any?>(mapOf<String, Any?>("citation" to "text", "source" to "text", "heading" to "text", "text" to "text", "score" to 1.5, "coverage" to 1.5))), { HydraDocsAnswer.fromJson(it) }, { it.toJson() })
+}
+
+private fun roundTripHydraDocsCorpus() {
+    roundTrip("HydraDocsCorpus full", mapOf<String, Any?>("release" to "text", "signed" to true, "builtAtMs" to 7L), { HydraDocsCorpus.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraDocsCorpus required only", mapOf<String, Any?>("signed" to true), { HydraDocsCorpus.fromJson(it) }, { it.toJson() })
+}
+
+private fun roundTripHydraDocsPassage() {
+    roundTrip("HydraDocsPassage full", mapOf<String, Any?>("citation" to "text", "source" to "text", "heading" to "text", "text" to "text", "answer" to "text", "score" to 1.5, "coverage" to 1.5), { HydraDocsPassage.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraDocsPassage required only", mapOf<String, Any?>("citation" to "text", "source" to "text", "heading" to "text", "text" to "text", "score" to 1.5, "coverage" to 1.5), { HydraDocsPassage.fromJson(it) }, { it.toJson() })
+}
+
 private fun roundTripHydraEcosystemHealth() {
     roundTrip("HydraEcosystemHealth full", mapOf<String, Any?>("schema_version" to "text", "generated_at_utc" to "text", "available" to true, "summary" to mapOf<String, Any?>("total" to 7L, "ok" to 7L, "degraded" to 7L, "down" to 7L, "unknown" to 7L, "drift" to 7L), "services" to listOf<Any?>(mapOf<String, Any?>("name" to "text", "family" to "text", "role" to "text", "state" to "text", "reason" to "text", "version_expected" to "text", "version_reported" to "text", "drift" to true, "last_seen_utc" to "text", "latency_ms" to 7L, "port" to 7L, "health_path" to "text", "systemd_unit" to "text", "active_state" to "text")), "certificate" to mapOf<String, Any?>("state" to "text", "not_after_utc" to "text", "days_left" to 7L, "warn_days" to 7L), "warnings" to listOf<Any?>(mapOf<String, Any?>("code" to "text", "service" to "text"))), { HydraEcosystemHealth.fromJson(it) }, { it.toJson() })
     roundTrip("HydraEcosystemHealth required only", mapOf<String, Any?>("schema_version" to "text", "generated_at_utc" to "text", "available" to true, "summary" to mapOf<String, Any?>("total" to 7L, "ok" to 7L, "degraded" to 7L, "down" to 7L, "unknown" to 7L, "drift" to 7L), "services" to listOf<Any?>(mapOf<String, Any?>("name" to "text", "family" to "text", "role" to "text", "state" to "text", "reason" to "text", "version_expected" to "text", "version_reported" to "text", "drift" to true, "last_seen_utc" to "text", "latency_ms" to 7L)), "certificate" to mapOf<String, Any?>(), "warnings" to listOf<Any?>(mapOf<String, Any?>("code" to "text"))), { HydraEcosystemHealth.fromJson(it) }, { it.toJson() })
@@ -442,6 +457,9 @@ fun roundTripAll(): List<String> {
     roundTripHydraDeviceTokenList()
     roundTripHydraDeviceTokenRevoked()
     roundTripHydraDeviceTokenView()
+    roundTripHydraDocsAnswer()
+    roundTripHydraDocsCorpus()
+    roundTripHydraDocsPassage()
     roundTripHydraEcosystemHealth()
     roundTripHydraEcosystemStatus()
     roundTripHydraError()
@@ -501,4 +519,4 @@ fun roundTripAll(): List<String> {
     roundTripHydraWatchStatus()
     return failures.toList()
 }
-const val ROUND_TRIP_CLASSES: Int = 81
+const val ROUND_TRIP_CLASSES: Int = 84

@@ -71,6 +71,7 @@ val HYDRA_ROUTES: List<HydraRoute> = listOf(
     HydraRoute("POST", "/api/connector-hub/gate/settings", "admin", "connector-hub-gate", listOf(), listOf("200", "400", "403", "404", "409", "503")),
     HydraRoute("GET", "/api/dev-server/status", "user", "feeds", listOf("verify"), listOf("200")),
     HydraRoute("POST", "/api/device/login", "public", "device", listOf(), listOf("200", "401", "403", "404")),
+    HydraRoute("GET", "/api/docs/search", "user", "docs", listOf("q", "top_k"), listOf("200", "400", "404", "502", "503")),
     HydraRoute("GET", "/api/droid-estop/settings", "user", "droid-estop", listOf(), listOf("200", "404", "503")),
     HydraRoute("POST", "/api/droid-estop/settings", "admin", "droid-estop", listOf(), listOf("200", "400", "403", "404", "409", "503")),
     HydraRoute("GET", "/api/ecosystem/health", "user", "ecosystem", listOf(), listOf("200", "403", "404", "503")),
