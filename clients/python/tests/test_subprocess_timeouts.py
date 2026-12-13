@@ -140,8 +140,7 @@ class WorkflowTemplateTests(unittest.TestCase):
         return [(m.group(1), m.group(2)) for m in self.JOB.finditer(text.split("\njobs:\n", 1)[1] + "\n")]
 
     def test_the_jobs_of_the_templates_and_of_this_repository_have_a_time_limit(self):
-        files = [CANONICAL / "dashboard-dispatch.yml"]
-        files += list((ROOT / ".github" / "workflows").glob("*.yml"))
+        files = list((ROOT / ".github" / "workflows").glob("*.yml"))
         checked = 0
         for path in files:
             for name, body in self.jobs(path):
@@ -150,10 +149,6 @@ class WorkflowTemplateTests(unittest.TestCase):
                 self.assertRegex(body, r"(?m)^    timeout-minutes: \d+$", f"{path.name}:{name}")
                 checked += 1
         self.assertGreaterEqual(checked, 6)
-
-    def test_the_notifier_limit_is_short(self):
-        body = dict(self.jobs(CANONICAL / "dashboard-dispatch.yml"))["notify"]
-        self.assertLessEqual(int(re.search(r"timeout-minutes: (\d+)", body).group(1)), 15)
 
 
 if __name__ == "__main__":

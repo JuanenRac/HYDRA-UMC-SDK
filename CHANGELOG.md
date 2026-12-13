@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The notice to the central dashboard is no longer a shared tool:** `dashboard-dispatch.yml` leaves the canonical files, the lock and their tests.
+
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 
 - **The test of the inventory of the contract knows the shapes that are reached through another shape:** `AppUpdatePackage`, `DocsPassage` and `DocsCorpus` are the items of a list and no answer names them directly, which the Python client test of the inventory flagged as a shape nobody uses; they are listed with the others of their kind, and the whole suite of the client passes again.
