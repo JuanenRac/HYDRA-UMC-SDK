@@ -9,8 +9,6 @@
 name: Sync check
 
 on:
-  schedule:
-    - cron: "41 4 * * 1"
   workflow_dispatch:
 
 permissions:
