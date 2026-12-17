@@ -250,6 +250,13 @@ class DoctorTests(unittest.TestCase):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.4] - empty\n\n## [0.1.3]\n\n- note\n", encoding="utf-8")
         self.assertIn("no note", self.findings("changelog")[0][0])
 
+    def test_a_note_right_under_the_heading_counts(self):
+        for text in ("# Changelog\n\n## [0.1.4] - first\n- the note\n", "# Changelog\n## 0.1.4\nthe note\n\n## [0.1.3]\n\n- old\n"):
+            (self.root / "CHANGELOG.md").write_text(text, encoding="utf-8")
+            self.assertEqual(self.findings("changelog"), [], text)
+        (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.4]\n## [0.1.3]\n- old\n", encoding="utf-8")
+        self.assertIn("no note", self.findings("changelog")[0][0])
+
     def test_a_missing_readme_checker_is_reported_with_its_fix(self):
         problem, fix = self.findings("readme")[0]
         self.assertIn("universal_readme_check.py", problem)
