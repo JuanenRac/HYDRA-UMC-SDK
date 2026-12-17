@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The README is regenerated from its source:** the iOS app is listed as SwiftUI in the related repositories, in the eight languages.
+
 - **The shared Dart package is documented as used by the touch panel only:** the iOS app is SwiftUI and no longer builds on `clients/dart_app_common`, which stays because the touch panel of the CM5 depends on it.
 
 - **The notice to the central dashboard is no longer a shared tool:** `dashboard-dispatch.yml` leaves the canonical files, the lock and their tests.
