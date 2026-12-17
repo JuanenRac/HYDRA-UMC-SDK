@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The shared Dart package is documented as used by the touch panel only:** the iOS app is SwiftUI and no longer builds on `clients/dart_app_common`, which stays because the touch panel of the CM5 depends on it.
+
 - **The notice to the central dashboard is no longer a shared tool:** `dashboard-dispatch.yml` leaves the canonical files, the lock and their tests.
 
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
