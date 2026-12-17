@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.0.1] - Contracts for app updates, documentation search and cell positions, and no scheduled workflows
+
 - **The README is regenerated from its source:** the iOS app is listed as SwiftUI in the related repositories, in the eight languages.
 - **Two shared tools no longer misjudge their input:** the validator reports a clear problem (instead of raising an exception) when `repositories` in `ecosystem-release.json` is not a list, and `doctor` counts a CHANGELOG note written on the line right under the version heading, without a blank line. Both have regression tests.
 
