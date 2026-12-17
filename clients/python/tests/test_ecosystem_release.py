@@ -116,6 +116,17 @@ class EcosystemReleaseTests(unittest.TestCase):
         )
         self.assertEqual(validator.check_ecosystem_release(repo, {}), [])
 
+    def test_a_repositories_value_that_is_not_a_list_is_a_clear_problem(self):
+        validator = _load("canonical_ci_validate_for_release_shape", TOOLS / "canonical" / "ci_validate.py")
+        repo = self._repo("HYDRA-UMC-A", "0.1.5")
+        target = self.workspace / "HYDRA-UMC-DOCS" / "data" / "ecosystem-release.json"
+        target.parent.mkdir(parents=True)
+        for value in (5, None, "text", {"name": "HYDRA-UMC-A"}):
+            target.write_text(json.dumps({"repositories": value}), encoding="utf-8")
+            problems = validator.check_ecosystem_release(repo, {})
+            self.assertEqual(len(problems), 1, value)
+            self.assertIn("as a list", problems[0])
+
 
 if __name__ == "__main__":
     unittest.main()
