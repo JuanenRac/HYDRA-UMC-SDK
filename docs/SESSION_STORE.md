@@ -30,6 +30,6 @@ Platform differences are kept, not hidden. The Android app has no failing secure
 
 ## Where it lives
 
-- Dart: `SessionStore` in `clients/dart_app_common` (`SecureTokenBackend` and `SessionPlainStore` are the seams); the iOS app and the touch panel build their `AuthPrefs` on it.
+- Dart: `SessionStore` in `clients/dart_app_common` (`SecureTokenBackend` and `SessionPlainStore` are the seams); the touch panel builds its `AuthPrefs` on it (the iOS app is SwiftUI and does not use the Dart package).
 - Kotlin: `SessionFields` in the Android app implements the same rules over the encrypted store.
 - Vectors: `conformance/session-store/vectors.json`. Each vector is a sequence of `login`, `renew`, `logout`, `restart`, `faults` and `expect` steps. A vector may list `requires` for abilities a platform lacks (`secure_faults`, `username_after_logout_cleared`); the platform skips those and says so. Both implementations replay the file in their tests, so a rule changes in the vectors first.
