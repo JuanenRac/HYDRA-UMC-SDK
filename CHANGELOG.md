@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Two shared tools no longer misjudge their input:** the validator reports a clear problem (instead of raising an exception) when `repositories` in `ecosystem-release.json` is not a list, and `doctor` counts a CHANGELOG note written on the line right under the version heading, without a blank line. Both have regression tests.
+
 - **The shared Dart package is documented as used by the touch panel only:** the iOS app is SwiftUI and no longer builds on `clients/dart_app_common`, which stays because the touch panel of the CM5 depends on it.
 
 - **The notice to the central dashboard is no longer a shared tool:** `dashboard-dispatch.yml` leaves the canonical files, the lock and their tests.
