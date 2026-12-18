@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The contract declares the order that resets the operator PIN of the display, off by default:** `hydra_umc_sdk.operator_pin_order` gives the bytes of the order (an operation, a counter and an HMAC-SHA256 over a tag, the operation and the counter, with a key of 32 bytes that never travels) and the rule that decides whether the display obeys (switched off or without a key it says disabled; an unknown operation or a counter out of range is a bad order; a wrong MAC is refused; a counter that is not above the last one obeyed is a replay). `conformance/fixtures/v1/operator-pin-order-vectors.json` holds twelve cases for every implementation, `docs/OPERATOR_PIN_ORDER.md` describes it, and the server contract declares `GET /api/admin/operator-pin` and `POST /api/admin/operator-pin/reset` (administrator, a code of the one-time-password app, the proof of a recent sign-in and `confirm`; 404 while the feature is off) with `OperatorPinStatus` and `OperatorPinOrderAccepted`, in the route tables, the typed clients and the recorded answers. Evidence: simulator; nothing ran on a board.
+
 ## [0.8.0.1] - Contracts for app updates, documentation search and cell positions, and no scheduled workflows
 
 - **The README is regenerated from its source:** the iOS app is listed as SwiftUI in the related repositories, in the eight languages.

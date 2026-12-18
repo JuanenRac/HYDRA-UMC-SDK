@@ -33,6 +33,8 @@ export const HYDRA_ROUTES: readonly HydraRoute[] = [
   { method: "POST", path: "/api/admin/maintenance/prune", access: "admin", group: "maintenance", query: [], statuses: ["200", "400", "404", "409", "502"] },
   { method: "POST", path: "/api/admin/maintenance/rollback", access: "admin", group: "maintenance", query: [], statuses: ["200", "400", "404", "409", "502"] },
   { method: "GET", path: "/api/admin/maintenance/status", access: "admin", group: "maintenance", query: ["component"], statuses: ["200", "400", "404", "502"] },
+  { method: "GET", path: "/api/admin/operator-pin", access: "admin", group: "operator-pin", query: [], statuses: ["200", "404"] },
+  { method: "POST", path: "/api/admin/operator-pin/reset", access: "admin", group: "operator-pin", query: [], statuses: ["202", "400", "403", "404", "409"] },
   { method: "GET", path: "/api/admin/push", access: "admin", group: "push", query: [], statuses: ["200"] },
   { method: "POST", path: "/api/admin/restart", access: "admin", group: "admin", query: [], statuses: ["200"] },
   { method: "GET", path: "/api/admin/robot-ids", access: "admin", group: "admin", query: [], statuses: ["200"] },

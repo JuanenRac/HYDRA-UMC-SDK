@@ -25,6 +25,8 @@ val HYDRA_ROUTES: List<HydraRoute> = listOf(
     HydraRoute("POST", "/api/admin/maintenance/prune", "admin", "maintenance", listOf(), listOf("200", "400", "404", "409", "502")),
     HydraRoute("POST", "/api/admin/maintenance/rollback", "admin", "maintenance", listOf(), listOf("200", "400", "404", "409", "502")),
     HydraRoute("GET", "/api/admin/maintenance/status", "admin", "maintenance", listOf("component"), listOf("200", "400", "404", "502")),
+    HydraRoute("GET", "/api/admin/operator-pin", "admin", "operator-pin", listOf(), listOf("200", "404")),
+    HydraRoute("POST", "/api/admin/operator-pin/reset", "admin", "operator-pin", listOf(), listOf("202", "400", "403", "404", "409")),
     HydraRoute("GET", "/api/admin/push", "admin", "push", listOf(), listOf("200")),
     HydraRoute("POST", "/api/admin/restart", "admin", "admin", listOf(), listOf("200")),
     HydraRoute("GET", "/api/admin/robot-ids", "admin", "admin", listOf(), listOf("200")),

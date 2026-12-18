@@ -267,6 +267,31 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/operator-pin",
+      "access": "admin",
+      "group": "operator-pin",
+      "query": [],
+      "statuses": [
+        "200",
+        "404"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/operator-pin/reset",
+      "access": "admin",
+      "group": "operator-pin",
+      "query": [],
+      "statuses": [
+        "202",
+        "400",
+        "403",
+        "404",
+        "409"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/push",
       "access": "admin",
       "group": "push",

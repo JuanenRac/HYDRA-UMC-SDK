@@ -50,6 +50,7 @@ from .scenario import ScenarioComparison, compare_runs
 from .model_weights import ANY_WEIGHT_SUFFIXES, COMPILED_MODEL_SUFFIXES, contains_model_artifact
 from .confirmation_proof import load_confirmation_key, proof_identifier, proof_message, sign_confirmation_proof, validate_confirmation_proof, verify_confirmation_proof
 from .manifest_signing import KeyListError, ManifestVerdict, TrustedKey, keys_from_json, sign_manifest, verify_manifest
+from .operator_pin_order import OrderVerdict, check_order as check_operator_pin_order, encode_order as encode_operator_pin_order
 from .production_event import production_event_fields, validate_production_event
 from .command_lifecycle import COMMAND_STATES, command_state_from_operation, is_terminal_state, validate_command_lifecycle_event, validate_state_transition
 from .mcu_errors import MCU_ERROR_CODES, RECOVERY_ACTIONS, McuErrorCode, default_mcu_error_action, describe_mcu_error, is_known_mcu_error
@@ -149,6 +150,9 @@ __all__ = [
     "keys_from_json",
     "sign_manifest",
     "verify_manifest",
+    "OrderVerdict",
+    "check_operator_pin_order",
+    "encode_operator_pin_order",
     "validate_production_event",
     "COMMAND_STATES",
     "MCU_ERROR_CODES",

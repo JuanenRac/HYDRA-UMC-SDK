@@ -250,6 +250,16 @@ private fun roundTripHydraNodeHealth() {
     roundTrip("HydraNodeHealth required only", mapOf<String, Any?>("online" to true, "slot" to 7L, "heard" to true, "source" to "brain-health"), { HydraNodeHealth.fromJson(it) }, { it.toJson() })
 }
 
+private fun roundTripHydraOperatorPinOrderAccepted() {
+    roundTrip("HydraOperatorPinOrderAccepted full", mapOf<String, Any?>("ordered" to true, "counter" to 7L, "orderedAt" to "text"), { HydraOperatorPinOrderAccepted.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraOperatorPinOrderAccepted required only", mapOf<String, Any?>("ordered" to true, "counter" to 7L, "orderedAt" to "text"), { HydraOperatorPinOrderAccepted.fromJson(it) }, { it.toJson() })
+}
+
+private fun roundTripHydraOperatorPinStatus() {
+    roundTrip("HydraOperatorPinStatus full", mapOf<String, Any?>("enabled" to true, "keyConfigured" to true, "pending" to mapOf<String, Any?>("counter" to 7L, "orderedAt" to "text"), "last" to mapOf<String, Any?>("counter" to 7L, "result" to "applied", "at" to "text")), { HydraOperatorPinStatus.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraOperatorPinStatus required only", mapOf<String, Any?>("enabled" to true, "keyConfigured" to true, "pending" to mapOf<String, Any?>("counter" to 7L, "orderedAt" to "text"), "last" to mapOf<String, Any?>("counter" to 7L, "result" to "applied", "at" to "text")), { HydraOperatorPinStatus.fromJson(it) }, { it.toJson() })
+}
+
 private fun roundTripHydraOperatorPresence() {
     roundTrip("HydraOperatorPresence full", mapOf<String, Any?>("state" to "unknown", "lastSequence" to 7L, "secondsSinceBeat" to 7L, "action" to "slow", "timeoutSeconds" to 1.5, "degradedRobots" to listOf<Any?>(7L)), { HydraOperatorPresence.fromJson(it) }, { it.toJson() })
     roundTrip("HydraOperatorPresence required only", mapOf<String, Any?>("state" to "unknown", "lastSequence" to 7L, "secondsSinceBeat" to 7L, "action" to "slow", "timeoutSeconds" to 1.5, "degradedRobots" to listOf<Any?>(7L)), { HydraOperatorPresence.fromJson(it) }, { it.toJson() })
@@ -481,6 +491,8 @@ fun roundTripAll(): List<String> {
     roundTripHydraModelList()
     roundTripHydraModelSubmitted()
     roundTripHydraNodeHealth()
+    roundTripHydraOperatorPinOrderAccepted()
+    roundTripHydraOperatorPinStatus()
     roundTripHydraOperatorPresence()
     roundTripHydraOperatorPresenceAck()
     roundTripHydraPtzResult()
@@ -519,4 +531,4 @@ fun roundTripAll(): List<String> {
     roundTripHydraWatchStatus()
     return failures.toList()
 }
-const val ROUND_TRIP_CLASSES: Int = 84
+const val ROUND_TRIP_CLASSES: Int = 86

@@ -32,6 +32,8 @@ const List<HydraRoute> hydraRoutes = <HydraRoute>[
   HydraRoute('POST', '/api/admin/maintenance/prune', 'admin', 'maintenance', <String>[], <String>['200', '400', '404', '409', '502']),
   HydraRoute('POST', '/api/admin/maintenance/rollback', 'admin', 'maintenance', <String>[], <String>['200', '400', '404', '409', '502']),
   HydraRoute('GET', '/api/admin/maintenance/status', 'admin', 'maintenance', <String>['component'], <String>['200', '400', '404', '502']),
+  HydraRoute('GET', '/api/admin/operator-pin', 'admin', 'operator-pin', <String>[], <String>['200', '404']),
+  HydraRoute('POST', '/api/admin/operator-pin/reset', 'admin', 'operator-pin', <String>[], <String>['202', '400', '403', '404', '409']),
   HydraRoute('GET', '/api/admin/push', 'admin', 'push', <String>[], <String>['200']),
   HydraRoute('POST', '/api/admin/restart', 'admin', 'admin', <String>[], <String>['200']),
   HydraRoute('GET', '/api/admin/robot-ids', 'admin', 'admin', <String>[], <String>['200']),

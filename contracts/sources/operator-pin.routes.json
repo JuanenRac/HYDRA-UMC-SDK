@@ -1,0 +1,78 @@
+{
+  "source_version": "1",
+  "group": "operator-pin",
+  "kind": "inventory",
+  "routes": [
+    {
+      "method": "get",
+      "path": "/api/admin/operator-pin",
+      "summary": "GET /api/admin/operator-pin",
+      "description": "Requires a signed-in account with the admin role. Answers 404 while operatorPin.enabled is off.",
+      "access": "admin",
+      "responses": {
+        "200": {
+          "description": "Success. The body is documented in docs/REMOTE_API.md.",
+          "shape": "OperatorPinStatus"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    },
+    {
+      "method": "post",
+      "path": "/api/admin/operator-pin/reset",
+      "summary": "POST /api/admin/operator-pin/reset",
+      "description": "Requires a signed-in account with the admin role, a code of the one-time-password app of that account, the proof of a recent sign-in and confirm true. Answers 404 while operatorPin.enabled is off.",
+      "access": "admin",
+      "request_body": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "code",
+                "confirm"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "confirm": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "202": {
+          "description": "Accepted. The body is documented in docs/REMOTE_API.md.",
+          "shape": "OperatorPinOrderAccepted"
+        },
+        "400": {
+          "description": "Invalid request. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "403": {
+          "description": "Signed in but not allowed. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "404": {
+          "description": "Not found. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        },
+        "409": {
+          "description": "Conflict with the current state. The body is documented in docs/REMOTE_API.md.",
+          "shape": "Error"
+        }
+      }
+    }
+  ]
+}
