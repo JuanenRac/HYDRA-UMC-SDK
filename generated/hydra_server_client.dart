@@ -2906,6 +2906,114 @@ class HydraNodeHealth {
   }
 }
 
+/// The order to reset the operator PIN was signed and is waiting for the display, which asks for it on its own schedule; `counter` identifies it in the status.
+class HydraOperatorPinOrderAccepted {
+  const HydraOperatorPinOrderAccepted({
+    required this.ordered,
+    required this.counter,
+    required this.orderedAt,
+  });
+
+  factory HydraOperatorPinOrderAccepted.fromJson(Map<String, dynamic> json) => HydraOperatorPinOrderAccepted(
+        ordered: json['ordered'] as bool,
+        counter: (json['counter'] as num).toInt(),
+        orderedAt: json['orderedAt'] as String,
+      );
+
+  final bool ordered;
+  final int counter;
+  final String orderedAt;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['ordered'] = ordered;
+    hydraOut['counter'] = counter;
+    hydraOut['orderedAt'] = orderedAt;
+    return hydraOut;
+  }
+}
+
+/// Whether the order to reset the operator PIN of the display is switched on, whether the server holds the key that signs it, the order waiting for the display (null when none) and the last result the display reported (null when none). `result` is applied, bad_mac, replay, write_failed, disabled or bad_order.
+class HydraOperatorPinStatus {
+  const HydraOperatorPinStatus({
+    required this.enabled,
+    required this.keyConfigured,
+    required this.pending,
+    required this.last,
+  });
+
+  factory HydraOperatorPinStatus.fromJson(Map<String, dynamic> json) => HydraOperatorPinStatus(
+        enabled: json['enabled'] as bool,
+        keyConfigured: json['keyConfigured'] as bool,
+        pending: json['pending'] == null ? null : HydraOperatorPinStatusPending.fromJson(_hydraMap(json['pending'])),
+        last: json['last'] == null ? null : HydraOperatorPinStatusLast.fromJson(_hydraMap(json['last'])),
+      );
+
+  final bool enabled;
+  final bool keyConfigured;
+  final HydraOperatorPinStatusPending? pending;
+  final HydraOperatorPinStatusLast? last;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['enabled'] = enabled;
+    hydraOut['keyConfigured'] = keyConfigured;
+    hydraOut['pending'] = pending?.toJson();
+    hydraOut['last'] = last?.toJson();
+    return hydraOut;
+  }
+}
+
+/// An object of the server contract.
+class HydraOperatorPinStatusLast {
+  const HydraOperatorPinStatusLast({
+    required this.counter,
+    required this.result,
+    required this.at,
+  });
+
+  factory HydraOperatorPinStatusLast.fromJson(Map<String, dynamic> json) => HydraOperatorPinStatusLast(
+        counter: (json['counter'] as num).toInt(),
+        result: json['result'] as String,
+        at: json['at'] as String,
+      );
+
+  final int counter;
+  final String result;
+  final String at;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['counter'] = counter;
+    hydraOut['result'] = result;
+    hydraOut['at'] = at;
+    return hydraOut;
+  }
+}
+
+/// An object of the server contract.
+class HydraOperatorPinStatusPending {
+  const HydraOperatorPinStatusPending({
+    required this.counter,
+    required this.orderedAt,
+  });
+
+  factory HydraOperatorPinStatusPending.fromJson(Map<String, dynamic> json) => HydraOperatorPinStatusPending(
+        counter: (json['counter'] as num).toInt(),
+        orderedAt: json['orderedAt'] as String,
+      );
+
+  final int counter;
+  final String orderedAt;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['counter'] = counter;
+    hydraOut['orderedAt'] = orderedAt;
+    return hydraOut;
+  }
+}
+
 /// An object of the server contract.
 class HydraOperatorPresence {
   const HydraOperatorPresence({
@@ -3171,6 +3279,29 @@ class HydraPostAdminMaintenanceRollbackBody {
   Map<String, dynamic> toJson() {
     final hydraOut = <String, dynamic>{};
     hydraOut['component'] = component;
+    hydraOut['confirm'] = confirm;
+    return hydraOut;
+  }
+}
+
+/// An object of the server contract.
+class HydraPostAdminOperatorPinResetBody {
+  const HydraPostAdminOperatorPinResetBody({
+    required this.code,
+    required this.confirm,
+  });
+
+  factory HydraPostAdminOperatorPinResetBody.fromJson(Map<String, dynamic> json) => HydraPostAdminOperatorPinResetBody(
+        code: json['code'] as String,
+        confirm: json['confirm'] as bool,
+      );
+
+  final String code;
+  final bool confirm;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['code'] = code;
     hydraOut['confirm'] = confirm;
     return hydraOut;
   }
@@ -7722,6 +7853,18 @@ class HydraServerClient {
     return HydraMaintenanceOutcome.fromJson(_hydraMap(raw));
   }
 
+  /// GET /api/admin/operator-pin (access: admin)
+  Future<HydraOperatorPinStatus> getAdminOperatorPin() async {
+    final raw = await _transport(HydraRequest('GET', '/api/admin/operator-pin', const <String, String>{}, null, 'admin'));
+    return HydraOperatorPinStatus.fromJson(_hydraMap(raw));
+  }
+
+  /// POST /api/admin/operator-pin/reset (access: admin)
+  Future<HydraOperatorPinOrderAccepted> postAdminOperatorPinReset({required HydraPostAdminOperatorPinResetBody body}) async {
+    final raw = await _transport(HydraRequest('POST', '/api/admin/operator-pin/reset', const <String, String>{}, body.toJson(), 'admin'));
+    return HydraOperatorPinOrderAccepted.fromJson(_hydraMap(raw));
+  }
+
   /// GET /api/admin/push (access: admin)
   Future<HydraPushStatus> getAdminPush() async {
     final raw = await _transport(HydraRequest('GET', '/api/admin/push', const <String, String>{}, null, 'admin'));
@@ -8592,6 +8735,8 @@ const List<String> hydraClientOperations = [
   'postAdminMaintenancePrune',
   'postAdminMaintenanceRollback',
   'getAdminMaintenanceStatus',
+  'getAdminOperatorPin',
+  'postAdminOperatorPinReset',
   'getAdminPush',
   'postAdminRestart',
   'getAdminRobotIds',

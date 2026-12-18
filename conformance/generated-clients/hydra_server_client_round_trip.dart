@@ -22,7 +22,7 @@ void _roundTrip<T>(List<String> failures, String label, Map<String, dynamic> exa
   }
 }
 
-const int roundTripClasses = 84;
+const int roundTripClasses = 86;
 
 /// Runs every round trip and returns the failures (empty when all pass).
 List<String> roundTripAll() {
@@ -123,6 +123,10 @@ List<String> roundTripAll() {
   _roundTrip<HydraModelSubmitted>(failures, 'HydraModelSubmitted required only', <String, dynamic>{'success': true, 'slug': 'text'}, HydraModelSubmitted.fromJson, (value) => value.toJson());
   _roundTrip<HydraNodeHealth>(failures, 'HydraNodeHealth full', <String, dynamic>{'online': true, 'slot': 7, 'heard': true, 'ageMs': 7, 'sequence': 7, 'flags': 7, 'flagNames': <dynamic>['text'], 'txErrors': 7, 'rxErrors': 7, 'stalls': 7, 'uptimeS': 7, 'source': 'brain-health'}, HydraNodeHealth.fromJson, (value) => value.toJson());
   _roundTrip<HydraNodeHealth>(failures, 'HydraNodeHealth required only', <String, dynamic>{'online': true, 'slot': 7, 'heard': true, 'source': 'brain-health'}, HydraNodeHealth.fromJson, (value) => value.toJson());
+  _roundTrip<HydraOperatorPinOrderAccepted>(failures, 'HydraOperatorPinOrderAccepted full', <String, dynamic>{'ordered': true, 'counter': 7, 'orderedAt': 'text'}, HydraOperatorPinOrderAccepted.fromJson, (value) => value.toJson());
+  _roundTrip<HydraOperatorPinOrderAccepted>(failures, 'HydraOperatorPinOrderAccepted required only', <String, dynamic>{'ordered': true, 'counter': 7, 'orderedAt': 'text'}, HydraOperatorPinOrderAccepted.fromJson, (value) => value.toJson());
+  _roundTrip<HydraOperatorPinStatus>(failures, 'HydraOperatorPinStatus full', <String, dynamic>{'enabled': true, 'keyConfigured': true, 'pending': <String, dynamic>{'counter': 7, 'orderedAt': 'text'}, 'last': <String, dynamic>{'counter': 7, 'result': 'applied', 'at': 'text'}}, HydraOperatorPinStatus.fromJson, (value) => value.toJson());
+  _roundTrip<HydraOperatorPinStatus>(failures, 'HydraOperatorPinStatus required only', <String, dynamic>{'enabled': true, 'keyConfigured': true, 'pending': <String, dynamic>{'counter': 7, 'orderedAt': 'text'}, 'last': <String, dynamic>{'counter': 7, 'result': 'applied', 'at': 'text'}}, HydraOperatorPinStatus.fromJson, (value) => value.toJson());
   _roundTrip<HydraOperatorPresence>(failures, 'HydraOperatorPresence full', <String, dynamic>{'state': 'unknown', 'lastSequence': 7, 'secondsSinceBeat': 7, 'action': 'slow', 'timeoutSeconds': 1.5, 'degradedRobots': <dynamic>[7]}, HydraOperatorPresence.fromJson, (value) => value.toJson());
   _roundTrip<HydraOperatorPresence>(failures, 'HydraOperatorPresence required only', <String, dynamic>{'state': 'unknown', 'lastSequence': 7, 'secondsSinceBeat': 7, 'action': 'slow', 'timeoutSeconds': 1.5, 'degradedRobots': <dynamic>[7]}, HydraOperatorPresence.fromJson, (value) => value.toJson());
   _roundTrip<HydraOperatorPresenceAck>(failures, 'HydraOperatorPresenceAck full', <String, dynamic>{'accepted': true, 'duplicate': true, 'stale': true, 'state': 'present', 'sequence': 7, 'action': 'slow', 'timeoutSeconds': 1.5}, HydraOperatorPresenceAck.fromJson, (value) => value.toJson());
