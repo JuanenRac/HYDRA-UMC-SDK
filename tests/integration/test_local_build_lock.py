@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The lock on builds that compile on the PC of the developer (tools/local_build.py) and the places that ask it. Nothing here compiles."""
 from __future__ import annotations
 

@@ -1,3 +1,5 @@
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
 // The rules of the generated classes that the contract of the server does not use: an open object keeps the keys it
 // does not list, a closed one drops them, a reserved word is renamed, a schema may refer to itself and a map stays a map.
 // Built by .github/workflows/generated-clients.yml from synthetic/openapi.json, next to the files the generator wrote.

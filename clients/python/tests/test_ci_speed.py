@@ -1,6 +1,6 @@
 # =============================================================================
 # HYDRA-UMC-SDK - Keeping the CI quick without taking a check away
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """The baseline action, the workflow of the SDK and its other workflows keep the CI quick (the text of the files is read, nothing runs).
