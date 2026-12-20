@@ -1,3 +1,5 @@
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
 // Calls the generated Kotlin client through a transport that records the request, so the file is not only compiled
 // but also run: the requests keep their shape, the answers are read into data classes, and an example of every class
 // of the contract goes through fromJson and toJson and must come back unchanged.

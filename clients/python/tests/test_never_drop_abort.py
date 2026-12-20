@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """A full queue never drops an ABORT; a full idempotency store counts what it forgets."""
 import json
 import threading

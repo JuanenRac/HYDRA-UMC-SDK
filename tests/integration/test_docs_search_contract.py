@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The documentation search of the server contract (`GET /api/docs/search`): the route, its query, its status codes and the closed shape of its answer."""
 from __future__ import annotations
 
