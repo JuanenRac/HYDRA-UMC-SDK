@@ -159,6 +159,24 @@ class BuildScriptsDoNotBumpTests(unittest.TestCase):
         self.assertIn("package.json:build", message)
         self.assertNotIn("package.json:bump", message)
 
+    def test_a_package_json_that_is_not_an_object_is_refused_with_a_message(self):
+        for text in ("[]", '"text"', "3", "null"):
+            self._write("package.json", text)
+            message = check_build_scripts_do_not_bump(self.root)
+            self.assertIn("package.json", message)
+            self.assertIn("object", message)
+
+    def test_a_scripts_entry_that_is_not_an_object_is_refused_with_a_message(self):
+        for text in ('{"scripts": ["build"]}', '{"scripts": "build"}', '{"scripts": 3}', '{"scripts": null}'):
+            self._write("package.json", text)
+            message = check_build_scripts_do_not_bump(self.root)
+            self.assertIn("package.json", message)
+            self.assertIn("scripts", message)
+
+    def test_a_package_json_without_scripts_still_passes(self):
+        self._write("package.json", '{"name": "x"}')
+        self.assertIsNone(check_build_scripts_do_not_bump(self.root))
+
 
 class VenvIsNeverActivatedTests(unittest.TestCase):
     def setUp(self):

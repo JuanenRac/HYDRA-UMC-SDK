@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The check that builds do not bump the version no longer raises on a malformed `package.json`:** `check_build_scripts_do_not_bump` now refuses, with a clear message, a `package.json` whose root is not a JSON object or whose `scripts` is not a JSON object (it used to fail with an `AttributeError`). Regression tests cover both cases. The vendored copies in the sibling repositories are refreshed in a separate step.
+
 - The name and e-mail of the author are now in the file headers.
 
 - **The lock of the shared tools records the current text again:** `tools/shared_tools.lock.json` still named the texts of `status_lights.py` and `universal_readme_check.py` from before the headers changed, so `sync_repo_tools.py --check` reported them as changed since the lock; it is rewritten with `--lock`.
