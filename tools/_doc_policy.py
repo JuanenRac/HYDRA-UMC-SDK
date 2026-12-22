@@ -252,9 +252,14 @@ def check_build_scripts_do_not_bump(root: Path) -> str | None:
     package = root / "package.json"
     if package.is_file():
         try:
-            scripts = json.loads(package.read_text(encoding="utf-8")).get("scripts", {})
+            document = json.loads(package.read_text(encoding="utf-8"))
         except ValueError:
-            scripts = {}
+            document = {}
+        if not isinstance(document, dict):
+            return "package.json must hold a JSON object at its root"
+        scripts = document.get("scripts", {})
+        if not isinstance(scripts, dict):
+            return 'the "scripts" of package.json must be a JSON object'
         for name, command in scripts.items():
             if not name.startswith("bump") and _BUMP_CALL.search(str(command)):
                 offenders.append(f"package.json:{name}")
