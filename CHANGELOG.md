@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The German, French and Italian READMEs count 45 contracts, as the other languages do:** they said 15, and the repository ships 45 JSON Schema contracts.
+
 - **The check that builds do not bump the version no longer raises on a malformed `package.json`:** `check_build_scripts_do_not_bump` now refuses, with a clear message, a `package.json` whose root is not a JSON object or whose `scripts` is not a JSON object (it used to fail with an `AttributeError`). Regression tests cover both cases. The vendored copies in the sibling repositories are refreshed in a separate step.
 
 - The name and e-mail of the author are now in the file headers.
