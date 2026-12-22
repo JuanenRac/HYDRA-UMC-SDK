@@ -129,7 +129,7 @@ traitée silencieusement comme utilisable ; et un
 `hydra-umc-sdk-mock-server`
 (`mock_server.py`) qui sert un exemple de payload valide par contrat
 connu via HTTP simple, pour qu'une UI ou un adaptateur puisse être
-développé avant qu'un vrai matériel CM5/robot/MCU soit disponible. Les 15
+développé avant qu'un vrai matériel CM5/robot/MCU soit disponible. Les 45
 contrats disposent chacun d'au moins une fixture de conformité valide et
 une invalide, vérifiées par la matrice de compatibilité ci-dessus.
 
