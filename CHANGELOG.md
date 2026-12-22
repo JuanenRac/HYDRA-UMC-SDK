@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.8.0.2] - Operator PIN reset order in the contract and current shared tools
 
 ### Changed
 
