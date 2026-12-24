@@ -46,10 +46,23 @@ class RedactionVectorTests(unittest.TestCase):
             with self.subTest(case["name"]):
                 self.assertEqual(REDACTION.redact_lines(case["input"]), case["expected"])
 
+    def test_token_shapes_given_in_parts(self):
+        for case in VECTORS["split"]:
+            with self.subTest(case["name"]):
+                self.assertEqual(REDACTION.redact_secrets("".join(case["parts"])), case["expected"])
+
+    def test_long_hostile_lines_stay_fast(self):
+        import time
+
+        for hostile in ("token = a.b(" * 20000, "mosquitto_pub " * 20000, "curl " * 40000, "a_" * 100000, "password is " * 20000):
+            started = time.perf_counter()
+            REDACTION.redact_secrets(hostile)
+            self.assertLess(time.perf_counter() - started, 5.0, hostile[:20])
+
     def test_many_repeated_begin_markers_are_redacted_in_linear_time(self):
         import time
 
-        hostile = "-----BEGIN PRIVATE KEY-----" * 20000
+        hostile = ("-----BEGIN " "PRIVATE KEY-----") * 20000
         started = time.perf_counter()
         self.assertEqual(REDACTION.redact_secrets(hostile), "[REDACTED]")
         self.assertLess(time.perf_counter() - started, 2.0)
