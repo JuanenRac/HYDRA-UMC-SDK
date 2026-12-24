@@ -73,11 +73,13 @@ PER_REPOSITORY_FILES = {
         "HYDRA-UMC-OPS-AGENT": "src/hydra_umc_ops_agent/log_redaction.py",
         "HYDRA-UMC-LOCAL-TECHNICIAN": "src/hydra_umc_local_technician/knowledge/redaction.py",
         "HYDRA-UMC-VISION-STREAMER": "src/hydra_umc_vision_streamer/log_redaction.py",
+        "HYDRA-UMC-DEVELOPER-NODE": "src/hydra_umc_developer_node/log_redaction.py",
     },
     "contracts/redaction/vectors.json": {
         "HYDRA-UMC-OPS-AGENT": "tests/redaction_vectors.json",
         "HYDRA-UMC-LOCAL-TECHNICIAN": "tests/redaction_vectors.json",
         "HYDRA-UMC-VISION-STREAMER": "tests/redaction_vectors.json",
+        "HYDRA-UMC-DEVELOPER-NODE": "tests/redaction_vectors.json",
     },
     # The `GET /metrics` of a service that answers with the standard library HTTP server: the numbers of the service in the text format of Prometheus,
     # the aggregate of its health checks, and nothing a request carried.

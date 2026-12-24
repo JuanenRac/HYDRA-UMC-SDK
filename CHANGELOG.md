@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The developer node carries the shared secret redaction and its cases too (`tools/sync_repo_tools.py`).
+
 ### Fixed
 
 - **The secret redaction covers more formats:** `-P` of `mosquitto_pub`/`sub`, `sshpass -p`, `curl -u user:password`, passwords named in other languages (`contraseña`, `clave`, `Passwort`, `senha`, `mot de passe`), `wpa_psk`, `wifi_pass`, `auth_key`, `access_key`, `?key=` in an address, "the password is ..." and the keys of Google, Stripe, GitLab, HuggingFace and Telegram.
