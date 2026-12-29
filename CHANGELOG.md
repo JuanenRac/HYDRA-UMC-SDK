@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- READMEs: the safety note says which real machines motion commands have moved (a 3D printer and a pick and place machine, not a CNC or a laser).
+
 ### Changed
 
 - The developer node carries the shared secret redaction and its cases too (`tools/sync_repo_tools.py`).
