@@ -416,12 +416,12 @@ private fun roundTripHydraUserList() {
 }
 
 private fun roundTripHydraVoiceConfirmResult() {
-    roundTrip("HydraVoiceConfirmResult full", mapOf<String, Any?>("type" to "confirmation_result", "status" to "confirmed", "requestId" to "text", "intent" to mapOf<String, Any?>("key" to "value"), "subject" to "text", "verified" to true, "extraKey" to "extra"), { HydraVoiceConfirmResult.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraVoiceConfirmResult full", mapOf<String, Any?>("type" to "confirmation_result", "status" to "confirmed", "requestId" to "text", "intent" to mapOf<String, Any?>("key" to "value"), "subject" to "text", "verified" to true, "text" to "text", "messageCode" to "text", "textLanguage" to "text", "stop" to mapOf<String, Any?>("executedBy" to "server", "confirmed" to true, "stoppedCount" to 7L, "failedCount" to 7L, "persisted" to true), "extraKey" to "extra"), { HydraVoiceConfirmResult.fromJson(it) }, { it.toJson() })
     roundTrip("HydraVoiceConfirmResult required only", mapOf<String, Any?>("type" to "confirmation_result", "status" to "confirmed", "verified" to true), { HydraVoiceConfirmResult.fromJson(it) }, { it.toJson() })
 }
 
 private fun roundTripHydraVoiceReply() {
-    roundTrip("HydraVoiceReply full", mapOf<String, Any?>("type" to "assistant_reply", "requestId" to "text", "text" to "text", "level" to "text", "speak" to true, "requiresConfirmation" to true, "visualState" to "text", "intent" to mapOf<String, Any?>("key" to "value"), "interpretation" to mapOf<String, Any?>("key" to "value"), "messageCode" to "text", "messageParams" to mapOf<String, Any?>("key" to "value"), "textLanguage" to "text", "confirmationToken" to "text", "confirmationValiditySeconds" to 1.5), { HydraVoiceReply.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraVoiceReply full", mapOf<String, Any?>("type" to "assistant_reply", "requestId" to "text", "text" to "text", "level" to "text", "speak" to true, "requiresConfirmation" to true, "visualState" to "text", "intent" to mapOf<String, Any?>("key" to "value"), "interpretation" to mapOf<String, Any?>("key" to "value"), "messageCode" to "text", "messageParams" to mapOf<String, Any?>("key" to "value"), "textLanguage" to "text", "confirmationToken" to "text", "confirmationValiditySeconds" to 1.5, "priority" to "text", "stop" to mapOf<String, Any?>("executedBy" to "server", "confirmed" to true, "stoppedCount" to 7L, "failedCount" to 7L, "persisted" to true)), { HydraVoiceReply.fromJson(it) }, { it.toJson() })
     roundTrip("HydraVoiceReply required only", mapOf<String, Any?>("type" to "assistant_reply", "requestId" to "text", "text" to "text", "level" to "text", "speak" to true, "requiresConfirmation" to true), { HydraVoiceReply.fromJson(it) }, { it.toJson() })
 }
 

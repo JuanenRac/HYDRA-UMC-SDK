@@ -7450,6 +7450,10 @@ class HydraVoiceConfirmResult {
     this.intent,
     this.subject,
     required this.verified,
+    this.text,
+    this.messageCode,
+    this.textLanguage,
+    this.stop,
     this.additionalProperties = const <String, dynamic>{},
   });
 
@@ -7460,10 +7464,14 @@ class HydraVoiceConfirmResult {
         intent: json['intent'] == null ? null : _hydraMap(json['intent']),
         subject: json['subject'] == null ? null : json['subject'] as String,
         verified: json['verified'] as bool,
+        text: json['text'] == null ? null : json['text'] as String,
+        messageCode: json['messageCode'] == null ? null : json['messageCode'] as String,
+        textLanguage: json['textLanguage'] == null ? null : json['textLanguage'] as String,
+        stop: json['stop'] == null ? null : HydraVoiceConfirmResultStop.fromJson(_hydraMap(json['stop'])),
         additionalProperties: _hydraMap(<String, dynamic>{for (final entry in json.entries) if (!_knownKeys.contains(entry.key)) entry.key: entry.value}),
       );
 
-  static const Set<String> _knownKeys = <String>{'type', 'status', 'requestId', 'intent', 'subject', 'verified'};
+  static const Set<String> _knownKeys = <String>{'type', 'status', 'requestId', 'intent', 'subject', 'verified', 'text', 'messageCode', 'textLanguage', 'stop'};
 
   final String type;
   final String status;
@@ -7471,6 +7479,11 @@ class HydraVoiceConfirmResult {
   final Map<String, dynamic>? intent;
   final String? subject;
   final bool verified;
+  final String? text;
+  final String? messageCode;
+  final String? textLanguage;
+  /// Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true.
+  final HydraVoiceConfirmResultStop? stop;
   /// The keys the contract does not list, kept as they came.
   final Map<String, dynamic> additionalProperties;
 
@@ -7485,6 +7498,50 @@ class HydraVoiceConfirmResult {
     final hydraField4 = subject;
     if (hydraField4 != null) hydraOut['subject'] = hydraField4;
     hydraOut['verified'] = verified;
+    final hydraField6 = text;
+    if (hydraField6 != null) hydraOut['text'] = hydraField6;
+    final hydraField7 = messageCode;
+    if (hydraField7 != null) hydraOut['messageCode'] = hydraField7;
+    final hydraField8 = textLanguage;
+    if (hydraField8 != null) hydraOut['textLanguage'] = hydraField8;
+    final hydraField9 = stop;
+    if (hydraField9 != null) hydraOut['stop'] = hydraField9.toJson();
+    return hydraOut;
+  }
+}
+
+/// Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true.
+class HydraVoiceConfirmResultStop {
+  const HydraVoiceConfirmResultStop({
+    required this.executedBy,
+    required this.confirmed,
+    required this.stoppedCount,
+    required this.failedCount,
+    this.persisted,
+  });
+
+  factory HydraVoiceConfirmResultStop.fromJson(Map<String, dynamic> json) => HydraVoiceConfirmResultStop(
+        executedBy: json['executedBy'] as String,
+        confirmed: json['confirmed'] as bool,
+        stoppedCount: (json['stoppedCount'] as num).toInt(),
+        failedCount: (json['failedCount'] as num).toInt(),
+        persisted: json['persisted'] == null ? null : json['persisted'] as bool,
+      );
+
+  final String executedBy;
+  final bool confirmed;
+  final int stoppedCount;
+  final int failedCount;
+  final bool? persisted;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['executedBy'] = executedBy;
+    hydraOut['confirmed'] = confirmed;
+    hydraOut['stoppedCount'] = stoppedCount;
+    hydraOut['failedCount'] = failedCount;
+    final hydraField4 = persisted;
+    if (hydraField4 != null) hydraOut['persisted'] = hydraField4;
     return hydraOut;
   }
 }
@@ -7506,6 +7563,8 @@ class HydraVoiceReply {
     this.textLanguage,
     this.confirmationToken,
     this.confirmationValiditySeconds,
+    this.priority,
+    this.stop,
   });
 
   factory HydraVoiceReply.fromJson(Map<String, dynamic> json) => HydraVoiceReply(
@@ -7523,6 +7582,8 @@ class HydraVoiceReply {
         textLanguage: json['textLanguage'] == null ? null : json['textLanguage'] as String,
         confirmationToken: json['confirmationToken'] == null ? null : json['confirmationToken'] as String,
         confirmationValiditySeconds: json['confirmationValiditySeconds'] == null ? null : json['confirmationValiditySeconds'] as num,
+        priority: json['priority'] == null ? null : json['priority'] as String,
+        stop: json['stop'] == null ? null : HydraVoiceReplyStop.fromJson(_hydraMap(json['stop'])),
       );
 
   final String type;
@@ -7539,6 +7600,9 @@ class HydraVoiceReply {
   final String? textLanguage;
   final String? confirmationToken;
   final num? confirmationValiditySeconds;
+  final String? priority;
+  /// Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true.
+  final HydraVoiceReplyStop? stop;
 
   Map<String, dynamic> toJson() {
     final hydraOut = <String, dynamic>{};
@@ -7564,6 +7628,46 @@ class HydraVoiceReply {
     if (hydraField12 != null) hydraOut['confirmationToken'] = hydraField12;
     final hydraField13 = confirmationValiditySeconds;
     if (hydraField13 != null) hydraOut['confirmationValiditySeconds'] = hydraField13;
+    final hydraField14 = priority;
+    if (hydraField14 != null) hydraOut['priority'] = hydraField14;
+    final hydraField15 = stop;
+    if (hydraField15 != null) hydraOut['stop'] = hydraField15.toJson();
+    return hydraOut;
+  }
+}
+
+/// Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true.
+class HydraVoiceReplyStop {
+  const HydraVoiceReplyStop({
+    required this.executedBy,
+    required this.confirmed,
+    required this.stoppedCount,
+    required this.failedCount,
+    this.persisted,
+  });
+
+  factory HydraVoiceReplyStop.fromJson(Map<String, dynamic> json) => HydraVoiceReplyStop(
+        executedBy: json['executedBy'] as String,
+        confirmed: json['confirmed'] as bool,
+        stoppedCount: (json['stoppedCount'] as num).toInt(),
+        failedCount: (json['failedCount'] as num).toInt(),
+        persisted: json['persisted'] == null ? null : json['persisted'] as bool,
+      );
+
+  final String executedBy;
+  final bool confirmed;
+  final int stoppedCount;
+  final int failedCount;
+  final bool? persisted;
+
+  Map<String, dynamic> toJson() {
+    final hydraOut = <String, dynamic>{};
+    hydraOut['executedBy'] = executedBy;
+    hydraOut['confirmed'] = confirmed;
+    hydraOut['stoppedCount'] = stoppedCount;
+    hydraOut['failedCount'] = failedCount;
+    final hydraField4 = persisted;
+    if (hydraField4 != null) hydraOut['persisted'] = hydraField4;
     return hydraOut;
   }
 }
