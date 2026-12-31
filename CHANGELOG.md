@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- READMEs: the numbers of automated tests are the ones of the last run on GitHub (1384 in Python) and of the current suites of the other clients (43 in Go, 190 in TypeScript, 34 in Rust).
+
 ### Added
 
 - **The voice answers describe a stop carried out by the server:** `VoiceReply` and `VoiceConfirmResult` declare the optional `stop` object (who carried it out, whether every robot confirmed it and the counts), the confirmation answer also the spoken `text`, `messageCode` and `textLanguage`, and the reply `priority`.
