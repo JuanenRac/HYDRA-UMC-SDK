@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.0.3] - PLAY question while paused and wider secret redaction
+
 - The shared Dart rule for the PLAY question asks also when the robot is playing or paused: PLAY starts again at point 1 in both cases.
 - READMEs: the safety note says which real machines motion commands have moved (a 3D printer and a pick and place machine, not a CNC or a laser).
 
