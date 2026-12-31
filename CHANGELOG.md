@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **The voice answers describe a stop carried out by the server:** `VoiceReply` and `VoiceConfirmResult` declare the optional `stop` object (who carried it out, whether every robot confirmed it and the counts), the confirmation answer also the spoken `text`, `messageCode` and `textLanguage`, and the reply `priority`.
+
 ## [0.8.0.3] - PLAY question while paused and wider secret redaction
 
 - The shared Dart rule for the PLAY question asks also when the robot is playing or paused: PLAY starts again at point 1 in both cases.
