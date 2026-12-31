@@ -69,9 +69,9 @@ void main() {
   });
 
   group('play confirmation rules', () {
-    test('asks only when enabled and the robot is not playing', () {
+    test('asks whenever enabled, also for a robot that is playing or paused', () {
       expect(playNeedsConfirmation(askBeforePlay: true, robotIsPlaying: false), isTrue);
-      expect(playNeedsConfirmation(askBeforePlay: true, robotIsPlaying: true), isFalse);
+      expect(playNeedsConfirmation(askBeforePlay: true, robotIsPlaying: true), isTrue);
       expect(playNeedsConfirmation(askBeforePlay: false, robotIsPlaying: false), isFalse);
     });
 

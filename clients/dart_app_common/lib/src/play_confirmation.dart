@@ -3,14 +3,13 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 // GPL-3.0-or-later - see LICENSE
 //
-// When PLAY asks first. It asks when the person left the option on (it is on
-// until they turn it off) and the robot is not already playing: a robot that
-// is playing or paused is resumed from the console it is already on, there is
-// no new trajectory to confirm.
+// When PLAY asks first. It asks whenever the person left the option on (it is
+// on until they turn it off): PLAY always starts at point 1, also from a pause,
+// so there is always a trajectory to confirm.
 // =============================================================================
 
 /// Whether PLAY must show the confirmation.
-bool playNeedsConfirmation({required bool askBeforePlay, required bool robotIsPlaying}) => askBeforePlay && !robotIsPlaying;
+bool playNeedsConfirmation({required bool askBeforePlay, required bool robotIsPlaying}) => askBeforePlay;
 
 /// The speed of the robot as a whole percent for the summary; a value that is
 /// not a number or is negative is 0.
