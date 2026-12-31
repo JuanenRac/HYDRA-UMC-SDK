@@ -691,6 +691,11 @@ export interface VoiceConfirmResult {
   intent?: Record<string, unknown>;
   subject?: string;
   verified: boolean;
+  text?: string;
+  messageCode?: string;
+  textLanguage?: string;
+  /** Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true. */
+  stop?: { executedBy: unknown; confirmed: boolean; stoppedCount: number; failedCount: number; persisted?: boolean };
   [other: string]: unknown;
 }
 
@@ -709,6 +714,9 @@ export interface VoiceReply {
   textLanguage?: string;
   confirmationToken?: string;
   confirmationValiditySeconds?: number;
+  priority?: string;
+  /** Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true. */
+  stop?: { executedBy: unknown; confirmed: boolean; stoppedCount: number; failedCount: number; persisted?: boolean };
 }
 
 export interface WatchReleaseNoticeList {

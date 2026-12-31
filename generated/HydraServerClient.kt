@@ -6012,6 +6012,11 @@ data class HydraVoiceConfirmResult(
     val intent: Map<String, Any?>? = null,
     val subject: String? = null,
     val verified: Boolean,
+    val text: String? = null,
+    val messageCode: String? = null,
+    val textLanguage: String? = null,
+    /** Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true. */
+    val stop: HydraVoiceConfirmResultStop? = null,
     /** The keys the contract does not list, kept as they came. */
     val additionalProperties: Map<String, Any?> = emptyMap(),
 ) {
@@ -6024,11 +6029,15 @@ data class HydraVoiceConfirmResult(
         if (intent != null) jsonOut["intent"] = intent
         if (subject != null) jsonOut["subject"] = subject
         jsonOut["verified"] = verified
+        if (text != null) jsonOut["text"] = text
+        if (messageCode != null) jsonOut["messageCode"] = messageCode
+        if (textLanguage != null) jsonOut["textLanguage"] = textLanguage
+        if (stop != null) jsonOut["stop"] = stop.toJson()
         return jsonOut
     }
 
     companion object {
-        private val knownKeys: Set<String> = setOf("type", "status", "requestId", "intent", "subject", "verified")
+        private val knownKeys: Set<String> = setOf("type", "status", "requestId", "intent", "subject", "verified", "text", "messageCode", "textLanguage", "stop")
 
         fun fromJson(json: Map<String, Any?>): HydraVoiceConfirmResult = HydraVoiceConfirmResult(
             type = json["type"] as String,
@@ -6037,7 +6046,40 @@ data class HydraVoiceConfirmResult(
             intent = json["intent"]?.let { v0 -> hydraMap(v0) },
             subject = json["subject"]?.let { v0 -> v0 as String },
             verified = json["verified"] as Boolean,
+            text = json["text"]?.let { v0 -> v0 as String },
+            messageCode = json["messageCode"]?.let { v0 -> v0 as String },
+            textLanguage = json["textLanguage"]?.let { v0 -> v0 as String },
+            stop = json["stop"]?.let { v0 -> HydraVoiceConfirmResultStop.fromJson(hydraMap(v0)) },
             additionalProperties = hydraMap(json.filterKeys { it !in knownKeys }),
+        )
+    }
+}
+
+/** Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true. */
+data class HydraVoiceConfirmResultStop(
+    val executedBy: String,
+    val confirmed: Boolean,
+    val stoppedCount: Long,
+    val failedCount: Long,
+    val persisted: Boolean? = null,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["executedBy"] = executedBy
+        jsonOut["confirmed"] = confirmed
+        jsonOut["stoppedCount"] = stoppedCount
+        jsonOut["failedCount"] = failedCount
+        if (persisted != null) jsonOut["persisted"] = persisted
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraVoiceConfirmResultStop = HydraVoiceConfirmResultStop(
+            executedBy = json["executedBy"] as String,
+            confirmed = json["confirmed"] as Boolean,
+            stoppedCount = (json["stoppedCount"] as Number).toLong(),
+            failedCount = (json["failedCount"] as Number).toLong(),
+            persisted = json["persisted"]?.let { v0 -> v0 as Boolean },
         )
     }
 }
@@ -6058,6 +6100,9 @@ data class HydraVoiceReply(
     val textLanguage: String? = null,
     val confirmationToken: String? = null,
     val confirmationValiditySeconds: Double? = null,
+    val priority: String? = null,
+    /** Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true. */
+    val stop: HydraVoiceReplyStop? = null,
 ) {
     fun toJson(): Map<String, Any?> {
         val jsonOut = LinkedHashMap<String, Any?>()
@@ -6075,6 +6120,8 @@ data class HydraVoiceReply(
         if (textLanguage != null) jsonOut["textLanguage"] = textLanguage
         if (confirmationToken != null) jsonOut["confirmationToken"] = confirmationToken
         if (confirmationValiditySeconds != null) jsonOut["confirmationValiditySeconds"] = confirmationValiditySeconds
+        if (priority != null) jsonOut["priority"] = priority
+        if (stop != null) jsonOut["stop"] = stop.toJson()
         return jsonOut
     }
 
@@ -6094,6 +6141,37 @@ data class HydraVoiceReply(
             textLanguage = json["textLanguage"]?.let { v0 -> v0 as String },
             confirmationToken = json["confirmationToken"]?.let { v0 -> v0 as String },
             confirmationValiditySeconds = json["confirmationValiditySeconds"]?.let { v0 -> (v0 as Number).toDouble() },
+            priority = json["priority"]?.let { v0 -> v0 as String },
+            stop = json["stop"]?.let { v0 -> HydraVoiceReplyStop.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
+/** Present when the server carried out a spoken stop itself. The text of the answer says stopped only when confirmed is true. */
+data class HydraVoiceReplyStop(
+    val executedBy: String,
+    val confirmed: Boolean,
+    val stoppedCount: Long,
+    val failedCount: Long,
+    val persisted: Boolean? = null,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["executedBy"] = executedBy
+        jsonOut["confirmed"] = confirmed
+        jsonOut["stoppedCount"] = stoppedCount
+        jsonOut["failedCount"] = failedCount
+        if (persisted != null) jsonOut["persisted"] = persisted
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraVoiceReplyStop = HydraVoiceReplyStop(
+            executedBy = json["executedBy"] as String,
+            confirmed = json["confirmed"] as Boolean,
+            stoppedCount = (json["stoppedCount"] as Number).toLong(),
+            failedCount = (json["failedCount"] as Number).toLong(),
+            persisted = json["persisted"]?.let { v0 -> v0 as Boolean },
         )
     }
 }

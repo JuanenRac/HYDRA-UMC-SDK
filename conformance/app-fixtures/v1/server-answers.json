@@ -5623,7 +5623,17 @@
           "requestId": "sample",
           "intent": {},
           "subject": "sample",
-          "verified": false
+          "verified": false,
+          "text": "sample",
+          "messageCode": "sample",
+          "textLanguage": "sample",
+          "stop": {
+            "executedBy": "server",
+            "confirmed": false,
+            "stoppedCount": 0,
+            "failedCount": 0,
+            "persisted": false
+          }
         }
       },
       "400": {
@@ -5691,7 +5701,15 @@
           "messageParams": {},
           "textLanguage": "sample",
           "confirmationToken": "sample",
-          "confirmationValiditySeconds": 0.0
+          "confirmationValiditySeconds": 0.0,
+          "priority": "sample",
+          "stop": {
+            "executedBy": "server",
+            "confirmed": false,
+            "stoppedCount": 0,
+            "failedCount": 0,
+            "persisted": false
+          }
         }
       },
       "400": {
