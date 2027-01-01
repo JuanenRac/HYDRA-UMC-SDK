@@ -27,6 +27,9 @@ SHARED = [
     CANONICAL / "hydra_project_tool.py", CANONICAL / "ci_validate.py", CANONICAL / "build_test.py",
     TOOLS / "hydra_project_tool.py", TOOLS / "ci_validate.py", TOOLS / "build_test.py", TOOLS / "_doc_policy.py", TOOLS / "make_structure.py",
 ]
+# The other tools of the project that start a child process.
+SHARED_OWN = [TOOLS / name for name in ("_readme_parity.py", "pin_sdk.py", "ecosystem_release.py", "sync_repo_tools.py")]
+SHARED_OWN.append(ROOT / "clients" / "python" / "src" / "hydra_umc_sdk" / "readme_parity.py")
 RUNNERS = {"run", "check_output", "check_call", "call"}
 
 
@@ -59,6 +62,10 @@ def expired(*args, **kwargs):
 class EveryCallHasALimitTests(unittest.TestCase):
     def test_no_child_process_of_the_shared_tools_runs_without_a_timeout(self):
         for path in SHARED:
+            self.assertEqual(calls_without_timeout(path), [], str(path.relative_to(ROOT)))
+
+    def test_the_tools_of_the_project_set_a_limit_too(self):
+        for path in SHARED_OWN:
             self.assertEqual(calls_without_timeout(path), [], str(path.relative_to(ROOT)))
 
     def test_the_scan_sees_a_call_without_a_limit(self):

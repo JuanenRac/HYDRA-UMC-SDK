@@ -203,8 +203,18 @@ def patch_simple(path: Path, old: str, new: str) -> bool:
     return True
 
 
-def main() -> int:
-    check = "--check" in sys.argv
+def main(argv: list[str] | None = None) -> int:
+    global WORKSPACE
+    arguments = sys.argv[1:] if argv is None else argv
+    check = "--check" in arguments
+    if "--workspace" in arguments:
+        index = arguments.index("--workspace") + 1
+        if index >= len(arguments):
+            raise SystemExit("--workspace needs a folder")
+        WORKSPACE = Path(arguments[index]).resolve()
+    if not repos():
+        print(f"no repository found in {WORKSPACE}: nothing was checked")
+        return 1
     canonical_text, _ = _read(CANONICAL)
     changed: list[str] = []
     for repo in repos():

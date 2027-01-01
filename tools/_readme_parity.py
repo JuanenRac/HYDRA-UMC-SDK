@@ -147,8 +147,8 @@ def readme_tree_names(path: Path) -> set[str] | None:
 def tracked_first_level(root: Path) -> list[str] | None:
     """The first-level entries of the repository that Git versions, or None when Git cannot tell."""
     try:
-        result = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True)
-    except (OSError, subprocess.CalledProcessError):
+        result = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
         return None
     entries = {item.split("/")[0] for item in result.stdout.decode("utf-8", "replace").split(chr(0)) if item}
     return sorted(entries) or None

@@ -47,7 +47,7 @@ def sign_message(body: Mapping[str, Any], secret: str) -> str:
 
 def build_incident_message(bundle: Mapping[str, Any], escalation_id: str, to_node: str, nonce: str, sent_at: float, secret: str) -> dict[str, Any]:
     """A signed incident message for an already sealed bundle (`seal_bundle`). Refuses a bundle whose checksum is not its content."""
-    if not isinstance(escalation_id, str) or not _ESCALATION_ID.match(escalation_id):
+    if not isinstance(escalation_id, str) or not _ESCALATION_ID.fullmatch(escalation_id):
         raise IncidentTransportError("the escalation id must be a plain identifier")
     if not isinstance(to_node, str) or not to_node.strip() or not isinstance(nonce, str) or not nonce:
         raise IncidentTransportError("to_node and nonce must be non-empty texts")
@@ -96,7 +96,7 @@ def verify_incident_message(
     if not isinstance(payload, dict) or not isinstance(payload.get("evidenceBundle"), dict):
         raise IncidentTransportError("the message carries no evidence bundle")
     escalation_id = payload.get("escalationId")
-    if not isinstance(escalation_id, str) or not _ESCALATION_ID.match(escalation_id):
+    if not isinstance(escalation_id, str) or not _ESCALATION_ID.fullmatch(escalation_id):
         raise IncidentTransportError("the escalation id of the message is not a plain identifier")
     bundle = payload["evidenceBundle"]
     try:

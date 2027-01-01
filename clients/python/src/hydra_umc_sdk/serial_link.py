@@ -40,6 +40,8 @@ SOFT_RESET = b"\x18"  # Ctrl-X
 MAX_LINES_PER_QUERY = 16
 QUERY_DEADLINE_SECONDS = 2.0
 WRITE_TIMEOUT_SECONDS = 0.5
+# How long a thread waits for a port that another thread is opening before it reports the failure.
+OPEN_WAIT_SECONDS = 2.0
 
 
 class SerialLike(Protocol):
@@ -147,13 +149,15 @@ class ReconnectingSerialConnection:
     never see an exception type they do not expect from a port.
 
     Several threads may share one connection (a status query on one, a feed hold on another): the lock only guards
-    swapping the connection, never the blocking I/O, so a stop never waits for a read to time out.
+    swapping the connection, never the blocking I/O nor the opening of the port, so a stop never waits for a read to time out. A thread that needs the port while
+    another one is opening it waits at most ``OPEN_WAIT_SECONDS`` and then fails with an ``OSError``: it is told, never left hanging.
     """
 
     def __init__(self, connect: Callable[[], SerialLike]) -> None:
         self._connect = connect
         self._connection: SerialLike | None = None
         self._lock = threading.Lock()
+        self._opening: threading.Event | None = None
 
     def _open(self) -> SerialLike:
         try:
@@ -164,23 +168,39 @@ class ReconnectingSerialConnection:
             raise OSError(f"could not open the serial device: {error}") from error
 
     def _ensure_connected(self) -> SerialLike:
-        with self._lock:
-            if self._connection is None:
-                self._connection = self._open()
-            return self._connection
+        return self._connected(failed=None)
 
     def _reconnect(self, failed: SerialLike) -> SerialLike:
-        with self._lock:
-            if self._connection is not None and self._connection is not failed:
-                return self._connection  # another thread has already reopened it
-            if self._connection is not None:
+        return self._connected(failed=failed)
+
+    def _connected(self, failed: SerialLike | None) -> SerialLike:
+        """The open connection, opening the port when there is none or when the current one is ``failed``."""
+        deadline = time.monotonic() + OPEN_WAIT_SECONDS
+        while True:
+            with self._lock:
+                if self._connection is not None and self._connection is not failed:
+                    return self._connection  # open, or another thread has already reopened it
+                opening = self._opening
+                if opening is None:
+                    opening = self._opening = threading.Event()
+                    dead, self._connection = self._connection, None
+                    break
+            if not opening.wait(max(0.0, deadline - time.monotonic())):
+                raise OSError("the serial device is still being opened by another thread")
+        try:
+            if dead is not None:
                 try:
-                    self._connection.close()
+                    dead.close()
                 except Exception:  # noqa: BLE001 - closing an already-dead connection must never mask the real error
                     pass
-                self._connection = None
-            self._connection = self._open()
-            return self._connection
+            connection = self._open()
+            with self._lock:
+                self._connection = connection
+            return connection
+        finally:
+            with self._lock:
+                self._opening = None
+            opening.set()
 
     def write(self, data: bytes) -> object:
         connection = self._ensure_connected()

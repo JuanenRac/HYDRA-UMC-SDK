@@ -6,6 +6,17 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **A stop is not held back:** a signed ABORT on `cmd/job` is accepted even if it has expired (one issued in the future is still refused), it runs on a lane of its own and each stop verb on another; the queued jobs that are not an abort are cancelled without an answer (`abort_cancels_queued_jobs=False` keeps them). The global stop follower is set before the commands are subscribed and warns when the state of the stop is unknown.
+- **A serial port being reopened does not hold every caller:** it is opened outside the lock and the others wait at most 2 seconds.
+- **Health and HTTP of the shared tools:** `/health` answers 503 with the names of the failing checks, a request has a total time limit, a body shorter than its declared length is refused, and the redaction hides the whole value of a key with a secret name (also `passphrase`).
+- **The synchronisation tools fail when they find nothing to check** instead of reporting success, and accept `--workspace`.
+- **The continuous integration builds the shared Android module and runs on changes of the shared fixtures.**
+- **The Rust, Go and TypeScript project manifest keeps every field of the schema**, and their command results say whether a command was applied in full.
+- **The fake server follows the real one:** a disabled robot can be enabled again, `stop` and `disable` are never held back, the global stop holds every motion until it is released, `seq` is checked, an unknown command is refused and `If-Match` also applies to a jog.
+- **The generated example answers keep their own contract:** no `null` from the depth limit, texts that match their pattern, and both are checked.
+- **Small checks:** incident identifiers ending in a line break are refused, signed commands without an idempotency store are announced in the log, every child process of the tools has a time limit and `coverage` fails when the tests fail.
+- **Dart shared client:** a request is not sent again after its time limit has passed (a late renewal could start a motion already reported as failed), requests refused at the same time share one renewal, and `robotsMovedBy` lists every robot that a command moves.
+- **The port list** names `/health` for the HIL bridge, the telemetry collector and the twin.
 - **An ABORT is no longer lost:** `JobIntake` accepts every well formed ABORT without consulting or claiming its idempotency key, so one that reuses the key of the job it stops, or that is sent again, reaches the bridge, and its answer does not replace the one of the job. Any spelling of the phase (`abort`, ` ABORT `) is an abort. A locked or failing idempotency store never raises out of `read_job_message`: an ABORT goes through and any other job is refused with the reason.
 - **Redirects are never followed and stops have a time limit** (Python, TypeScript and Go server clients): any answer that is not a success is an error, so a redirected stop is never taken as done and the session is not sent elsewhere; a request waits at most 10 seconds and a stop at most 2, both configurable.
 - **An answer that cannot be read has its own error** (`ServerResponseError` in Python, TypeScript, Go and Rust): the request was sent, so it must not be repeated blindly. The Rust parsers now return it.

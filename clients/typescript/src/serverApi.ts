@@ -99,6 +99,8 @@ export interface CommandResult {
   revision: string | null;
   applied: TableApplied | null;
   warnings: Array<Record<string, unknown>>;
+  /** True only when `success` and no warning: a jog beyond a limit is answered `success: true` with a warning that says it was not applied. */
+  appliedInFull: boolean;
 }
 
 export interface AuditEntry {
@@ -455,6 +457,7 @@ export function parseCommandResult(body: unknown): CommandResult {
   const warnings = Array.isArray(data.warnings) ? data.warnings : [];
   return {
     success: data.success === true,
+    appliedInFull: data.success === true && !(Array.isArray(data.warnings) && data.warnings.length > 0),
     affectedCount: typeof data.affectedCount === "number" ? data.affectedCount : null,
     revision: typeof data.revision === "string" ? data.revision : null,
     applied,

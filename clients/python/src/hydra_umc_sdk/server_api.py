@@ -191,6 +191,12 @@ class CommandResult:
     applied: TableApplied | None = None
     warnings: tuple[Mapping[str, Any], ...] = ()
 
+    @property
+    def applied_in_full(self) -> bool:
+        """True only when the server accepted the command and had no warning about it. ``success`` alone is not enough: a jog beyond a limit is
+        answered ``success: true`` with a warning that says it was not applied."""
+        return self.success and not self.warnings
+
 
 @dataclass(frozen=True)
 class AuditEntry:

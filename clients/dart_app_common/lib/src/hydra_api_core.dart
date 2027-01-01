@@ -128,7 +128,7 @@ class HydraApiCore {
     bool binaryResponse = false,
     required Duration timeout,
   }) async {
-    final req = HttpRequestData(method, url, headers: headers, body: body, bodyBytes: bodyBytes, binaryResponse: binaryResponse);
+    final req = HttpRequestData(method, url, headers: headers, body: body, bodyBytes: bodyBytes, binaryResponse: binaryResponse, deadline: DateTime.now().add(timeout));
     final resp = await _transport.send(req).timeout(timeout);
     return resp.path.isEmpty ? resp.copyWith(path: req.path) : resp;
   }

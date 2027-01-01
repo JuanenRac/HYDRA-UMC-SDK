@@ -65,7 +65,7 @@ WORKFLOWS = ".github/workflows"
 
 
 def newest_tag(sdk_root: Path = SDK_ROOT) -> str:
-    result = subprocess.run(["git", "tag", "--list", "v*"], cwd=sdk_root, capture_output=True, text=True, check=True)
+    result = subprocess.run(["git", "tag", "--list", "v*"], cwd=sdk_root, capture_output=True, text=True, check=True, timeout=120)
     tags = [t for t in result.stdout.split() if TAG_PATTERN.match(t)]
     if not tags:
         raise SystemExit("this checkout has no release tag")
@@ -74,7 +74,7 @@ def newest_tag(sdk_root: Path = SDK_ROOT) -> str:
 
 def tag_commit(tag: str, sdk_root: Path = SDK_ROOT) -> str | None:
     """The commit a tag of this checkout points at (what a lock file records), or None."""
-    result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{tag}^{{commit}}"], cwd=sdk_root, capture_output=True, text=True, check=False)
+    result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{tag}^{{commit}}"], cwd=sdk_root, capture_output=True, text=True, check=False, timeout=120)
     sha = result.stdout.strip()
     return sha if result.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else None
 
@@ -162,7 +162,11 @@ def main(argv: list[str] | None = None) -> int:
     if not TAG_PATTERN.match(tag):
         print(f"not a release tag: {tag}", file=sys.stderr)
         return 2
-    changes = process(args.workspace.resolve(), tag, write=not args.check, commit=tag_commit(tag))
+    workspace = args.workspace.resolve()
+    if not consumers(workspace):
+        print(f"SDK_PIN=FAIL no repository found in {workspace}: nothing was checked")
+        return 1
+    changes = process(workspace, tag, write=not args.check, commit=tag_commit(tag))
     for where, refs in changes:
         print(("not on " if args.check else "pinned to ") + f"{tag}: {where} (was {', '.join(refs)})")
     verdict = "FAIL" if (args.check and changes) else "PASS"

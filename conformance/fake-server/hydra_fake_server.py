@@ -13,7 +13,8 @@ It keeps state, so a test can tell a story and not only replay one answer:
   * reservations (`claim`, `release`) that belong to the account AND the controller, with the stable refusal codes
     (`other-account`, `other-controller`, `controller-id-required`);
   * the jog that has to be armed first (`jog-not-armed`), the robot in safe mode (423 `robot-disabled`), the global STOP
-    that stops every robot and says so robot by robot;
+    that stops every robot, says so robot by robot and holds every motion (423 `global-stop-latched`) until `/api/stop-all/release`;
+  * `seq` on motion commands (409 `stale-sequence`), unknown commands refused, and `stop` / `disable` never held back;
   * the feeds the sibling services hand to the server: `GET /api/faults` (the faults a test raises with `raise_fault`),
     `POST /api/ingest/scenario-outcome` (a ScenarioOutcome 1.0 is kept, one that does not fit is a 400),
     `POST /api/ingest/dev-server/status` (the token of a node, `node_tokens`, and not a user account; the old `/api/ingest/developer-node/status` is gone from the contract and answers like any route that does not exist) and
@@ -42,7 +43,14 @@ from urllib.parse import urlparse
 
 ANSWERS = Path(__file__).resolve().parent.parent / "app-fixtures" / "v1" / "server-answers.json"
 OPEN_ROUTES = {("GET", "/api/hydra-info"), ("POST", "/api/login"), ("POST", "/api/refresh"), ("POST", "/api/logout"), ("GET", "/.well-known/jwks.json")}
-CONTINUOUS = {"jog", "speed", "jogStep"}
+# The closed list of the real route: anything else is refused, not answered with a success.
+KNOWN_COMMANDS = {
+    "stop", "play", "pause", "jog", "reset", "jogStep", "reset3D", "tool", "valve", "pump", "speed", "trajectory", "vision", "table",
+    "disable", "enable", "points", "loop", "model", "role", "combine", "joints", "xyTableConfig",
+}
+SAFER = {"stop", "disable"}  # never held back by the latch, a reservation, a revision or a number
+WORKS_ON_A_DISABLED_ROBOT = {"stop", "disable", "enable"}
+NEEDS_ARMED_JOG = {"jog", "table", "joints", "reset"}  # the motion commands that carry `seq` too
 CLAIM_TTL_MS = 300_000
 TICKET_TTL_S = 300
 NODE_STATUS_PATHS = {"/api/ingest/dev-server/status"}
@@ -71,6 +79,9 @@ class FakeHydra:
         self.proposal_keys: set[str] = set()  # the key ids the verify route knows
         self.verified: list[dict[str, Any]] = []  # the bodies of the verify calls
         self.tickets: dict[str, tuple[str, int]] = {}  # camera ticket -> (account, expiry on the test clock)
+        self.global_stop_latched = False  # on after stop-all until it is released
+        self.allow_enable = True  # the real server ships with this off; a test can switch it off
+        self.sequences: dict[tuple[int, str, str | None], int] = {}  # (robot, account, controller) -> highest `seq` seen
 
     # ---- helpers ------------------------------------------------------------------------------------
     def bump(self, robot: dict[str, Any]) -> str:
@@ -189,24 +200,41 @@ class FakeHydra:
         if robot is None:
             return 404, {"error": "Robot not found"}
         command = body.get("command")
-        if not isinstance(command, str) or not command:
-            return 400, {"error": "A command is needed"}
-        if command == "stop":  # STOP is never refused for a reservation, a revision or safe mode
-            robot["stopped"] = True
-            return 200, {"success": True, "revision": self.bump(robot)}
-        if not robot["enabled"]:
+        if not isinstance(command, str) or command not in KNOWN_COMMANDS:
+            return 400, {"error": "unknown command"}
+        # The order of the checks is the one of the real route.
+        if command not in SAFER and self.global_stop_latched:
+            return self.refusal(423, "the global stop is on: only an administrator can release it before robots move again", "global-stop-latched")
+        controller = body.get("controllerId") or None
+        if command == "enable" and not self.allow_enable:
+            return self.refusal(403, "enabling from a client is switched off on this server", "enable-not-allowed", robot)
+        if command not in WORKS_ON_A_DISABLED_ROBOT and not robot["enabled"]:
             return self.refusal(423, "Robot is in safe mode", "robot-disabled", robot)
-        blocked = self.conflict(robot, user, body.get("controllerId") or None)
-        if blocked:
-            return blocked
-        if command not in CONTINUOUS:
-            stale = self.if_match_refusal(robot, if_match)
-            if stale:
-                return stale
-        if command == "jog" and robot["armed_until"] <= self.now_ms:
+        if command not in SAFER:
+            refused = self.conflict(robot, user, controller) or self.if_match_refusal(robot, if_match)
+            if refused:
+                return refused
+        if command in NEEDS_ARMED_JOG and robot["armed_until"] <= self.now_ms:
             return self.refusal(403, "The jog has to be armed first", "jog-not-armed", robot)
-        if command == "disable":
+        seq = body.get("seq")
+        valid_seq = isinstance(seq, int) and not isinstance(seq, bool) and seq >= 1
+        key = (robot_id, user, controller)
+        if seq is not None and command in NEEDS_ARMED_JOG:
+            if not valid_seq:
+                return self.refusal(400, "seq must be an integer from 1 up", "invalid-sequence")
+            last = self.sequences.get(key, 0)
+            if seq <= last:
+                status, answer = self.refusal(409, "an older motion command", "stale-sequence")
+                return status, {**answer, "lastSeq": last}
+            self.sequences[key] = seq
+        if command == "stop":
+            if valid_seq:
+                self.sequences[key] = max(seq, self.sequences.get(key, 0))
+            robot["stopped"] = True
+            robot["armed_until"] = 0
+        elif command == "disable":
             robot["enabled"] = False
+            robot["armed_until"] = 0
         elif command == "enable":
             robot["enabled"] = True
         else:
@@ -215,11 +243,17 @@ class FakeHydra:
 
     def stop_all(self) -> tuple[int, dict[str, Any]]:
         results = []
+        self.global_stop_latched = True
         for robot in self.robots.values():
             robot["stopped"] = True
+            robot["armed_until"] = 0
             self.bump(robot)
             results.append({"robotId": robot["id"], "controllerId": "fake", "name": robot["name"], "stopped": True, "valvesOff": 0, "pumpsOff": 0})
         return 200, {"success": True, "stoppedCount": len(results), "failedCount": 0, "persisted": True, "robots": results}
+
+    def release_stop(self) -> tuple[int, dict[str, Any]]:
+        self.global_stop_latched = False  # it moves no robot: each one is brought back by its own commands
+        return 200, {"success": True, "announced": False}
 
     def claims(self) -> tuple[int, dict[str, Any]]:
         return 200, {"claims": [c for r in self.robots.values() if (c := self.claim_of(r))]}
@@ -350,6 +384,8 @@ class Handler(BaseHTTPRequestHandler):
             return state.logout(body)
         if (method, path) == ("POST", "/api/stop-all"):
             return state.stop_all()
+        if (method, path) == ("POST", "/api/stop-all/release"):
+            return state.release_stop()
         if (method, path) == ("GET", "/api/claims"):
             return state.claims()
         if (method, path) == ("GET", "/api/settings"):

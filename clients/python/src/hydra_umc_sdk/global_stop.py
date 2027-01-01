@@ -42,6 +42,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import tempfile
@@ -54,6 +55,10 @@ from .bridge_contract import is_abort_phase
 from .signed_commands import MIN_KEY_CHARS, CommandSigningError, load_key
 
 DEFAULT_TOPIC = "hydra/swarm/safety/estop"
+_LOG = logging.getLogger(__name__)
+# How long after subscribing a bridge warns that it still has not heard the state of the stop.
+UNKNOWN_WARNING_SECONDS = 5.0
+
 STATE_UNKNOWN = "UNKNOWN"
 STATE_READY = "READY"
 STATE_SAFE_STOP = "SAFE_STOP"
@@ -381,9 +386,23 @@ def follow_on_connect(guard: GlobalStopGuard):
         return None
 
     def on_connected(client: object) -> None:
-        client.subscribe(guard.topic, qos=1)  # type: ignore[attr-defined]
+        answer = client.subscribe(guard.topic, qos=1)  # type: ignore[attr-defined]
+        # paho answers (result, message id); a result other than 0 means the subscription was not sent
+        result = answer[0] if isinstance(answer, tuple) and answer else 0
+        if result != 0:
+            _LOG.error("the subscription to the global stop %s failed (result %s): the state of the stop stays unknown", guard.topic, result)
+        timer = threading.Timer(UNKNOWN_WARNING_SECONDS, _warn_if_unknown, (guard,))
+        timer.daemon = True
+        timer.start()
 
+    on_connected.before_commands = True  # type: ignore[attr-defined]
     return on_connected
+
+
+def _warn_if_unknown(guard: GlobalStopGuard) -> None:
+    if guard.state == STATE_UNKNOWN:
+        _LOG.warning("nothing has been received on %s: the state of the global stop is unknown%s", guard.topic,
+                     " and nothing moves" if guard.settings.strict else " and commands are being accepted")
 
 
 _PROCESS_WIDE: dict[str, GlobalStopGuard] = {}

@@ -224,13 +224,18 @@ class _Lane:
         self._max_queue = max_queue
         self._futures: deque[Future[None]] = deque()
         self._kept: set[Future[None]] = set()  # waiting commands that a full queue never drops
+        self._jobs: set[Future[None]] = set()
         self._lock = threading.Lock()
         self.dropped = 0
+        self.cancelled = 0
 
-    def submit(self, function: Callable[..., None], *arguments: object, keep: bool = False) -> None:
+    def submit(self, function: Callable[..., None], *arguments: object, keep: bool = False, job: bool = False) -> None:
         with self._lock:
             future = self._executor.submit(function, *arguments)
             self._futures.append(future)
+            if job:
+                self._jobs.add(future)
+            self._jobs = {queued for queued in self._jobs if not queued.done()}
             if keep:
                 self._kept.add(future)
             self._kept = {kept for kept in self._kept if not kept.done()}
@@ -244,6 +249,17 @@ class _Lane:
                     self.dropped += 1
                     self._futures.remove(future)
 
+    def cancel_jobs(self) -> int:
+        """Cancels the jobs that have not started yet and says how many."""
+        with self._lock:
+            cancelled = [future for future in self._futures if future in self._jobs and future.cancel()]
+            for future in cancelled:
+                self._futures.remove(future)
+                self._jobs.discard(future)
+                self._kept.discard(future)
+            self.cancelled += len(cancelled)
+            return len(cancelled)
+
     def waiting(self) -> int:
         with self._lock:
             return sum(1 for future in self._futures if not future.running() and not future.done())
@@ -255,7 +271,11 @@ class _Lane:
 class MessageDispatcher:
     """Takes the messages off the network thread: a status query that waits on a serial port or a service must not hold up the MQTT keep-alive, and a stop must not wait behind anything.
 
-    Ordinary commands run one at a time, in order, on one lane; the commands named in `stop_verbs` (the topic below the prefix, for example `cmd/soft_reset`) run on a second lane.
+    Ordinary commands run one at a time, in order, on one lane. Every command named in `stop_verbs` (the topic below the prefix, for example `cmd/soft_reset`) has a lane of
+    its own, so a stop that blocks does not hold the others. A `cmd/job` of phase ABORT has its own lane too: it does not wait behind the job that is running.
+
+    `abort_cancels_queued_jobs` (on by default): when such an ABORT arrives, the `cmd/job` messages that were still waiting are cancelled, so nothing that was queued
+    before the stop starts after it. They are counted in `stats()["cancelled"]` (present once it is above zero) and logged; their idempotency keys were not claimed, so the sender may send them again.
 
     Two limits, both off by default (no limit, which is how it always behaved):
 
@@ -274,6 +294,7 @@ class MessageDispatcher:
         max_queue: Optional[int] = None,
         max_payload_bytes: Optional[int] = None,
         never_drop: Callable[[str, bytes], bool] = is_abort_job,
+        abort_cancels_queued_jobs: bool = True,
     ) -> None:
         self._never_drop = never_drop
         if max_queue is not None and (type(max_queue) is not int or max_queue < 1):
@@ -285,7 +306,9 @@ class MessageDispatcher:
         self._stop_verbs = frozenset(stop_verbs)
         self._max_payload_bytes = max_payload_bytes
         self._lane = _Lane("hydra-bridge", max_queue)
-        self._stop_lane = _Lane("hydra-bridge-stop", None)
+        self._stop_lanes = {verb: _Lane("hydra-bridge-stop", None) for verb in self._stop_verbs}
+        self._abort_lane = _Lane("hydra-bridge-abort", None)
+        self._abort_cancels_queued_jobs = abort_cancels_queued_jobs
         self._oversized = 0
 
     def on_message(self, client: object, userdata: object, message: object) -> None:
@@ -300,13 +323,22 @@ class MessageDispatcher:
             _LOG.warning("refused %s: payload of %d bytes is over the limit of %d", topic, len(payload), self._max_payload_bytes)
             return
         if is_stop:
-            self._stop_lane.submit(self._handle, client, topic, payload)
+            self._stop_lanes[suffix].submit(self._handle, client, topic, payload)
+        elif is_abort_job(suffix, payload):
+            if self._abort_cancels_queued_jobs:
+                cancelled = self._lane.cancel_jobs()
+                if cancelled:
+                    _LOG.warning("ABORT on %s: %d queued job(s) cancelled, send them again if they are still wanted", topic, cancelled)
+            self._abort_lane.submit(self._handle, client, topic, payload)
         else:
-            self._lane.submit(self._handle, client, topic, payload, keep=self._never_drop(suffix, payload))
+            self._lane.submit(self._handle, client, topic, payload, keep=self._never_drop(suffix, payload), job=suffix == "cmd/job")
 
     def stats(self) -> dict[str, int]:
-        """Counters since the start: commands dropped from a full queue, payloads refused as oversized, and commands waiting now."""
-        return {"dropped": self._lane.dropped, "oversized": self._oversized, "queued": self._lane.waiting()}
+        """Counters since the start: commands dropped from a full queue, queued jobs cancelled by an ABORT, payloads refused as oversized, and commands waiting now."""
+        counters = {"dropped": self._lane.dropped, "oversized": self._oversized, "queued": self._lane.waiting()}
+        if self._lane.cancelled:
+            counters["cancelled"] = self._lane.cancelled
+        return counters
 
     def _handle(self, client: object, topic: str, payload: bytes) -> None:
         try:
@@ -317,7 +349,9 @@ class MessageDispatcher:
 
     def close(self, wait: bool = True) -> None:
         self._lane.shutdown(wait)
-        self._stop_lane.shutdown(wait)
+        self._abort_lane.shutdown(wait)
+        for lane in self._stop_lanes.values():
+            lane.shutdown(wait)
 
 
 def open_bridge_client(
@@ -344,7 +378,7 @@ def open_bridge_client(
 
     * the credentials and the TLS of the service's environment (`HYDRA_MQTT_*`), unless `username` is given explicitly;
     * the Last Will: the retained `availability` topic turns "offline" if the link dies;
-    * after every (re)connect that the broker accepted: subscribe to `<prefix>cmd/#`, publish "online" on `<prefix>availability` (retained, QoS 1), then `on_connected(client)`;
+    * after every (re)connect that the broker accepted: `on_connected(client)` first when it carries `before_commands` (the global stop does), subscribe to `<prefix>cmd/#`, publish "online" on `<prefix>availability` (retained, QoS 1), then `on_connected(client)`;
     * with `health` (a `bridge_health.BridgeHealth`; the service passes it only when it switched the health topic on): the Last Will is the retained `FAULT` report of
       `hydra/bridges/<name>/health` instead of the `availability` one, the bridge publishes `READY` there after every accepted connect, and the retained `availability` message
       that an earlier run left is cleared, since the health topic replaces it (an MQTT connection has one Last Will);
@@ -373,6 +407,10 @@ def open_bridge_client(
     def on_connect(client: object, userdata: object, flags: object, reason_code: object, properties: object = None) -> None:
         if getattr(reason_code, "is_failure", False):
             return  # the broker refused us: paho reports it and retries on its own
+        # The global stop is listened to before the commands, so a retained SAFE_STOP is not overtaken by a command.
+        stop_first = getattr(on_connected, "before_commands", False)
+        if stop_first:
+            on_connected(client)  # type: ignore[misc]
         client.subscribe(f"{topic_prefix}cmd/#")  # type: ignore[attr-defined]
         if health is None:
             client.publish(availability, "online", qos=1, retain=True)  # type: ignore[attr-defined]
@@ -380,7 +418,7 @@ def open_bridge_client(
             client.publish(availability, b"", qos=1, retain=True)  # type: ignore[attr-defined]  # an empty retained message clears the old one
             ready = health.online()  # type: ignore[attr-defined]
             client.publish(ready.topic, ready.payload, qos=ready.qos, retain=ready.retain)  # type: ignore[attr-defined]
-        if on_connected is not None:
+        if on_connected is not None and not stop_first:
             on_connected(client)
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)  # type: ignore[attr-defined]

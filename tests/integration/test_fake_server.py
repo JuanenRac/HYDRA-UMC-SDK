@@ -93,9 +93,10 @@ def test_a_write_with_an_old_revision_is_refused(server):
     assert call(base, "POST", "/api/robot/1/command", {"command": "play"}, token, {"If-Match": f'"{revision}"'})[0] == 200
     status, refused = call(base, "POST", "/api/robot/1/command", {"command": "play"}, token, {"If-Match": f'"{revision}"'})
     assert status == 412 and refused["code"] == "revision-mismatch"
-    # the continuous commands carry no revision, and STOP is never refused for one
+    # a command may carry no revision; an old one is refused for a jog too, and STOP is never refused for one
     assert call(base, "POST", "/api/robot/1/jog-arm", {"armed": True}, token)[0] == 200
-    assert call(base, "POST", "/api/robot/1/command", {"command": "jog"}, token, {"If-Match": f'"{revision}"'})[0] == 200
+    assert call(base, "POST", "/api/robot/1/command", {"command": "jog"}, token, {"If-Match": f'"{revision}"'})[0] == 412
+    assert call(base, "POST", "/api/robot/1/command", {"command": "jog"}, token)[0] == 200
     assert call(base, "POST", "/api/robot/1/command", {"command": "stop"}, token, {"If-Match": '"old"'})[0] == 200
 
 
@@ -115,6 +116,53 @@ def test_the_global_stop_stops_every_robot_and_says_so(server):
     status, result = call(base, "POST", "/api/stop-all", {}, token)
     assert status == 200 and result["stoppedCount"] == 2 and result["failedCount"] == 0
     assert all(r["stopped"] for r in result["robots"]) and all(r["stopped"] for r in state.robots.values())
+
+
+def command(base, token, body, robot=1, headers=None):
+    return call(base, "POST", f"/api/robot/{robot}/command", body, token, headers)
+
+
+def test_a_disabled_robot_can_be_enabled_again_and_disable_is_never_held_back(server):
+    state, base = server
+    token = sign_in(base)["token"]
+    call(base, "POST", "/api/robot/1/claim", {"controllerId": "other"}, token)
+    assert command(base, token, {"command": "disable"}, headers={"If-Match": '"old"'})[0] == 200
+    assert command(base, token, {"command": "enable", "controllerId": "other"})[0] == 200
+    assert state.robots[1]["enabled"]
+    state.allow_enable = False
+    assert command(base, token, {"command": "enable", "controllerId": "other"})[1]["code"] == "enable-not-allowed"
+
+
+def test_after_the_global_stop_nothing_moves_until_it_is_released(server):
+    state, base = server
+    token = sign_in(base)["token"]
+    call(base, "POST", "/api/stop-all", {}, token)
+    for name in ("play", "jog", "enable"):
+        status, refused = command(base, token, {"command": name})
+        assert (status, refused["code"]) == (423, "global-stop-latched")
+    assert command(base, token, {"command": "stop"})[0] == 200
+    assert command(base, token, {"command": "disable"}, robot=2)[0] == 200
+    assert call(base, "POST", "/api/stop-all/release", {}, token)[0] == 200
+    assert command(base, token, {"command": "play"})[0] == 200
+
+
+def test_a_motion_command_older_than_the_stop_is_refused(server):
+    _, base = server
+    token = sign_in(base)["token"]
+    call(base, "POST", "/api/robot/1/jog-arm", {"armed": True}, token)
+    assert command(base, token, {"command": "jog", "seq": 2})[0] == 200
+    assert command(base, token, {"command": "stop", "seq": 5})[0] == 200
+    call(base, "POST", "/api/robot/1/jog-arm", {"armed": True}, token)
+    status, refused = command(base, token, {"command": "jog", "seq": 3})
+    assert (status, refused["code"], refused["lastSeq"]) == (409, "stale-sequence", 5)
+    assert command(base, token, {"command": "jog", "seq": 0})[1]["code"] == "invalid-sequence"
+    assert command(base, token, {"command": "jog", "seq": 6})[0] == 200
+
+
+def test_an_unknown_command_is_refused(server):
+    _, base = server
+    token = sign_in(base)["token"]
+    assert command(base, token, {"command": "bailar"})[0] == 400
 
 
 def test_every_other_route_of_the_inventory_answers_with_its_full_body(server):

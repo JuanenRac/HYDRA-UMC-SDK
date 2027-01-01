@@ -23,5 +23,16 @@
   "native_version": {
     "file": "CHANGELOG.md",
     "pattern": "(\\d+)\\.(\\d+)\\.(\\d+)"
+  },
+  "evidence": "host-test",
+  "hardware_bound": false,
+  "depends_on": ["HYDRA-UMC-OS"],
+  "deployment_target_note": "Installed on the computer of the developer.",
+  "service": {
+    "port": 8080,
+    "health_path": "/health",
+    "systemd_unit": "hydra-umc-sdk.service",
+    "grpc_port": 50051,
+    "grpc_service": "hydra.common.v1.HealthService"
   }
 }

@@ -147,6 +147,20 @@ export interface ProjectManifest {
   native_version: NativeVersion;
   build: string;
   notes: string;
+  evidence?: "none" | "host-test" | "simulator" | "bench" | "field";
+  hardware_bound?: boolean;
+  depends_on?: string[];
+  deployment_target_note?: string;
+  service?: ProjectService;
+}
+
+/** project-manifest.schema.json's optional `service`. */
+export interface ProjectService {
+  port?: number;
+  health_path?: string;
+  systemd_unit?: string;
+  grpc_port?: number;
+  grpc_service?: string;
 }
 
 /** One entry of manifest.json's "contracts" array. */

@@ -39,7 +39,7 @@ import re
 # pattern is the real, precise handler for that specific real header
 # shape instead.
 _SECRET_KEY_NAMES = (
-    "password", "passwd", "pwd",
+    "password", "passwd", "pwd", "passphrase",
     "secret", "token", "api_key", "apikey", "api-key",
     "private_key", "privatekey", "private-key",
     "credential", "credentials",
@@ -367,7 +367,7 @@ def redact_json(value: object) -> object:
         for key, item in value.items():
             if (
                 isinstance(key, str) and _SECRET_KEY_PATTERN.fullmatch(key + ":")
-                and isinstance(item, (str, int, float)) and not isinstance(item, bool)
+                and item is not None and not isinstance(item, bool) and item not in ([], {})
             ):
                 cleaned[str(key)] = _REDACTED
             else:

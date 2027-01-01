@@ -11,6 +11,14 @@
 /// Whether PLAY must show the confirmation.
 bool playNeedsConfirmation({required bool askBeforePlay, required bool robotIsPlaying}) => askBeforePlay;
 
+/// The robots that PLAY, HOME and the other motion commands of [robotId] move: the
+/// chosen one and those the server combines with it (`combinedWith`). A
+/// confirmation has to name all of them.
+List<int> robotsMovedBy(int robotId, Map<String, dynamic> raw) {
+  final combined = raw['combinedWith'];
+  return <int>{robotId, if (combined is List) ...combined.whereType<int>()}.toList();
+}
+
 /// The speed of the robot as a whole percent for the summary; a value that is
 /// not a number or is negative is 0.
 int playSpeedPercent(double speed) => speed.isNaN || speed.isInfinite || speed < 0 ? 0 : speed.round();

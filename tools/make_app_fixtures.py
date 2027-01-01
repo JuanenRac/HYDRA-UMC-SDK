@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -26,7 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 INVENTORY = ROOT / "contracts" / "openapi" / "v1" / "server.full.openapi.json"
 OUTPUT = ROOT / "conformance" / "app-fixtures" / "v1" / "server-answers.json"
 METHODS = ("get", "post", "put", "patch", "delete")
-MAX_DEPTH = 8
+MAX_DEPTH = 32  # going past it stops the generator: a `null` there would break the contract without a word
+PATTERN_CANDIDATES = ("sample", "0123456789abcdef", "0123456789abcdef" * 4, "a", "A", "0", "1.0.0", "a-1")
 
 
 def _resolve(ref: str, doc: dict[str, Any]) -> dict[str, Any]:
@@ -38,7 +40,9 @@ def _resolve(ref: str, doc: dict[str, Any]) -> dict[str, Any]:
 
 def sample(schema: Any, doc: dict[str, Any], full: bool, depth: int = 0) -> Any:
     """A value that satisfies `schema`: with `full` every declared property, otherwise only the required ones."""
-    if not isinstance(schema, dict) or depth > MAX_DEPTH:
+    if depth > MAX_DEPTH:
+        raise ValueError("the schema is nested too deeply to build a value")
+    if not isinstance(schema, dict):
         return None
     if "$ref" in schema:
         return sample(_resolve(schema["$ref"], doc), doc, full, depth + 1)
@@ -70,7 +74,11 @@ def sample(schema: Any, doc: dict[str, Any], full: bool, depth: int = 0) -> Any:
     if kind == "string":
         text = {"date-time": "2026-01-01T00:00:00Z", "date": "2026-01-01", "uri": "http://localhost/",
                 "uuid": "00000000-0000-4000-8000-000000000000"}.get(schema.get("format"), "sample")
-        return text[: schema["maxLength"]] if "maxLength" in schema else text
+        low, high, pattern = schema.get("minLength", 0), schema.get("maxLength"), schema.get("pattern")
+        for candidate in (text[:high] if high is not None else text, *PATTERN_CANDIDATES):
+            if len(candidate) >= low and (high is None or len(candidate) <= high) and (not pattern or re.search(pattern, candidate)):
+                return candidate
+        raise ValueError(f"no sample text satisfies {schema!r}")
     if kind == "integer":
         return int(schema.get("minimum", 0))
     if kind == "number":

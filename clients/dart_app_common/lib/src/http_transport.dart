@@ -21,6 +21,7 @@ class HttpRequestData {
     this.body,
     this.bodyBytes,
     this.binaryResponse = false,
+    this.deadline,
   });
 
   final String method;
@@ -35,6 +36,9 @@ class HttpRequestData {
   /// does not decode them, because decoding a binary body as text corrupts it.
   final bool binaryResponse;
 
+  /// When the caller stops waiting. A request is not sent again after it.
+  final DateTime? deadline;
+
   HttpRequestData withHeader(String name, String value) => HttpRequestData(
         method,
         url,
@@ -42,6 +46,7 @@ class HttpRequestData {
         body: body,
         bodyBytes: bodyBytes,
         binaryResponse: binaryResponse,
+        deadline: deadline,
       );
 
   /// The path of the URL (what an error message names).
@@ -146,6 +151,21 @@ class RenewingTransport implements HttpTransport {
   /// (and clear it when the session ends).
   final TokenRenewer? Function() _renewer;
 
+  /// The renewal under way: requests refused at the same time share it, because
+  /// the server replaces the refresh credential every time it is used.
+  Future<String?>? _renewing;
+
+  Future<String?> _renew(TokenRenewer renewer) => _renewing ??= _renewOnce(renewer).whenComplete(() => _renewing = null);
+
+  /// A renewer that throws is a session that could not be renewed.
+  Future<String?> _renewOnce(TokenRenewer renewer) async {
+    try {
+      return await renewer();
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Future<HttpResponseData> send(HttpRequestData request) async {
     final renewer = _renewer();
@@ -155,13 +175,12 @@ class RenewingTransport implements HttpTransport {
     final first = await _inner.send(request);
     if (!isSessionAnswer(first.statusCode, first.body)) return first;
 
-    String? token;
-    try {
-      token = await renewer();
-    } catch (_) {
-      token = null;
-    }
+    final token = await _renew(renewer);
     if (token == null || token.isEmpty) return first;
+    // The caller was already told it failed: sending it now could move a robot
+    // behind their back. A stop only ever stops, so it still goes.
+    final late = request.deadline != null && !DateTime.now().isBefore(request.deadline!);
+    if (late && !request.path.startsWith('/api/stop-all')) return first;
     return _inner.send(request.withHeader('Authorization', 'Bearer $token'));
   }
 

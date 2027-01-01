@@ -183,3 +183,9 @@ test("a silent server does not hold a stop", async () => {
 test("a negative robot id is not sent", () => {
   assert.throws(() => api.commandRequest(-5, "stop"), api.ServerRequestError);
 });
+
+test("success with a warning is not applied in full", () => {
+  assert.equal(api.parseCommandResult({ success: true }).appliedInFull, true);
+  assert.equal(api.parseCommandResult({ success: true, warnings: [{ code: "limit" }] }).appliedInFull, false);
+  assert.equal(api.parseCommandResult({ success: false }).appliedInFull, false);
+});

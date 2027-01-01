@@ -18,6 +18,8 @@ it in `PER_REPOSITORY_FILES` of `tools/sync_repo_tools.py`, which keeps the copi
   on loopback, see its `access.py`).
 * `BoundedThreadingHTTPServer`: the threading HTTP server with a limit on the number of requests handled at the same time. One more answers `503` with
   `Retry-After` at once instead of starting another thread, so a client that opens many connections cannot grow the service without bound.
+  Each request also has a total time to arrive (`request_deadline_seconds`, 30 by default): silence is not the only way to hold a place, and a client that sends
+  one byte now and then is cut when the time is up. Only the reading side is closed, so a service that takes long to answer still answers.
 * `SOCKET_TIMEOUT_SECONDS`: the value for the `timeout` attribute of a handler, the seconds a client may stay silent on its connection before it is dropped.
 """
 from __future__ import annotations
@@ -31,6 +33,7 @@ from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
 
 SOCKET_TIMEOUT_SECONDS = 15.0
+REQUEST_DEADLINE_SECONDS = 30.0
 DEFAULT_MAX_BODY_BYTES = 1024 * 1024
 DRAIN_FACTOR = 16
 DEFAULT_MAX_THREADS = 32
@@ -62,7 +65,10 @@ def read_json_body(handler: BaseHTTPRequestHandler, max_bytes: int = DEFAULT_MAX
         raise ValueError(f"request body must contain 0-{max_bytes} bytes")
     if length == 0:
         return {} if empty is None else empty
-    return json.loads(handler.rfile.read(length), parse_constant=reject_constant)
+    data = handler.rfile.read(length)
+    if len(data) < length:
+        raise ValueError("the request body ended before its Content-Length")
+    return json.loads(data, parse_constant=reject_constant)
 
 
 def read_json_object(handler: BaseHTTPRequestHandler, max_bytes: int = DEFAULT_MAX_BODY_BYTES) -> dict[str, Any]:
@@ -115,15 +121,55 @@ def reject_unauthorized(handler: BaseHTTPRequestHandler) -> None:
     handler.wfile.write(body)
 
 
+def _with_deadline(handler: type[BaseHTTPRequestHandler], seconds: float) -> type[BaseHTTPRequestHandler]:
+    """`handler` with a total time for each request to arrive."""
+
+    class Deadline(handler):  # type: ignore[valid-type,misc]
+        def handle_one_request(self) -> None:
+            self._late = False
+            timer = threading.Timer(seconds, self._cut)
+            timer.daemon = True
+            timer.start()
+            try:
+                super().handle_one_request()
+            finally:
+                timer.cancel()
+
+        def _cut(self) -> None:
+            self._late = True
+            try:
+                self.connection.shutdown(socket.SHUT_RD)
+            except OSError:
+                pass
+
+        def parse_request(self) -> bool:
+            parsed = super().parse_request()
+            if self._late:  # headers cut short are not a request
+                self.close_connection = True
+                return False
+            return parsed
+
+    Deadline.__name__, Deadline.__qualname__ = handler.__name__, handler.__qualname__
+    return Deadline
+
+
 class BoundedThreadingHTTPServer(ThreadingHTTPServer):
     """ThreadingHTTPServer that handles at most `max_threads` requests at the same time; one more is answered `503` and closed without a thread of its own."""
 
     daemon_threads = True
 
-    def __init__(self, address: tuple[str, int], handler: type[BaseHTTPRequestHandler], max_threads: int = DEFAULT_MAX_THREADS) -> None:
+    def __init__(
+        self,
+        address: tuple[str, int],
+        handler: type[BaseHTTPRequestHandler],
+        max_threads: int = DEFAULT_MAX_THREADS,
+        request_deadline_seconds: float = REQUEST_DEADLINE_SECONDS,
+    ) -> None:
         if isinstance(max_threads, bool) or not isinstance(max_threads, int) or not 1 <= max_threads <= 1024:
             raise ValueError(f"max_threads must be an integer from 1 to 1024, got {max_threads!r}")
-        super().__init__(address, handler)
+        if not request_deadline_seconds > 0:
+            raise ValueError(f"request_deadline_seconds must be above zero, got {request_deadline_seconds!r}")
+        super().__init__(address, _with_deadline(handler, request_deadline_seconds) if isinstance(handler, type) else handler)
         self.max_threads = max_threads
         self.refused = 0
         self._slots = threading.BoundedSemaphore(max_threads)

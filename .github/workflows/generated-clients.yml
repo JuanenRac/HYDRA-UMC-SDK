@@ -11,6 +11,7 @@ on:
       - "generated/HydraServerClient.kt"
       - "generated/hydra_server_client.dart"
       - "conformance/generated-clients/**"
+      - "clients/kotlin_app_common/**"
       - "tools/generate_clients.py"
       - ".github/workflows/generated-clients.yml"
   pull_request:
@@ -18,6 +19,7 @@ on:
       - "generated/HydraServerClient.kt"
       - "generated/hydra_server_client.dart"
       - "conformance/generated-clients/**"
+      - "clients/kotlin_app_common/**"
       - "tools/generate_clients.py"
       - ".github/workflows/generated-clients.yml"
   workflow_dispatch:
@@ -79,6 +81,23 @@ jobs:
             https://github.com/JetBrains/kotlin/releases/download/v2.1.20/kotlin-compiler-2.1.20.zip
           unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/kotlinc/bin" >> "$GITHUB_PATH"
+      - name: Compile and test the shared Android module
+        run: |
+          jars="$RUNNER_TEMP/jars"
+          mkdir -p "$jars"
+          for path in junit/junit/4.13.2/junit-4.13.2.jar org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar org/json/json/20240303/json-20240303.jar; do
+            curl --fail --location --silent --show-error --retry 3 --output "$jars/${path##*/}" "https://repo1.maven.org/maven2/$path"
+          done
+          (cd "$jars" && sha256sum --check - <<'SUMS'
+          8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3  junit-4.13.2.jar
+          66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9  hamcrest-core-1.3.jar
+          3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  json-20240303.jar
+          SUMS
+          )
+          cp="$jars/junit-4.13.2.jar:$jars/hamcrest-core-1.3.jar:$jars/json-20240303.jar"
+          kotlinc clients/kotlin_app_common/src -cp "$cp" -include-runtime -d "$RUNNER_TEMP/common.jar"
+          java -cp "$RUNNER_TEMP/common.jar:$cp" org.junit.runner.JUnitCore \
+            com.hydraumc.common.ReleaseMetadataParserTest com.hydraumc.common.SemanticVersionTest
       - name: Compile and run the generated client
         run: |
           kotlinc generated/HydraServerClient.kt conformance/generated-clients/HydraServerClientRoundTrip.kt \

@@ -461,3 +461,12 @@ func TestTheDefaultClientGivesUpAndRobotIDsAreChecked(t *testing.T) {
 		t.Fatalf("want a ServerResponseError, got %v", err)
 	}
 }
+
+func TestSuccessWithAWarningIsNotAppliedInFull(t *testing.T) {
+	if !(CommandResult{Success: true}).AppliedInFull() {
+		t.Error("a plain success is applied in full")
+	}
+	if (CommandResult{Success: true, Warnings: []map[string]any{{"code": "limit"}}}).AppliedInFull() {
+		t.Error("a warning means it was not applied in full")
+	}
+}

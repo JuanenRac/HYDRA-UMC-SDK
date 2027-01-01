@@ -171,6 +171,8 @@ class JobIntake:
             raise ValueError(f"in_doubt_policy must be one of {IN_DOUBT_POLICIES}; a bridge never runs an in-doubt job again by itself")
         self._store = store
         self._verifier = verifier
+        if store is None and verifier is not None:
+            _LOG.warning("signed commands are on without an idempotency store: a signed command can be replayed until it expires")
         self._source = source
         self._in_doubt_policy = in_doubt_policy
         self._status_query = status_query

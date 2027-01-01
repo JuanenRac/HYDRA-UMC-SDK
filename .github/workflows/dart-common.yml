@@ -9,8 +9,12 @@ on:
   push:
     paths:
       - "clients/dart_app_common/**"
-      - "conformance/session-store/**"
-      - "conformance/api-client/**"
+      - "conformance/**"
+      - ".github/workflows/dart-common.yml"
+  pull_request:
+    paths:
+      - "clients/dart_app_common/**"
+      - "conformance/**"
       - ".github/workflows/dart-common.yml"
   workflow_dispatch:
 

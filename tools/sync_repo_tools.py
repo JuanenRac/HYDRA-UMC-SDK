@@ -562,6 +562,9 @@ def main(argv: list[str] | None = None) -> int:
     workspace = args.workspace.resolve()
 
     status = 0
+    if not repos(workspace):
+        print(f"CANONICAL_TOOLS=FAIL no repository found in {workspace}: nothing was checked")
+        return 1
     if args.check:
         drift = check_canonical(workspace) + check_per_repository(workspace)
         stale: list[str] = []
@@ -616,9 +619,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.all:
         for script in OTHER_SYNCS:
-            command = [sys.executable, str(SDK_ROOT / "tools" / script)] + (["--check"] if args.check else [])
+            command = [sys.executable, str(SDK_ROOT / "tools" / script), "--workspace", str(workspace)] + (["--check"] if args.check else [])
             print(f"== {script}")
-            if subprocess.run(command, cwd=SDK_ROOT).returncode != 0:
+            if subprocess.run(command, cwd=SDK_ROOT, timeout=3600).returncode != 0:
                 status = 1
     return status
 

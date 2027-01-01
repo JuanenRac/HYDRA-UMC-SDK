@@ -17,7 +17,10 @@ service registry can read the health of any of them the same way. It is an opt-i
   `HYDRA_UMC_COGNITIVE_NODE_HEALTH_OPEN`): the route answers `200` to a caller on loopback. A caller that is not on loopback must present the bearer token of the
   service (`401` otherwise); a service without a token never answers a caller that is not on loopback.
 
-The body names the service and its version and nothing else: no path, no configuration, no secret. The handler may set `metrics_service` and `metrics_version`
+When the service has checks of its own (`metrics_checks()`) and one of them does not pass, the answer is `503` with `"status": "failing"` and the names of those
+checks under `failed`.
+
+The body names the service and its version (and the failing checks) and nothing else: no path, no configuration, no secret. The handler may set `metrics_service` and `metrics_version`
 (the same attributes the `/metrics` route reads); without them the service is named after the package and the version is `unknown`.
 
 A service adopts it in three steps: put `HealthRouteMixin` before `BaseHTTPRequestHandler` in the bases of the handler, call `self.serve_health(token)` first in
@@ -84,13 +87,23 @@ class HealthRouteMixin(BaseHTTPRequestHandler):
         elif not _is_loopback(self.client_address[0]) and (not token or not _bearer_ok(self, token)):
             _write(self, 401, {"error": "a valid bearer token is required"})
             return True
-        _write(
-            self,
-            200,
-            {
-                "status": "ok",
-                "service": getattr(self, "metrics_service", "") or _PACKAGE.replace("_", "-"),
-                "version": getattr(self, "metrics_version", "") or "unknown",
-            },
-        )
+        body: dict[str, object] = {
+            "status": "ok",
+            "service": getattr(self, "metrics_service", "") or _PACKAGE.replace("_", "-"),
+            "version": getattr(self, "metrics_version", "") or "unknown",
+        }
+        failed = self._failed_checks()
+        if failed:
+            body.update(status="failing", failed=failed)
+        _write(self, 503 if failed else 200, body)
         return True
+
+    def _failed_checks(self) -> list[str]:
+        """The names of the checks of `metrics_checks()` (the ones `/metrics` publishes) that do not pass; a service without that method has none."""
+        checks = getattr(self, "metrics_checks", None)
+        if checks is None:
+            return []
+        try:
+            return sorted(str(name) for name, ok in checks().items() if not ok)
+        except Exception:  # noqa: BLE001 - checks that cannot be run are not checks that passed
+            return ["checks"]

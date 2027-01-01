@@ -128,6 +128,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     workspace = args.workspace.resolve()
     todo = plan(workspace, args.repos)
+    if not any((entry / "hydra-umc.project.json").is_file() for entry in workspace.glob("*")):
+        print(f"SCRIPT_BANNERS=FAIL no repository found in {workspace}: nothing was checked")
+        return 1
     for target, text, newline in todo:
         label = f"{target.parent.name}/{target.name}"
         if args.check:

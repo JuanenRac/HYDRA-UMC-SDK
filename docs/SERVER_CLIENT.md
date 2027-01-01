@@ -76,6 +76,18 @@ try {
 }
 ```
 
+## `success` is not "it moved"
+
+A `jog` that would leave the limits is answered `200` with `success: true` and a warning in `warnings` that says it was not applied. Ask the result whether the
+command was applied in full (`applied_in_full` in Python and Rust, `appliedInFull` in TypeScript, `AppliedInFull()` in Go), and show the warnings when it was not:
+
+```python
+result = client.command(1, "jog", {"axis": "x", "amount": 500})
+if not result.applied_in_full:
+    for warning in result.warnings:
+        print(warning)
+```
+
 ## Blocks 2 to 5 of the second contract
 
 The same four clients cover the rest of the second contract of the server (see its `docs/CONTRACT_V2.md`):
