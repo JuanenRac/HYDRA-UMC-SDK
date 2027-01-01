@@ -159,7 +159,7 @@ class OpenSerialPortTests(unittest.TestCase):
         events = fake.events
         self.assertEqual(events[-1], ("open",), "open is the last thing that happens")
         before = {name: value for kind, *rest in events[:-1] for name, value in [tuple(rest)]}
-        self.assertEqual(before, {"port": "COM7", "baudrate": 250000, "timeout": 0.25, "dsrdtr": False, "rtscts": False, "dtr": False, "rts": False})
+        self.assertEqual(before, {"port": "COM7", "baudrate": 250000, "timeout": 0.25, "write_timeout": 0.5, "dsrdtr": False, "rtscts": False, "dtr": False, "rts": False})
         self.assertIs(type(connection).__name__, "Serial")
 
     def test_the_defaults_are_115200_baud_and_a_one_second_timeout(self):
@@ -205,9 +205,10 @@ class ResolveDeviceTests(unittest.TestCase):
         self.assertEqual(resolve_serial_device_path("VID:PID=1111", list_ports=lambda: ports), "COM3")
         self.assertEqual(resolve_serial_device_path("LOCATION=1-2", list_ports=lambda: ports), "COM9")
 
-    def test_the_first_match_wins_when_two_ports_match(self):
-        ports = [Port("COM3", None, "SER=X1"), Port("COM4", "X1", "")]
-        self.assertEqual(resolve_serial_device_path("X1", list_ports=lambda: ports), "COM3")
+    def test_two_partial_matches_are_refused_instead_of_picking_one(self):
+        ports = [Port("COM3", None, "SER=X1"), Port("COM4", None, "SER=X1B")]
+        with self.assertRaisesRegex(RuntimeError, "more than one"):
+            resolve_serial_device_path("X1", list_ports=lambda: ports)
 
     def test_a_port_without_a_hardware_id_or_serial_number_is_skipped_not_a_crash(self):
         ports = [Port("COM1", None, None), Port("COM2", None, ""), Port("COM5", "KEY", "")]
@@ -247,6 +248,16 @@ class ResolveDeviceTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 open_serial_port_by_id("GHOST", list_ports=lambda: [])
         self.assertEqual(fake.events, [])
+
+
+class ExactSerialNumberTests(unittest.TestCase):
+    def test_the_exact_serial_number_wins_and_empty_is_refused(self) -> None:
+        from types import SimpleNamespace
+
+        ports = [SimpleNamespace(device="COM3", serial_number="A12", hwid="USB SER=A12"), SimpleNamespace(device="COM4", serial_number="12", hwid="USB SER=12")]
+        self.assertEqual(resolve_serial_device_path("12", list_ports=lambda: ports), "COM4")
+        with self.assertRaises(RuntimeError):
+            resolve_serial_device_path(" ", list_ports=lambda: ports)
 
 
 if __name__ == "__main__":

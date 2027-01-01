@@ -39,6 +39,7 @@ SOFT_RESET = b"\x18"  # Ctrl-X
 # status report, within this many lines or this long.
 MAX_LINES_PER_QUERY = 16
 QUERY_DEADLINE_SECONDS = 2.0
+WRITE_TIMEOUT_SECONDS = 0.5
 
 
 class SerialLike(Protocol):
@@ -77,6 +78,8 @@ def open_serial_port(port: str, baud: int = 115200, timeout_seconds: float = 1.0
     connection.port = port
     connection.baudrate = baud
     connection.timeout = timeout_seconds
+    # A jammed port must not hold a write (a stop among them) for ever: the write fails and is handled as any other I/O failure.
+    connection.write_timeout = WRITE_TIMEOUT_SECONDS
     connection.dsrdtr = False
     connection.rtscts = False
     connection.dtr = False
@@ -90,11 +93,14 @@ def resolve_serial_device_path(device_id: str, *, list_ports: Callable[[], list]
 
     Two shapes are accepted: an existing path (a Linux ``/dev/serial/by-id/...`` link, stable per physical device) is
     returned as is; anything else is the device's serial number or a substring of its ``hwid`` and is matched against
-    ``list_ports()`` (what a Windows ``COM*`` reconnect needs). ``list_ports`` defaults to
+    ``list_ports()`` (what a Windows ``COM*`` reconnect needs). An exact serial number wins over a partial match, and
+    more than one candidate (or an empty identifier) is refused: opening the wrong machine is worse than opening none. ``list_ports`` defaults to
     ``serial.tools.list_ports.comports`` and is injectable. Raises ``RuntimeError`` (never a guess) when nothing matches:
     a device that is not plugged in right now is a condition a reconnect loop retries.
     """
 
+    if not device_id.strip():
+        raise RuntimeError("the identifier of the serial device is empty")
     if os.path.exists(device_id):
         return device_id
 
@@ -107,11 +113,14 @@ def resolve_serial_device_path(device_id: str, *, list_ports: Callable[[], list]
                 "(the parsing and gating logic works and is tested without it)"
             ) from error
 
-    for port in list_ports():
-        hwid = getattr(port, "hwid", "") or ""
-        serial_number = getattr(port, "serial_number", None)
-        if serial_number == device_id or device_id in hwid:
-            return port.device
+    ports = list(list_ports())
+    matches = [port for port in ports if getattr(port, "serial_number", None) == device_id]
+    if not matches:
+        matches = [port for port in ports if device_id in (getattr(port, "hwid", "") or "")]
+    if len(matches) == 1:
+        return matches[0].device
+    if matches:
+        raise RuntimeError(f"more than one serial device matches id {device_id!r}: {', '.join(port.device for port in matches)}")
 
     raise RuntimeError(f"no currently-connected serial device matches id {device_id!r}")
 

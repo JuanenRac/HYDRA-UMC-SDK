@@ -86,7 +86,7 @@ class ResponseTests(unittest.TestCase):
         self.assertEqual(view.revision, "0123456789abcdef")
         self.assertEqual(view.robot["name"], "B")
         self.assertEqual(view.cell_id, "c1")
-        with self.assertRaises(api.ServerRequestError):
+        with self.assertRaises(api.ServerResponseError):
             api.parse_robot({"robot": {}})
 
     def test_command_results(self):

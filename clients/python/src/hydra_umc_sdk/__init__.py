@@ -106,6 +106,7 @@ from .server_api import (
     SafetyLimitsView,
     ServerClient,
     ServerRequestError,
+    ServerResponseError,
     parse_api_error,
 )
 from .validation import ContractValidationError, validate
@@ -294,6 +295,7 @@ __all__ = [
     "SafetyLimitsView",
     "ServerClient",
     "ServerRequestError",
+    "ServerResponseError",
     "parse_api_error",
     "ContractValidationError",
     "validate",

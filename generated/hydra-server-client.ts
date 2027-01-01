@@ -585,6 +585,7 @@ export interface ServiceIdentityStatus {
 
 export interface Settings {
   controllers?: Record<string, unknown>[];
+  [other: string]: unknown;
 }
 
 export interface StopAllResult {

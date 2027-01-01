@@ -133,6 +133,9 @@ func ifMatchHeaders(value string) (map[string]string, error) {
 
 // ReleaseRequestWith builds POST /api/robot/{id}/release.
 func ReleaseRequestWith(robotID int, o ReleaseOptions) (ServerRequest, error) {
+	if err := checkRobot(robotID); err != nil {
+		return ServerRequest{}, err
+	}
 	if err := checkController(o.ControllerID); err != nil {
 		return ServerRequest{}, err
 	}
@@ -152,6 +155,9 @@ func ReleaseRequestWith(robotID int, o ReleaseOptions) (ServerRequest, error) {
 
 // CommandRequestWith builds POST /api/robot/{id}/command with the optional controller id and revision.
 func CommandRequestWith(robotID int, command string, params map[string]any, o CommandOptions) (ServerRequest, error) {
+	if err := checkRobot(robotID); err != nil {
+		return ServerRequest{}, err
+	}
 	if command == "" {
 		return ServerRequest{}, &ServerRequestError{"command must be a non-empty string"}
 	}
@@ -241,13 +247,13 @@ func AuditRequest(q AuditQuery) (ServerRequest, error) {
 func ParseRobot(body []byte) (RobotView, error) {
 	var view RobotView
 	if err := json.Unmarshal(body, &view); err != nil {
-		return RobotView{}, &ServerRequestError{"robot answer is not a JSON object"}
+		return RobotView{}, &ServerResponseError{"robot answer is not a JSON object"}
 	}
 	if view.Revision == "" {
-		return RobotView{}, &ServerRequestError{"robot answer has no 'revision'"}
+		return RobotView{}, &ServerResponseError{"robot answer has no 'revision'"}
 	}
 	if view.Robot == nil {
-		return RobotView{}, &ServerRequestError{"robot must be a JSON object"}
+		return RobotView{}, &ServerResponseError{"robot must be a JSON object"}
 	}
 	return view, nil
 }
@@ -256,7 +262,7 @@ func ParseRobot(body []byte) (RobotView, error) {
 func ParseCommandResult(body []byte) (CommandResult, error) {
 	var result CommandResult
 	if err := json.Unmarshal(body, &result); err != nil {
-		return CommandResult{}, &ServerRequestError{"command answer is not a JSON object"}
+		return CommandResult{}, &ServerResponseError{"command answer is not a JSON object"}
 	}
 	return result, nil
 }
@@ -265,7 +271,7 @@ func ParseCommandResult(body []byte) (CommandResult, error) {
 func ParseAudit(body []byte) (AuditView, error) {
 	var view AuditView
 	if err := json.Unmarshal(body, &view); err != nil {
-		return AuditView{}, &ServerRequestError{"audit answer is not a JSON object"}
+		return AuditView{}, &ServerResponseError{"audit answer is not a JSON object"}
 	}
 	return view, nil
 }

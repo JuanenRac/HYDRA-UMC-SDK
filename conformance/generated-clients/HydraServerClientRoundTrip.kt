@@ -341,7 +341,7 @@ private fun roundTripHydraServiceIdentityStatus() {
 }
 
 private fun roundTripHydraSettings() {
-    roundTrip("HydraSettings full", mapOf<String, Any?>("controllers" to listOf<Any?>(mapOf<String, Any?>("key" to "value"))), { HydraSettings.fromJson(it) }, { it.toJson() })
+    roundTrip("HydraSettings full", mapOf<String, Any?>("controllers" to listOf<Any?>(mapOf<String, Any?>("key" to "value")), "extraKey" to "extra"), { HydraSettings.fromJson(it) }, { it.toJson() })
     roundTrip("HydraSettings required only", mapOf<String, Any?>(), { HydraSettings.fromJson(it) }, { it.toJson() })
 }
 

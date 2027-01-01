@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from concurrent.futures import Future, ThreadPoolExecutor
 from typing import Callable, Optional, Protocol
 
+from .bridge_contract import is_abort_phase
 from .mqtt_connection import apply_connection_settings, settings_from_env
 
 _LOG = logging.getLogger(__name__)
@@ -212,7 +213,7 @@ def is_abort_job(suffix: str, payload: bytes) -> bool:
     except (ValueError, RecursionError):
         return False
     phase = body.get("phase") if isinstance(body, dict) else None
-    return isinstance(phase, str) and phase.strip().upper() == "ABORT"
+    return is_abort_phase(phase)
 
 
 class _Lane:

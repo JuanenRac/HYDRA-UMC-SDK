@@ -5575,16 +5575,22 @@ data class HydraServiceIdentityStatusServicesItem(
 /** The full settings document. Controllers and their robots are listed under controllers[].robots. */
 data class HydraSettings(
     val controllers: List<Map<String, Any?>>? = null,
+    /** The keys the contract does not list, kept as they came. */
+    val additionalProperties: Map<String, Any?> = emptyMap(),
 ) {
     fun toJson(): Map<String, Any?> {
         val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut.putAll(additionalProperties)
         if (controllers != null) jsonOut["controllers"] = controllers
         return jsonOut
     }
 
     companion object {
+        private val knownKeys: Set<String> = setOf("controllers")
+
         fun fromJson(json: Map<String, Any?>): HydraSettings = HydraSettings(
             controllers = json["controllers"]?.let { v0 -> hydraList(v0).map { v1 -> hydraMap(v1) } },
+            additionalProperties = hydraMap(json.filterKeys { it !in knownKeys }),
         )
     }
 }

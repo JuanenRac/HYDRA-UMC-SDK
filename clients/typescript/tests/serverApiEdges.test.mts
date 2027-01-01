@@ -96,15 +96,15 @@ test("the default transport asks fetch and hands back the status and the text", 
 });
 
 test("the parsers refuse what is not their shape and keep what is", () => {
-  assert.throws(() => api.parseJogArmResult({}), api.ServerRequestError);
-  assert.throws(() => api.parseJogArmResult({ armed: "yes" }), api.ServerRequestError);
-  assert.throws(() => api.parseClaims({}), api.ServerRequestError);
-  assert.throws(() => api.parseClaims([]), api.ServerRequestError);
-  assert.throws(() => api.parseClaims({ claims: [7] }), api.ServerRequestError);
-  assert.throws(() => api.parseRobot({ robot: {} }), api.ServerRequestError);
-  assert.throws(() => api.parseCommandResult("text"), api.ServerRequestError);
-  assert.throws(() => api.parseAudit(null), api.ServerRequestError);
-  assert.throws(() => api.parseSafetyLimits([]), api.ServerRequestError);
+  assert.throws(() => api.parseJogArmResult({}), api.ServerResponseError);
+  assert.throws(() => api.parseJogArmResult({ armed: "yes" }), api.ServerResponseError);
+  assert.throws(() => api.parseClaims({}), api.ServerResponseError);
+  assert.throws(() => api.parseClaims([]), api.ServerResponseError);
+  assert.throws(() => api.parseClaims({ claims: [7] }), api.ServerResponseError);
+  assert.throws(() => api.parseRobot({ robot: {} }), api.ServerResponseError);
+  assert.throws(() => api.parseCommandResult("text"), api.ServerResponseError);
+  assert.throws(() => api.parseAudit(null), api.ServerResponseError);
+  assert.throws(() => api.parseSafetyLimits([]), api.ServerResponseError);
   const view = api.parseSafetyLimits({ limits: {}, robot: { id: 2, model: "m", jog: {}, temperature: {}, jogArmedUntil: 5 } });
   assert.equal(view.robot?.id, 2);
   assert.equal(view.robot?.jogArmedUntil, 5);
@@ -139,4 +139,47 @@ test("the contract validator refuses an unknown contract and the manifest decode
   assert.equal(api.isValid("NoSuchContract" as never, {}), false);
   assert.ok(api.loadContractManifest().contracts.length > 0);
   assert.deepEqual(api.verifyContractManifest(), []);
+});
+
+test("a redirect is not followed and is never success", async () => {
+  for (const status of [301, 302, 303, 307, 308]) {
+    const client = new api.HydraServerClient("http://x", { transport: async () => ({ status, text: '{"success": true}' }) });
+    await assert.rejects(client.command(1, "stop"), api.ApiError);
+  }
+  const { createServer } = await import("node:http");
+  let reached = 0;
+  const target = createServer((_q, r) => { reached += 1; r.end('{"success": true}'); });
+  await new Promise<void>((done) => target.listen(0, "127.0.0.1", done));
+  const port = (target.address() as { port: number }).port;
+  const first = createServer((_q, r) => { r.writeHead(307, { Location: `http://127.0.0.1:${port}/` }); r.end(); });
+  await new Promise<void>((done) => first.listen(0, "127.0.0.1", done));
+  try {
+    const client = new api.HydraServerClient(`http://127.0.0.1:${(first.address() as { port: number }).port}`);
+    await assert.rejects(client.command(1, "stop"));
+    assert.equal(reached, 0);
+  } finally {
+    first.close();
+    target.close();
+  }
+});
+
+test("a silent server does not hold a stop", async () => {
+  const { createServer } = await import("node:http");
+  const silent = createServer(() => {});
+  await new Promise<void>((done) => silent.listen(0, "127.0.0.1", done));
+  try {
+    const client = new api.HydraServerClient(`http://127.0.0.1:${(silent.address() as { port: number }).port}`, {
+      transport: api.fetchTransport({ timeoutMs: 60_000, stopTimeoutMs: 100 }),
+    });
+    const started = Date.now();
+    await assert.rejects(client.command(1, "stop"));
+    assert.ok(Date.now() - started < 10_000);
+  } finally {
+    silent.closeAllConnections();
+    silent.close();
+  }
+});
+
+test("a negative robot id is not sent", () => {
+  assert.throws(() => api.commandRequest(-5, "stop"), api.ServerRequestError);
 });

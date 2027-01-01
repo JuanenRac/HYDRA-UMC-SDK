@@ -6928,16 +6928,22 @@ class HydraServiceIdentityStatusServicesItem {
 class HydraSettings {
   const HydraSettings({
     this.controllers,
+    this.additionalProperties = const <String, dynamic>{},
   });
 
   factory HydraSettings.fromJson(Map<String, dynamic> json) => HydraSettings(
         controllers: json['controllers'] == null ? null : (json['controllers'] as List).map((v0) => _hydraMap(v0)).toList(),
+        additionalProperties: _hydraMap(<String, dynamic>{for (final entry in json.entries) if (!_knownKeys.contains(entry.key)) entry.key: entry.value}),
       );
 
+  static const Set<String> _knownKeys = <String>{'controllers'};
+
   final List<Map<String, dynamic>>? controllers;
+  /// The keys the contract does not list, kept as they came.
+  final Map<String, dynamic> additionalProperties;
 
   Map<String, dynamic> toJson() {
-    final hydraOut = <String, dynamic>{};
+    final hydraOut = <String, dynamic>{...additionalProperties};
     final hydraField0 = controllers;
     if (hydraField0 != null) hydraOut['controllers'] = hydraField0;
     return hydraOut;

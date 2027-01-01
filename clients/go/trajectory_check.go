@@ -69,12 +69,23 @@ func TrajectoryIssues(points any, options TrajectoryOptions) ([]TrajectoryIssue,
 	if len(list) < 1 || len(list) > MaxTrajectoryPoints {
 		return []TrajectoryIssue{{-1, "too-many-points"}}, nil
 	}
+	// A limit that cannot be compared would switch the speed check off without a word.
+	usable := func(limit float64) bool { return limit > 0 && !math.IsInf(limit, 0) }
+	if options.MaxSpeedByAxis != nil {
+		for _, limit := range options.MaxSpeedByAxis {
+			if !usable(limit) {
+				return []TrajectoryIssue{{-1, "bad-limit"}}, nil
+			}
+		}
+	} else if options.MaxSpeed != nil && !usable(*options.MaxSpeed) {
+		return []TrajectoryIssue{{-1, "bad-limit"}}, nil
+	}
 	issues := []TrajectoryIssue{}
 	var axes []string
 	var previous map[string]float64
 	for index, raw := range list {
 		object, isObject := raw.(map[string]any)
-		if _, hasTime := object["t"]; !isObject || !hasTime {
+		if _, hasTime := object["t"]; !isObject || !hasTime || len(object) < 2 {
 			issues = append(issues, TrajectoryIssue{index, "bad-point"})
 			previous = nil
 			continue
@@ -118,6 +129,14 @@ func TrajectoryIssues(points any, options TrajectoryOptions) ([]TrajectoryIssue,
 			}
 		}
 		previous = point
+	}
+	if axes != nil {
+		for axis := range options.MaxSpeedByAxis {
+			if !slices.Contains(axes, axis) {
+				issues = append(issues, TrajectoryIssue{-1, "bad-limit"}) // a limit for an axis that does not exist limits nothing
+				break
+			}
+		}
 	}
 	return issues, nil
 }

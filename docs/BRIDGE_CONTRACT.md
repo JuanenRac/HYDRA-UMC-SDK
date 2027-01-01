@@ -89,7 +89,7 @@ def on_message(message):
     ...
 ```
 
-A job refused by the gate keeps its key: to try again, the sender uses a new one.
+A job refused by the gate keeps its key: to try again, the sender uses a new one. This does not apply to an ABORT: a well formed one is always accepted, whatever its key (it may reuse the key of the job it stops, or be sent again), its answer does not replace a stored one, and an idempotency store that cannot be used does not hold it back. Any other job is refused while the store cannot be used.
 
 ### The handler of `cmd/job`, once
 
@@ -121,7 +121,7 @@ With `HYDRA_UMC_<NAME>_BRIDGE_HEALTH=yes` a bridge publishes its state on `hydra
 
 `hydra_umc_sdk.cell_state_source` is the one reader of the cell state of a bridge: `fixed` (a word of the configuration), `file` (the first word of a small file, `SAFE_STOP` when it is missing, empty, with another word or older than `max_age_seconds`) and `safety_zones` (the `SafetyZonesState` of the safety zones service, from a file or an HTTP address, accepted only when it is signed with the key the bridge holds, fresh and not older than one already seen). Nothing that cannot be trusted reads as `READY`. `HYDRA_UMC_<NAME>_CELL_STATE_SOURCE` (with `_VALUE`, `_PATH`, `_URL`, `_MAX_AGE`, `_KEY_FILE`, `_PUBLIC_KEY_FILE`, `_ALGORITHM`, `_KEY_ID`) configures it; unset, a bridge keeps its own behaviour. `describe()` returns `cell_source`, the state and the reason for the answers of a bridge.
 
-`hydra_umc_sdk.zone_occupancy.parse_occupancy` reads the occupancy message `{"occupied": [...], "observed_at": ms}` with the optional `known: false` (the emitter could not see: the empty list is not "free"), refuses a stamp more than two seconds ahead of the clock and any field outside the contract.
+`hydra_umc_sdk.zone_occupancy.parse_occupancy` reads the occupancy message `{"occupied": [...], "observed_at": ms}` with the optional `known: false` (the emitter could not see: the empty list is not "free"), refuses a stamp more than two seconds ahead of the clock, a message without `occupied` (unless it says `known: false`) and any field outside the contract.
 
 ### The shared transport
 

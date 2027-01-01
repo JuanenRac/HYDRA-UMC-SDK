@@ -12,7 +12,9 @@ rules are checked before anything is stored or sent:
 - every value is a finite number (never a boolean) and the list has 1 to `MAX_POINTS` points;
 - all points carry the same axes;
 - `t` is at least 0 and **strictly increasing**: a step of `min_step_s` or less (including zero) is refused, and so is a step backwards;
-- when `max_speed` is given (axis units per second, one number for every axis or one number per axis), no axis moves faster than that between two points.
+- a point has at least one axis besides `t`;
+- when `max_speed` is given (axis units per second, one number for every axis or one number per axis), no axis moves faster than that between two points; every limit must
+  be a finite number above zero and name an axis of the points (`bad-limit` otherwise).
 
 Nothing is repaired: a trajectory that fails is refused whole, because a planner that drops points or stretches the time changes the motion that was approved.
 The vectors in `conformance/trajectory/timing-vectors.json` are the shared cases for every client.
@@ -30,7 +32,7 @@ DEFAULT_MIN_STEP_S = 1e-3
 TIME_KEY = "t"
 
 # The codes of the findings, stable: services and tests compare them, not the text.
-CODES = ("not-a-list", "too-many-points", "bad-point", "not-finite", "mixed-axes", "negative-time", "time-not-increasing", "zero-duration", "too-fast")
+CODES = ("not-a-list", "too-many-points", "bad-point", "not-finite", "mixed-axes", "negative-time", "time-not-increasing", "zero-duration", "too-fast", "bad-limit")
 
 
 def _is_number(value: Any) -> bool:
@@ -55,11 +57,16 @@ def trajectory_issues(
         return [(-1, "not-a-list")]
     if not 1 <= len(points) <= MAX_POINTS:
         return [(-1, "too-many-points")]
+    # A limit that cannot be compared would switch the speed check off without a word.
+    if max_speed is not None:
+        limits = list(max_speed.values()) if isinstance(max_speed, Mapping) else [max_speed]
+        if not all(_is_number(limit) and limit > 0 for limit in limits):
+            return [(-1, "bad-limit")]
     issues: list[tuple[int, str]] = []
     axes: tuple[str, ...] | None = None
     previous: Mapping[str, float] | None = None
     for index, point in enumerate(points):
-        if not isinstance(point, Mapping) or TIME_KEY not in point:
+        if not isinstance(point, Mapping) or TIME_KEY not in point or len(point) < 2:
             issues.append((index, "bad-point"))
             previous = None
             continue
@@ -85,6 +92,8 @@ def trajectory_issues(
             elif max_speed is not None and _too_fast(point, previous, step, axes or (), max_speed):
                 issues.append((index, "too-fast"))
         previous = point
+    if isinstance(max_speed, Mapping) and axes is not None and set(max_speed) - set(axes):
+        issues.append((-1, "bad-limit"))  # a limit for an axis that does not exist (a misspelt name) limits nothing
     return issues
 
 

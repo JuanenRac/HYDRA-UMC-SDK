@@ -63,6 +63,8 @@ def parse_occupancy(payload: bytes | str | dict, *, now_ms: int, max_future_ms: 
     known = payload.get("known", True)
     if not isinstance(known, bool):
         raise OccupancyError("known must be true or false")
+    if "occupied" not in payload and known:
+        raise OccupancyError("occupied is missing: without the list the zones are not known to be free")
     zones = payload.get("occupied", [])
     if not isinstance(zones, list) or len(zones) > MAX_ZONES:
         raise OccupancyError(f"occupied must be a list of at most {MAX_ZONES} zones")

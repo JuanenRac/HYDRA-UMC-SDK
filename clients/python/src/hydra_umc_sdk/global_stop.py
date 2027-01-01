@@ -50,6 +50,7 @@ import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from .bridge_contract import is_abort_phase
 from .signed_commands import MIN_KEY_CHARS, CommandSigningError, load_key
 
 DEFAULT_TOPIC = "hydra/swarm/safety/estop"
@@ -341,7 +342,7 @@ class GlobalStopGuard:
         except (ValueError, RecursionError):
             return True
         phase = body.get("phase") if isinstance(body, dict) else None
-        return not (isinstance(phase, str) and phase.strip().upper() == "ABORT")
+        return not is_abort_phase(phase)
 
     def blocks_assertion(self, payload: bytes, key: str) -> bool:
         """For a message that asserts or withdraws a line (`key` true/false): withdrawing is always allowed, asserting is refused while stopped."""

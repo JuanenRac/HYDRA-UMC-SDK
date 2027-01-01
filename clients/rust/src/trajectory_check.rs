@@ -79,12 +79,25 @@ pub fn trajectory_issues(
     if list.is_empty() || list.len() > MAX_TRAJECTORY_POINTS {
         return Ok(vec![(-1, "too-many-points")]);
     }
+    // A limit that cannot be compared would switch the speed check off without a word.
+    let usable = |limit: &f64| limit.is_finite() && *limit > 0.0;
+    let limits_are_usable = match &options.max_speed {
+        Some(MaxSpeed::All(limit)) => usable(limit),
+        Some(MaxSpeed::PerAxis(limits)) => limits.values().all(usable),
+        None => true,
+    };
+    if !limits_are_usable {
+        return Ok(vec![(-1, "bad-limit")]);
+    }
     let mut issues = Vec::new();
     let mut axes: Option<Vec<&str>> = None;
     let mut previous: Option<BTreeMap<&str, f64>> = None;
     for (position, raw) in list.iter().enumerate() {
         let index = position as i64;
-        let Some(object) = raw.as_object().filter(|o| o.contains_key("t")) else {
+        let Some(object) = raw
+            .as_object()
+            .filter(|o| o.contains_key("t") && o.len() > 1)
+        else {
             issues.push((index, "bad-point"));
             previous = None;
             continue;
@@ -128,6 +141,12 @@ pub fn trajectory_issues(
             }
         }
         previous = Some(point);
+    }
+    if let (Some(MaxSpeed::PerAxis(limits)), Some(axes)) = (&options.max_speed, &axes) {
+        // a limit for an axis that does not exist limits nothing
+        if limits.keys().any(|axis| !axes.contains(&axis.as_str())) {
+            issues.push((-1, "bad-limit"));
+        }
     }
     Ok(issues)
 }

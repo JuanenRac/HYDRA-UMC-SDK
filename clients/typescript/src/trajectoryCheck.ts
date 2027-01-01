@@ -23,7 +23,8 @@ export type TrajectoryCode =
   | "negative-time"
   | "time-not-increasing"
   | "zero-duration"
-  | "too-fast";
+  | "too-fast"
+  | "bad-limit";
 
 /** The index of the later point of a pair (-1 for the whole list) and the stable code. */
 export type TrajectoryIssue = [number, TrajectoryCode];
@@ -53,12 +54,18 @@ export function trajectoryIssues(points: unknown, options: TrajectoryOptions = {
   if (!Number.isFinite(minStep) || minStep <= 0) throw new RangeError("minStepS must be a finite number above zero");
   if (!Array.isArray(points)) return [[-1, "not-a-list"]];
   if (points.length < 1 || points.length > MAX_TRAJECTORY_POINTS) return [[-1, "too-many-points"]];
+  const maxSpeed = options.maxSpeed;
+  if (maxSpeed !== undefined) {
+    // A limit that cannot be compared would switch the speed check off without a word.
+    const limits: unknown[] = typeof maxSpeed === "object" && maxSpeed !== null ? Object.values(maxSpeed) : [maxSpeed];
+    if (!limits.every((limit) => typeof limit === "number" && Number.isFinite(limit) && limit > 0)) return [[-1, "bad-limit"]];
+  }
   const issues: TrajectoryIssue[] = [];
   let axes: string[] | null = null;
   let previous: Point | null = null;
   for (let index = 0; index < points.length; index += 1) {
     const raw: unknown = points[index];
-    if (!isPoint(raw)) {
+    if (!isPoint(raw) || Object.keys(raw).length < 2) {
       issues.push([index, "bad-point"]);
       previous = null;
       continue;
@@ -85,6 +92,10 @@ export function trajectoryIssues(points: unknown, options: TrajectoryOptions = {
       else if (options.maxSpeed !== undefined && tooFast(point, previous, step, axes, options.maxSpeed)) issues.push([index, "too-fast"]);
     }
     previous = point;
+  }
+  if (typeof maxSpeed === "object" && axes !== null) {
+    const known = axes;
+    if (Object.keys(maxSpeed).some((axis) => !known.includes(axis))) issues.push([-1, "bad-limit"]);
   }
   return issues;
 }

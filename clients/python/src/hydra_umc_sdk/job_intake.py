@@ -28,7 +28,7 @@ import time
 from dataclasses import dataclass
 from typing import Callable, Mapping
 
-from .bridge_contract import BridgeError, BridgeJob, job_from_dict
+from .bridge_contract import BridgeError, BridgeJob, is_abort_phase, job_from_dict
 from .signed_commands import CommandVerifier
 
 _LOG = logging.getLogger(__name__)
@@ -92,10 +92,11 @@ class IdempotencyStore:
             return cursor.rowcount == 1
 
     def remember(self, key: str, result: str, source: str | None = None) -> None:
-        """Stores the answer given for `key`, so that a repeat can be answered the same way. Only keys that were claimed keep one."""
+        """Stores the answer given for `key`, so that a repeat can be answered the same way. Only keys that were claimed keep one, and the first answer stays: a
+        later one (the answer of an ABORT that reused the key of the job it stops) must not replace it."""
         key = self._stored_key(key, source)
         with self._lock:
-            self._db.execute("UPDATE keys SET result = ? WHERE k = ?", (str(result)[:MAX_RESULT_CHARS], key))
+            self._db.execute("UPDATE keys SET result = ? WHERE k = ? AND result IS NULL", (str(result)[:MAX_RESULT_CHARS], key))
 
     def release(self, key: str, source: str | None = None) -> bool:
         """Gives a claimed key back when the bridge could not handle the job at all (it failed before doing anything), so that the sender retry is not taken for a repeat.
@@ -155,6 +156,9 @@ class Intake:
 class JobIntake:
     """The first look at a job that arrived over a transport: a retained message is ignored, a malformed one is refused and a repeat is recognised.
 
+    A well formed ABORT is always accepted: it only ever stops things, so it never consults nor claims its key (an ABORT that reuses the key of the job it stops, or that is
+    sent again because no answer came, still reaches the bridge). A failing store never loses one either; any other job is refused while the store cannot be used.
+
     A bridge calls `accept(payload, retained=message.retain)` for every command message and goes on only when `accepted` is True. A duplicate comes back with `duplicate=True`
     and the stored answer is `store.recall(job.idempotency_key)`: the bridge can send that again instead of running the job a second time. When no answer was ever stored for that key
     `in_doubt` is True: the first attempt may have stopped before it finished, and the bridge decides what to do. Without a store nothing is
@@ -177,16 +181,31 @@ class JobIntake:
 
     def recall(self, key: str) -> str | None:
         """The answer the bridge stored for `key` (see `IdempotencyStore.remember`), or None."""
-        return self._store.recall(key, self._source) if self._store is not None else None
+        if self._store is None:
+            return None
+        try:
+            return self._store.recall(key, self._source)
+        except sqlite3.Error:
+            _LOG.exception("the idempotency store cannot be read")
+            return None
 
     def remember(self, key: str, result: str) -> None:
         """Stores the answer for `key` under the source of this intake."""
         if self._store is not None:
-            self._store.remember(key, result, self._source)
+            try:
+                self._store.remember(key, result, self._source)
+            except sqlite3.Error:
+                _LOG.exception("the answer could not be stored: a repeat of this job will be taken as in doubt")
 
     def release(self, key: str) -> bool:
         """Gives `key` back after a failure that did nothing (see `IdempotencyStore.release`)."""
-        return self._store.release(key, self._source) if self._store is not None else False
+        if self._store is None:
+            return False
+        try:
+            return self._store.release(key, self._source)
+        except sqlite3.Error:
+            _LOG.exception("the idempotency key could not be released")
+            return False
 
     def resolve_in_doubt(self, job: BridgeJob) -> str | None:
         """What happened to a job whose first attempt left no answer: with the policy `consult` the bridge asks the machine through `status_query` and the answer is stored
@@ -216,8 +235,15 @@ class JobIntake:
             job = job_from_dict(payload)
         except BridgeError as error:
             return Intake(False, f"malformed job: {error}")
-        if self._store is not None and not self._store.claim(job.idempotency_key, self._source):
-            in_doubt = self._store.recall(job.idempotency_key, self._source) is None
+        if is_abort_phase(job.phase.value) or self._store is None:
+            return Intake(True, "accepted", job=job)
+        try:
+            fresh = self._store.claim(job.idempotency_key, self._source)
+            in_doubt = not fresh and self._store.recall(job.idempotency_key, self._source) is None
+        except sqlite3.Error as error:
+            _LOG.exception("the idempotency store cannot be used")
+            return Intake(False, f"the idempotency store cannot be used ({type(error).__name__}): the job is not run, send it again later")
+        if not fresh:
             reason = "this idempotency key was already handled"
             if in_doubt:
                 reason += " but no answer was stored for it: the first attempt may not have finished"
@@ -260,7 +286,7 @@ def read_job_message(
         return JobMessage(refusal={"allowed": False, "reason": f"payload is larger than {max_payload_bytes} bytes"})
     try:
         raw = json.loads(payload)
-    except (ValueError, UnicodeDecodeError) as error:
+    except (ValueError, UnicodeDecodeError, RecursionError) as error:
         return JobMessage(refusal={"allowed": False, "reason": f"malformed job payload: {error}"})
     taken = intake.accept(raw if isinstance(raw, dict) else {}, topic=topic)
     if taken.accepted:
@@ -276,5 +302,7 @@ def read_job_message(
             if consulted is not None:
                 return JobMessage(repeat_answer=consulted)
             return JobMessage(refusal={"allowed": False, "reason": taken.reason + "; the job is not run again until the machine state is known"})
+        return JobMessage(refusal={"allowed": False, "reason": taken.reason})
+    if not taken.reason.startswith("malformed job: "):
         return JobMessage(refusal={"allowed": False, "reason": taken.reason})
     return JobMessage(refusal={"allowed": False, "reason": f"malformed job payload: {taken.reason.removeprefix('malformed job: ')}"})

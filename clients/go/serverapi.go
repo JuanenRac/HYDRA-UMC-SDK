@@ -21,6 +21,7 @@ package hydraumc
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -28,6 +29,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 )
 
 // ControllerIDHeader is the header that names the controller of a request.
@@ -56,6 +58,19 @@ func IsValidControllerID(value string) bool { return controllerIDPattern.MatchSt
 type ServerRequestError struct{ Message string }
 
 func (e *ServerRequestError) Error() string { return e.Message }
+
+// ServerResponseError is an answer of the server that this client cannot read. The request WAS sent and may have been
+// carried out: do not repeat a command because of this error without looking at the robot first.
+type ServerResponseError struct{ Message string }
+
+func (e *ServerResponseError) Error() string { return e.Message }
+
+func checkRobot(robotID int) error {
+	if robotID < 0 {
+		return &ServerRequestError{"robotId must be 0 or more"}
+	}
+	return nil
+}
 
 // APIError is an error answer: HTTP status, readable text, the stable code
 // when the server sent one and the decoded body.
@@ -181,6 +196,9 @@ type ClaimOptions struct {
 
 // ClaimRequest builds POST /api/robot/{id}/claim.
 func ClaimRequest(robotID int, o ClaimOptions) (ServerRequest, error) {
+	if err := checkRobot(robotID); err != nil {
+		return ServerRequest{}, err
+	}
 	if err := checkController(o.ControllerID); err != nil {
 		return ServerRequest{}, err
 	}
@@ -211,6 +229,9 @@ func ReleaseRequest(robotID int, reason *string, controllerID string) (ServerReq
 
 // JogArmRequest builds POST /api/robot/{id}/jog-arm.
 func JogArmRequest(robotID int, armed bool, ttlMs *float64, controllerID string) (ServerRequest, error) {
+	if err := checkRobot(robotID); err != nil {
+		return ServerRequest{}, err
+	}
 	if err := checkController(controllerID); err != nil {
 		return ServerRequest{}, err
 	}
@@ -257,7 +278,7 @@ func CommandRequest(robotID int, command string, params map[string]any, controll
 func ParseClaimResult(body []byte) (ClaimResult, error) {
 	var result ClaimResult
 	if err := json.Unmarshal(body, &result); err != nil {
-		return ClaimResult{}, &ServerRequestError{"claim answer is not a JSON object"}
+		return ClaimResult{}, &ServerResponseError{"claim answer is not a JSON object"}
 	}
 	return result, nil
 }
@@ -266,14 +287,14 @@ func ParseClaimResult(body []byte) (ClaimResult, error) {
 func ParseJogArmResult(body []byte) (JogArmResult, error) {
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(body, &raw); err != nil {
-		return JogArmResult{}, &ServerRequestError{"jog-arm answer is not a JSON object"}
+		return JogArmResult{}, &ServerResponseError{"jog-arm answer is not a JSON object"}
 	}
 	if _, ok := raw["armed"]; !ok {
-		return JogArmResult{}, &ServerRequestError{"jog-arm answer has no boolean 'armed'"}
+		return JogArmResult{}, &ServerResponseError{"jog-arm answer has no boolean 'armed'"}
 	}
 	var result JogArmResult
 	if err := json.Unmarshal(body, &result); err != nil {
-		return JogArmResult{}, &ServerRequestError{"jog-arm answer has no boolean 'armed'"}
+		return JogArmResult{}, &ServerResponseError{"jog-arm answer has no boolean 'armed'"}
 	}
 	return result, nil
 }
@@ -284,7 +305,7 @@ func ParseClaims(body []byte) ([]ClaimEntry, error) {
 		Claims *[]ClaimEntry `json:"claims"`
 	}
 	if err := json.Unmarshal(body, &wrapper); err != nil || wrapper.Claims == nil {
-		return nil, &ServerRequestError{"claims answer has no 'claims' list"}
+		return nil, &ServerResponseError{"claims answer has no 'claims' list"}
 	}
 	return *wrapper.Claims, nil
 }
@@ -293,7 +314,7 @@ func ParseClaims(body []byte) ([]ClaimEntry, error) {
 func ParseSafetyLimits(body []byte) (SafetyLimitsView, error) {
 	var view SafetyLimitsView
 	if err := json.Unmarshal(body, &view); err != nil {
-		return SafetyLimitsView{}, &ServerRequestError{"safety-limits answer is not a JSON object"}
+		return SafetyLimitsView{}, &ServerResponseError{"safety-limits answer is not a JSON object"}
 	}
 	return view, nil
 }
@@ -354,12 +375,47 @@ type ServerClient struct {
 	HTTP         Doer
 }
 
-// NewServerClient checks the default controller id and uses http.DefaultClient.
+// The time limits of the default HTTP client: a stop gets the shorter one, so its caller learns soon that it is not confirmed.
+const (
+	DefaultTimeout     = 10 * time.Second
+	DefaultStopTimeout = 2 * time.Second
+)
+
+// NewHTTPClient is the default HTTP client of ServerClient: a time limit, and no redirects (a redirect would send the order to another
+// server, or turn it into a read that looks like success; the 3xx comes back as the answer and is an error).
+func NewHTTPClient(timeout time.Duration) *http.Client {
+	return &http.Client{
+		Timeout:       timeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+}
+
+var defaultHTTPClient = NewHTTPClient(DefaultTimeout)
+
+// isStop says whether the request is a stop, which gets the shorter time limit.
+func isStop(request ServerRequest) bool {
+	if request.Path == "/api/stop-all" {
+		return true
+	}
+	if !strings.HasSuffix(request.Path, "/command") {
+		return false
+	}
+	encoded, err := json.Marshal(request.Body)
+	if err != nil {
+		return false
+	}
+	var body struct {
+		Command string `json:"command"`
+	}
+	return json.Unmarshal(encoded, &body) == nil && body.Command == "stop"
+}
+
+// NewServerClient checks the default controller id and uses NewHTTPClient(DefaultTimeout).
 func NewServerClient(baseURL, token, controllerID string) (*ServerClient, error) {
 	if err := checkController(controllerID); err != nil {
 		return nil, err
 	}
-	return &ServerClient{BaseURL: strings.TrimRight(baseURL, "/"), Token: token, ControllerID: controllerID, HTTP: http.DefaultClient}, nil
+	return &ServerClient{BaseURL: strings.TrimRight(baseURL, "/"), Token: token, ControllerID: controllerID, HTTP: defaultHTTPClient}, nil
 }
 
 func (c *ServerClient) controllerFor(own string) string {
@@ -394,7 +450,12 @@ func (c *ServerClient) send(request ServerRequest) ([]byte, error) {
 	}
 	doer := c.HTTP
 	if doer == nil {
-		doer = http.DefaultClient
+		doer = defaultHTTPClient
+	}
+	if isStop(request) {
+		ctx, cancel := context.WithTimeout(httpRequest.Context(), DefaultStopTimeout)
+		defer cancel()
+		httpRequest = httpRequest.WithContext(ctx)
 	}
 	response, err := doer.Do(httpRequest)
 	if err != nil {
@@ -405,7 +466,10 @@ func (c *ServerClient) send(request ServerRequest) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if response.StatusCode >= 400 {
+	if response.StatusCode >= 300 && response.StatusCode < 400 {
+		return nil, &APIError{Status: response.StatusCode, Message: "the server answered with a redirect: the request was not followed and is not confirmed"}
+	}
+	if response.StatusCode < 200 || response.StatusCode >= 400 {
 		return nil, ParseAPIError(response.StatusCode, raw)
 	}
 	return raw, nil

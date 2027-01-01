@@ -57,6 +57,19 @@ impl fmt::Display for ServerRequestError {
 
 impl std::error::Error for ServerRequestError {}
 
+/// An answer of the server that this client cannot read. The request WAS sent and may have been carried out: do not
+/// repeat a command because of this error without looking at the robot first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ServerResponseError(pub String);
+
+impl fmt::Display for ServerResponseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for ServerResponseError {}
+
 /// A claim on a robot.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 pub struct Reservation {
@@ -157,6 +170,13 @@ pub struct ServerRequest {
     pub headers: Vec<(String, String)>,
 }
 
+fn check_robot(robot_id: i64) -> Result<(), ServerRequestError> {
+    if robot_id < 0 {
+        return Err(ServerRequestError("robotId must be 0 or more".into()));
+    }
+    Ok(())
+}
+
 fn controller(value: Option<&str>) -> Result<Option<&str>, ServerRequestError> {
     match value {
         Some(id) if !is_valid_controller_id(id) => Err(ServerRequestError(
@@ -217,6 +237,7 @@ pub fn claim_request(
     robot_id: i64,
     options: &ClaimOptions,
 ) -> Result<ServerRequest, ServerRequestError> {
+    check_robot(robot_id)?;
     let mut body = Map::new();
     if let Some(ttl) = options.ttl_ms {
         body.insert("ttlMs".into(), finite(ttl, "ttlMs")?);
@@ -254,6 +275,7 @@ pub fn release_request_if_match(
     controller_id: Option<&str>,
     if_match: Option<&str>,
 ) -> Result<ServerRequest, ServerRequestError> {
+    check_robot(robot_id)?;
     let mut body = Map::new();
     if let Some(reason) = reason {
         body.insert("reason".into(), json!(reason));
@@ -276,6 +298,7 @@ pub fn jog_arm_request(
     ttl_ms: Option<f64>,
     controller_id: Option<&str>,
 ) -> Result<ServerRequest, ServerRequestError> {
+    check_robot(robot_id)?;
     let mut body = Map::new();
     body.insert("armed".into(), json!(armed));
     if let Some(ttl) = ttl_ms {
@@ -347,6 +370,7 @@ pub fn command_request_if_match(
     controller_id: Option<&str>,
     if_match: Option<&str>,
 ) -> Result<ServerRequest, ServerRequestError> {
+    check_robot(robot_id)?;
     if command.is_empty() {
         return Err(ServerRequestError(
             "command must be a non-empty string".into(),
@@ -540,39 +564,42 @@ pub struct AuditView {
     pub verification: Option<Value>,
 }
 
-fn decode<T: for<'de> Deserialize<'de>>(body: &Value, what: &str) -> Result<T, ServerRequestError> {
+fn decode<T: for<'de> Deserialize<'de>>(
+    body: &Value,
+    what: &str,
+) -> Result<T, ServerResponseError> {
     if !body.is_object() {
-        return Err(ServerRequestError(format!("{what} must be a JSON object")));
+        return Err(ServerResponseError(format!("{what} must be a JSON object")));
     }
     serde_json::from_value(body.clone())
-        .map_err(|error| ServerRequestError(format!("{what}: {error}")))
+        .map_err(|error| ServerResponseError(format!("{what}: {error}")))
 }
 
 /// Reads the answer of `claim` and `release`.
-pub fn parse_claim_result(body: &Value) -> Result<ClaimResult, ServerRequestError> {
+pub fn parse_claim_result(body: &Value) -> Result<ClaimResult, ServerResponseError> {
     decode(body, "claim answer")
 }
 
 /// Reads the answer of `jog-arm`; it must carry a boolean `armed`.
-pub fn parse_jog_arm_result(body: &Value) -> Result<JogArmResult, ServerRequestError> {
+pub fn parse_jog_arm_result(body: &Value) -> Result<JogArmResult, ServerResponseError> {
     decode(body, "jog-arm answer")
 }
 
 /// Reads `GET /api/claims`.
-pub fn parse_claims(body: &Value) -> Result<Vec<ClaimEntry>, ServerRequestError> {
+pub fn parse_claims(body: &Value) -> Result<Vec<ClaimEntry>, ServerResponseError> {
     let claims = body
         .get("claims")
         .filter(|value| value.is_array())
-        .ok_or_else(|| ServerRequestError("claims answer has no 'claims' list".into()))?;
+        .ok_or_else(|| ServerResponseError("claims answer has no 'claims' list".into()))?;
     serde_json::from_value(claims.clone())
-        .map_err(|error| ServerRequestError(format!("claim: {error}")))
+        .map_err(|error| ServerResponseError(format!("claim: {error}")))
 }
 
 /// Reads `GET /api/robot/{id}`; the answer must carry a revision.
-pub fn parse_robot(body: &Value) -> Result<RobotView, ServerRequestError> {
+pub fn parse_robot(body: &Value) -> Result<RobotView, ServerResponseError> {
     let view: RobotView = decode(body, "robot answer")?;
     if view.revision.is_empty() || !view.robot.is_object() {
-        return Err(ServerRequestError(
+        return Err(ServerResponseError(
             "robot answer has no 'revision' or no robot object".into(),
         ));
     }
@@ -580,18 +607,18 @@ pub fn parse_robot(body: &Value) -> Result<RobotView, ServerRequestError> {
 }
 
 /// Reads the answer of `command`.
-pub fn parse_command_result(body: &Value) -> Result<CommandResult, ServerRequestError> {
+pub fn parse_command_result(body: &Value) -> Result<CommandResult, ServerResponseError> {
     decode(body, "command answer")
 }
 
 /// Reads `GET /api/audit`.
-pub fn parse_audit(body: &Value) -> Result<AuditView, ServerRequestError> {
+pub fn parse_audit(body: &Value) -> Result<AuditView, ServerResponseError> {
     decode(body, "audit answer")
 }
 
 /// Reads the `claims` message of the WebSocket (sent to the clients that opened `/ws` with
 /// `?remoteApiVersion=2`): the same list as `GET /api/claims`. `Ok(None)` for any other message.
-pub fn parse_claims_event(message: &Value) -> Result<Option<Vec<ClaimEntry>>, ServerRequestError> {
+pub fn parse_claims_event(message: &Value) -> Result<Option<Vec<ClaimEntry>>, ServerResponseError> {
     if message.get("type").and_then(Value::as_str) != Some("claims") {
         return Ok(None);
     }
@@ -599,7 +626,7 @@ pub fn parse_claims_event(message: &Value) -> Result<Option<Vec<ClaimEntry>>, Se
 }
 
 /// Reads `GET` and `PUT` of the safety limits.
-pub fn parse_safety_limits(body: &Value) -> Result<SafetyLimitsView, ServerRequestError> {
+pub fn parse_safety_limits(body: &Value) -> Result<SafetyLimitsView, ServerResponseError> {
     decode(body, "safety-limits answer")
 }
 
