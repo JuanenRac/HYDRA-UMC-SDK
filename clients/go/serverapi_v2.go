@@ -61,6 +61,12 @@ type CommandResult struct {
 	Warnings      []map[string]any `json:"warnings,omitempty"`
 }
 
+// AppliedInFull is true only when the server accepted the command and had no warning about it. Success alone is not enough: a jog beyond a
+// limit is answered success with a warning that says it was not applied.
+func (r CommandResult) AppliedInFull() bool {
+	return r.Success && len(r.Warnings) == 0
+}
+
 // AuditEntry is one line of the audit record.
 type AuditEntry struct {
 	Seq          int            `json:"seq"`

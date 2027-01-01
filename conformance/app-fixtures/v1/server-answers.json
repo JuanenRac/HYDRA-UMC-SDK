@@ -411,12 +411,15 @@
                 "needMb": 0,
                 "unitRestored": false,
                 "log": [
-                  null
+                  {
+                    "at": "sample",
+                    "text": "sample"
+                  }
                 ],
                 "previous": "sample",
                 "downgrade": false,
                 "changes": [
-                  null
+                  "sample"
                 ]
               }
             ],
@@ -502,12 +505,15 @@
                 "needMb": 0,
                 "unitRestored": false,
                 "log": [
-                  null
+                  {
+                    "at": "sample",
+                    "text": "sample"
+                  }
                 ],
                 "previous": "sample",
                 "downgrade": false,
                 "changes": [
-                  null
+                  "sample"
                 ]
               }
             ],
@@ -617,12 +623,15 @@
                 "needMb": 0,
                 "unitRestored": false,
                 "log": [
-                  null
+                  {
+                    "at": "sample",
+                    "text": "sample"
+                  }
                 ],
                 "previous": "sample",
                 "downgrade": false,
                 "changes": [
-                  null
+                  "sample"
                 ]
               }
             ],
@@ -724,12 +733,15 @@
                 "needMb": 0,
                 "unitRestored": false,
                 "log": [
-                  null
+                  {
+                    "at": "sample",
+                    "text": "sample"
+                  }
                 ],
                 "previous": "sample",
                 "downgrade": false,
                 "changes": [
-                  null
+                  "sample"
                 ]
               }
             ],
@@ -1647,12 +1659,15 @@
                 "needMb": 0,
                 "unitRestored": false,
                 "log": [
-                  null
+                  {
+                    "at": "sample",
+                    "text": "sample"
+                  }
                 ],
                 "previous": "sample",
                 "downgrade": false,
                 "changes": [
-                  null
+                  "sample"
                 ]
               }
             ],
@@ -1738,12 +1753,15 @@
                 "needMb": 0,
                 "unitRestored": false,
                 "log": [
-                  null
+                  {
+                    "at": "sample",
+                    "text": "sample"
+                  }
                 ],
                 "previous": "sample",
                 "downgrade": false,
                 "changes": [
-                  null
+                  "sample"
                 ]
               }
             ],
@@ -1861,12 +1879,15 @@
                 "needMb": 0,
                 "unitRestored": false,
                 "log": [
-                  null
+                  {
+                    "at": "sample",
+                    "text": "sample"
+                  }
                 ],
                 "previous": "sample",
                 "downgrade": false,
                 "changes": [
-                  null
+                  "sample"
                 ]
               }
             ],
@@ -2671,7 +2692,7 @@
           "clients": [
             {
               "schema_version": "1.0",
-              "id": "sample",
+              "id": "0123456789abcdef",
               "kind": "studio",
               "user": "sample",
               "app_version": "sample",
@@ -2711,7 +2732,7 @@
               "at_utc": "2026-01-01T00:00:00Z",
               "action": "first_seen",
               "client_kind": "studio",
-              "client_id": "sample",
+              "client_id": "0123456789abcdef",
               "user": "sample",
               "origin": "local",
               "two_factor": false,

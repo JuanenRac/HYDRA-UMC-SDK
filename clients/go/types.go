@@ -191,6 +191,21 @@ type ProjectManifest struct {
 	NativeVersion    NativeVersion                   `json:"native_version"`
 	Build            string                          `json:"build"`
 	Notes            string                          `json:"notes"`
+
+	Evidence             string          `json:"evidence,omitempty"`
+	HardwareBound        *bool           `json:"hardware_bound,omitempty"`
+	DependsOn            []string        `json:"depends_on,omitempty"`
+	DeploymentTargetNote string          `json:"deployment_target_note,omitempty"`
+	Service              *ProjectService `json:"service,omitempty"`
+}
+
+// ProjectService is project-manifest.schema.json's optional "service".
+type ProjectService struct {
+	Port        int    `json:"port,omitempty"`
+	HealthPath  string `json:"health_path,omitempty"`
+	SystemdUnit string `json:"systemd_unit,omitempty"`
+	GRPCPort    int    `json:"grpc_port,omitempty"`
+	GRPCService string `json:"grpc_service,omitempty"`
 }
 
 // ContractManifestEntry is one entry of manifest.json's "contracts" array:

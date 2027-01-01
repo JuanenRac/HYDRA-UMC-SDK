@@ -193,3 +193,13 @@ fn controller_id_pattern() {
         assert_eq!(is_valid_controller_id(value), valid, "{value}");
     }
 }
+
+#[test]
+fn success_with_a_warning_is_not_applied_in_full() {
+    let plain: hydra_umc_sdk::server_api::CommandResult =
+        serde_json::from_str(r#"{"success": true}"#).unwrap();
+    assert!(plain.applied_in_full());
+    let warned: hydra_umc_sdk::server_api::CommandResult =
+        serde_json::from_str(r#"{"success": true, "warnings": [{"code": "limit"}]}"#).unwrap();
+    assert!(!warned.applied_in_full());
+}

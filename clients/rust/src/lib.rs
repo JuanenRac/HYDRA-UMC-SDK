@@ -22,7 +22,7 @@ pub use types::{
     EventEnvelope, HealthReport, HealthState, NativeVersion, NativeVersionPattern,
     NativeVersionPatternComponents, Operation, OperationError, OperationOrigin, OperationOutcome,
     OperationResult, OperationStatus, ProjectManifest, ProjectManifestDeploymentTarget,
-    ProjectManifestMaturity, ProjectManifestRole, SCHEMA_VERSION, SafetyState, SafetyStateValue,
+    ProjectManifestMaturity, ProjectManifestRole, ProjectService, SCHEMA_VERSION, SafetyState, SafetyStateValue,
     ScenarioObserved, ScenarioObservedOutcome, ScenarioOutcome, ScenarioPhase, ServerDiscovery,
     Target, UpdateManifest,
 };

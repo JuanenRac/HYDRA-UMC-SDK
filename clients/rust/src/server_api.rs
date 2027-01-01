@@ -525,6 +525,14 @@ pub struct CommandResult {
     pub warnings: Vec<Value>,
 }
 
+impl CommandResult {
+    /// True only when the server accepted the command and had no warning about it. `success` alone is not enough: a jog beyond a limit is
+    /// answered `success: true` with a warning that says it was not applied.
+    pub fn applied_in_full(&self) -> bool {
+        self.success && self.warnings.is_empty()
+    }
+}
+
 /// One line of the audit record.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct AuditEntry {

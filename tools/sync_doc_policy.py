@@ -99,6 +99,16 @@ def canonical_body() -> str:
     return text[idx:]
 
 
+def workspace_of(arguments: list[str], default: Path) -> Path:
+    """The folder of `--workspace DIR`, or `default`."""
+    if "--workspace" not in arguments:
+        return default
+    index = arguments.index("--workspace") + 1
+    if index >= len(arguments):
+        raise SystemExit("--workspace needs a folder")
+    return Path(arguments[index]).resolve()
+
+
 def iter_sibling_repos():
     for entry in sorted(SIBLINGS_ROOT.iterdir()):
         if not entry.is_dir():
@@ -165,12 +175,19 @@ def sync_one(repo: Path, check_only: bool) -> str:
     return "synced"
 
 
-def main() -> int:
-    check_only = "--check" in sys.argv[1:]
+def main(argv: list[str] | None = None) -> int:
+    global SIBLINGS_ROOT
+    arguments = sys.argv[1:] if argv is None else argv
+    SIBLINGS_ROOT = workspace_of(arguments, SIBLINGS_ROOT)
+    check_only = "--check" in arguments
     results: dict[str, list[str]] = {}
     for repo in iter_sibling_repos():
         status = sync_one(repo, check_only)
         results.setdefault(status, []).append(repo.name)
+
+    if not results:
+        print(f"no repository found in {SIBLINGS_ROOT}: nothing was checked")
+        return 1
 
     for status, repos in sorted(results.items()):
         print(f"{status} ({len(repos)}): {', '.join(repos)}")

@@ -11,6 +11,8 @@ import json
 import unittest
 from pathlib import Path
 
+import jsonschema
+
 from hydra_umc_sdk.openapi_mock import conforms
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -37,6 +39,21 @@ class AppFixturesTests(unittest.TestCase):
                     self.assertIsNone(conforms(body, schema, self.doc), f"{key} {status} {kind}")
                     checked += 1
         self.assertGreater(checked, 100)
+
+    def test_every_body_passes_a_complete_validator(self) -> None:
+        bad = []
+        for key, answers in json.loads(TOOL.OUTPUT.read_text(encoding="utf-8"))["routes"].items():
+            method, path = key.split(" ", 1)
+            for status, bodies in answers.items():
+                schema = self.doc["paths"][path][method.lower()]["responses"][status]["content"]["application/json"]["schema"]
+                validator = jsonschema.Draft202012Validator({**schema, "components": self.doc.get("components", {})})
+                bad += [f"{key} {status} {kind}" for kind, body in bodies.items() if not validator.is_valid(body)]
+        self.assertEqual(bad, [])
+
+    def test_a_text_that_breaks_its_pattern_is_not_accepted(self) -> None:
+        shape = {"type": "string", "pattern": "^[0-9a-f]{16}$"}
+        self.assertIsNotNone(conforms("sample", shape, {}))
+        self.assertIsNone(conforms(TOOL.sample(shape, {}, True), shape, {}))
 
     def test_the_full_body_has_at_least_the_fields_of_the_minimal_one(self) -> None:
         for key, answers in TOOL.build(self.doc)["routes"].items():

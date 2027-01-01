@@ -162,7 +162,11 @@ def main(argv: list[str] | None = None) -> int:
     if not TAG_PATTERN.match(tag):
         print(f"not a release tag: {tag}", file=sys.stderr)
         return 2
-    changes = process(args.workspace.resolve(), tag, write=not args.check, commit=tag_commit(tag))
+    workspace = args.workspace.resolve()
+    if not consumers(workspace):
+        print(f"SDK_PIN=FAIL no repository found in {workspace}: nothing was checked")
+        return 1
+    changes = process(workspace, tag, write=not args.check, commit=tag_commit(tag))
     for where, refs in changes:
         print(("not on " if args.check else "pinned to ") + f"{tag}: {where} (was {', '.join(refs)})")
     verdict = "FAIL" if (args.check and changes) else "PASS"
