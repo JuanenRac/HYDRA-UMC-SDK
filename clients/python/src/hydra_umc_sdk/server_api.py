@@ -29,6 +29,7 @@ and tells the answers apart.
 from __future__ import annotations
 
 import json
+import math
 import re
 import urllib.error
 import urllib.request
@@ -117,6 +118,11 @@ class RevisionMismatchError(ApiError):
 class TableMoveError(ApiError):
     """A table move was refused as a whole and nothing changed (400): ``code``
     is ``table-invalid``, ``table-out-of-limit`` or ``table-missing``."""
+
+
+class ServerResponseError(ValueError):
+    """The server answered something this client cannot read. The request WAS sent and may have been carried out:
+    do not repeat a command because of this error without looking at the robot first."""
 
 
 # --------------------------------------------------------------------------
@@ -243,8 +249,8 @@ def is_valid_controller_id(value: object) -> bool:
 
 
 def _robot_id(value: object) -> int:
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise ServerRequestError("robot_id must be an integer")
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ServerRequestError("robot_id must be a whole number, 0 or more")
     return value
 
 
@@ -257,8 +263,8 @@ def _controller(value: str | None) -> str | None:
 
 
 def _number(value: object, name: str) -> int | float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ServerRequestError(f"{name} must be a number")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or (isinstance(value, float) and not math.isfinite(value)):
+        raise ServerRequestError(f"{name} must be a finite number")
     return value
 
 
@@ -415,7 +421,7 @@ def audit_request(
 # --------------------------------------------------------------------------
 def _object(value: Any, what: str) -> Mapping[str, Any]:
     if not isinstance(value, Mapping):
-        raise ServerRequestError(f"{what} must be a JSON object")
+        raise ServerResponseError(f"{what} must be a JSON object")
     return value
 
 
@@ -451,7 +457,7 @@ def parse_jog_arm_result(body: Any) -> JogArmResult:
     data = _object(body, "jog-arm answer")
     armed = data.get("armed")
     if not isinstance(armed, bool):
-        raise ServerRequestError("jog-arm answer has no boolean 'armed'")
+        raise ServerResponseError("jog-arm answer has no boolean 'armed'")
     return JogArmResult(armed=armed, expires_at=data.get("expiresAt"), ttl_ms=data.get("ttlMs"))
 
 
@@ -459,7 +465,7 @@ def parse_claims(body: Any) -> tuple[ClaimEntry, ...]:
     data = _object(body, "claims answer")
     claims = data.get("claims")
     if not isinstance(claims, list):
-        raise ServerRequestError("claims answer has no 'claims' list")
+        raise ServerResponseError("claims answer has no 'claims' list")
     entries = []
     for raw in claims:
         item = _object(raw, "claim")
@@ -493,7 +499,7 @@ def parse_robot(body: Any) -> RobotView:
     data = _object(body, "robot answer")
     revision = data.get("revision")
     if not isinstance(revision, str) or not revision:
-        raise ServerRequestError("robot answer has no 'revision'")
+        raise ServerResponseError("robot answer has no 'revision'")
     return RobotView(robot=_object(data.get("robot"), "robot"), revision=revision, cell_id=data.get("cellId"))
 
 
@@ -603,15 +609,41 @@ def parse_api_error(status: int, body: Any) -> ApiError:
 # --------------------------------------------------------------------------
 Transport = Callable[[str, str, Mapping[str, str], bytes | None], "tuple[int, bytes]"]
 
+DEFAULT_TIMEOUT_SECONDS = 10.0
+DEFAULT_STOP_TIMEOUT_SECONDS = 2.0
 
-def urllib_transport(timeout: float = 10.0) -> Transport:
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect is never followed: it would carry the session to another server, or turn an order into a read whose
+    answer looks like success. The 3xx comes back as the status of the answer."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401, ANN001 - the urllib signature
+        return None
+
+
+def _is_stop(url: str, data: bytes | None) -> bool:
+    if url.endswith("/api/stop-all"):
+        return True
+    if not url.endswith("/command") or data is None:
+        return False
+    try:
+        body = json.loads(data)
+    except ValueError:
+        return False
+    return isinstance(body, dict) and body.get("command") == "stop"
+
+
+def urllib_transport(timeout: float = DEFAULT_TIMEOUT_SECONDS, *, stop_timeout: float = DEFAULT_STOP_TIMEOUT_SECONDS) -> Transport:
     """The default transport: ``urllib``. Returns ``(status, body bytes)`` and
-    never raises for an HTTP error status."""
+    never raises for an HTTP error status. Redirects are not followed. A stop
+    waits at most ``stop_timeout`` seconds so its caller learns soon that it is
+    not confirmed."""
+    opener = urllib.request.build_opener(_NoRedirect())
 
     def send(method: str, url: str, headers: Mapping[str, str], data: bytes | None) -> tuple[int, bytes]:
         request = urllib.request.Request(url, data=data, method=method, headers=dict(headers))
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - the caller picks the URL
+            with opener.open(request, timeout=stop_timeout if _is_stop(url, data) else timeout) as response:  # noqa: S310 - the caller picks the URL
                 return response.status, response.read()
         except urllib.error.HTTPError as error:
             return error.code, error.read()
@@ -644,13 +676,18 @@ class ServerClient:
         data = None
         if request.body is not None:
             headers["Content-Type"] = "application/json"
-            data = json.dumps(request.body).encode("utf-8")
+            try:
+                data = json.dumps(request.body, allow_nan=False).encode("utf-8")
+            except ValueError as error:
+                raise ServerRequestError("the request holds a number that is not finite: nothing was sent") from error
         status, raw = self._transport(request.method, self.base_url + request.path, headers, data)
         try:
             decoded = json.loads(raw.decode("utf-8")) if raw else None
         except (UnicodeDecodeError, ValueError):
             decoded = None
-        if status >= 400:
+        if not 200 <= status < 300:
+            if 300 <= status < 400:
+                raise ApiError(status, "the server answered with a redirect: the request was not followed and is not confirmed", None, decoded)
             raise parse_api_error(status, decoded)
         return decoded
 

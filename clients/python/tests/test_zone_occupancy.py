@@ -63,5 +63,11 @@ class TheMessage(unittest.TestCase):
                 parse_occupancy(message, now_ms=NOW)  # type: ignore[arg-type]
 
 
+class MissingListTests(unittest.TestCase):
+    def test_a_message_without_the_list_does_not_read_as_all_free(self) -> None:
+        with self.assertRaises(OccupancyError):
+            parse_occupancy({"observed_at": NOW}, now_ms=NOW)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -266,5 +266,18 @@ class SourceErrorTests(unittest.TestCase):
         json.loads(cs.render(GENERATED))
 
 
+class SettingsStayOpenTests(unittest.TestCase):
+    def test_saving_the_settings_keeps_the_fields_the_contract_does_not_list(self) -> None:
+        import json
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[3]
+        document = json.loads((root / "contracts" / "openapi" / "v1" / "server.full.openapi.json").read_text(encoding="utf-8"))
+        self.assertIs(document["components"]["schemas"]["Settings"].get("additionalProperties"), True)
+        dart = (root / "generated" / "hydra_server_client.dart").read_text(encoding="utf-8")
+        declared = dart[dart.index("class HydraSettings {"):]
+        self.assertIn("additionalProperties", declared[: declared.index("\nclass ")])
+
+
 if __name__ == "__main__":
     unittest.main()

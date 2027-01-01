@@ -417,3 +417,47 @@ func TestTheVendoredManifestIsIntactAndTolerantOfAByteOrderMark(t *testing.T) {
 		t.Fatalf("the vendored schemas must match their digests: %v", err)
 	}
 }
+
+func TestARedirectIsNotFollowedAndIsNotSuccess(t *testing.T) {
+	reached := 0
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		reached++
+		_, _ = w.Write([]byte(`{"success": true}`))
+	}))
+	defer target.Close()
+	for _, status := range []int{301, 302, 303, 307, 308} {
+		first := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, target.URL, status)
+		}))
+		client, err := NewServerClient(first.URL, "token-sample", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = client.Command(1, "stop", nil, "")
+		first.Close()
+		var refused *APIError
+		if !errors.As(err, &refused) || refused.Status != status || reached != 0 {
+			t.Fatalf("%d: err=%v reached=%d", status, err, reached)
+		}
+	}
+}
+
+func TestTheDefaultClientGivesUpAndRobotIDsAreChecked(t *testing.T) {
+	client, err := NewServerClient("http://localhost", "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if doer, ok := client.HTTP.(*http.Client); !ok || doer.Timeout != DefaultTimeout {
+		t.Fatal("the default HTTP client must have a time limit")
+	}
+	if !isStop(ServerRequest{Path: "/api/robot/1/command", Body: map[string]any{"command": "stop"}}) {
+		t.Fatal("stop must get the shorter limit")
+	}
+	if _, err := CommandRequest(-5, "stop", nil, ""); err == nil {
+		t.Fatal("a negative robot id must not be sent")
+	}
+	var response *ServerResponseError
+	if _, err := ParseJogArmResult([]byte(`{"success": true}`)); !errors.As(err, &response) {
+		t.Fatalf("want a ServerResponseError, got %v", err)
+	}
+}

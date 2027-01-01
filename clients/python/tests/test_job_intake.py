@@ -187,5 +187,61 @@ class JobIntakeTests(unittest.TestCase):
         self.assertFalse(intake.accept(payload(), retained=True).accepted)
 
 
+class AbortAlwaysArrivesTests(unittest.TestCase):
+    @staticmethod
+    def _job(phase: str, key: str) -> bytes:
+        import json
+
+        return json.dumps({"job_id": "j", "idempotency_key": key, "source": "s", "phase": phase, "machine_state": "RUNNING", "parameters": {}}).encode()
+
+    def _read(self, intake, phase, key):
+        from hydra_umc_sdk.job_intake import read_job_message
+
+        return read_job_message(intake, "cmd/job", self._job(phase, key))
+
+    def test_an_abort_with_a_used_key_is_delivered_and_keeps_the_first_answer(self) -> None:
+        from hydra_umc_sdk.job_intake import IdempotencyStore, JobIntake
+
+        intake = JobIntake(IdempotencyStore())
+        self.assertIsNotNone(self._read(intake, "PROCESS", "k1").job)
+        intake.remember("k1", "done")
+        self.assertIsNotNone(self._read(intake, "ABORT", "k1").job)
+        intake.remember("k1", "aborted")
+        self.assertEqual(self._read(intake, "PROCESS", "k1").repeat_answer, "done")
+        for _ in range(2):  # sent again because no answer came
+            self.assertIsNotNone(self._read(intake, "ABORT", "k2").job)
+
+    def test_an_abort_written_in_lower_case_is_an_abort(self) -> None:
+        from hydra_umc_sdk.job_intake import JobIntake
+
+        message = self._read(JobIntake(), " abort ", "k")
+        self.assertEqual(message.job.phase.value, "ABORT")
+
+    def test_a_locked_store_never_loses_an_abort_and_refuses_the_rest(self) -> None:
+        import sqlite3
+        import tempfile
+        from pathlib import Path
+
+        from hydra_umc_sdk.job_intake import IdempotencyStore, JobIntake
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = str(Path(folder) / "keys.db")
+            store = IdempotencyStore(path)
+            store._db.execute("PRAGMA busy_timeout = 50")
+            other = sqlite3.connect(path, isolation_level=None)
+            other.execute("BEGIN EXCLUSIVE")
+            try:
+                intake = JobIntake(store)
+                self.assertIsNotNone(self._read(intake, "ABORT", "k").job)
+                refused = self._read(intake, "PROCESS", "k")
+                self.assertIn("store cannot be used", refused.refusal["reason"])
+                self.assertNotIn("malformed", refused.refusal["reason"])
+                intake.remember("k", "x")  # never raises
+            finally:
+                other.execute("ROLLBACK")
+                other.close()
+                store.close()
+
+
 if __name__ == "__main__":
     unittest.main()

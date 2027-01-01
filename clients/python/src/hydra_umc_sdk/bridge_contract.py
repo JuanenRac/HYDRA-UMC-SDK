@@ -171,6 +171,11 @@ def job_to_dict(job: BridgeJob) -> dict[str, object]:
     }
 
 
+def is_abort_phase(phase: object) -> bool:
+    """True for any spelling of the ABORT phase (case and surrounding blanks do not matter). The one rule the queue, the global stop and the job reader share."""
+    return isinstance(phase, str) and phase.strip().upper() == "ABORT"
+
+
 def job_from_dict(payload: Mapping[str, object]) -> BridgeJob:
     """The inverse of `job_to_dict()` - fails closed with `BridgeError` (never
     a bare `KeyError`/`ValueError`/`AttributeError`) on any malformed input,
@@ -190,6 +195,8 @@ def job_from_dict(payload: Mapping[str, object]) -> BridgeJob:
         raise BridgeError(f"job payload is missing required field {error}") from error
     if not isinstance(parameters, Mapping):
         raise BridgeError("job payload 'parameters' must be a JSON object")
+    if is_abort_phase(phase_raw):
+        phase_raw = "ABORT"
     try:
         phase = JobPhase(phase_raw)
     except ValueError as error:

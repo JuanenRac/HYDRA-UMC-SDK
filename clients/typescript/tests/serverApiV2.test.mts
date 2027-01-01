@@ -71,7 +71,7 @@ test("a robot with its revision", () => {
   assert.equal(view.revision, "0123456789abcdef");
   assert.equal(view.robot.name, "B");
   assert.equal(view.cellId, "c1");
-  assert.throws(() => api.parseRobot({ robot: {} }), api.ServerRequestError);
+  assert.throws(() => api.parseRobot({ robot: {} }), api.ServerResponseError);
 });
 
 test("command results", () => {

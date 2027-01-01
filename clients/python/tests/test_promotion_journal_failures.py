@@ -101,5 +101,43 @@ class HealthCheckFailureTests(unittest.TestCase):
             self.assertIn("http", reason)
 
 
+class HalfCopiedTargetTests(unittest.TestCase):
+    def _record(self, journal, root, url=None):
+        from hydra_umc_sdk.promotion_journal import PromotionPhase
+
+        for name in ("target", "backup"):
+            (root / name).mkdir()
+        record = journal.begin("p", root / "target", root / "staging", root / "backup", health_check_url=url)
+        journal.advance(record.promotion_id, PromotionPhase.BACKED_UP)
+
+    def test_a_target_that_may_be_half_copied_stays_pending(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        from hydra_umc_sdk.promotion_journal import PromotionJournal, recover
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            journal = PromotionJournal(root / "journal.json")
+            self._record(journal, root)
+            actions = recover(journal)
+            self.assertIn("pending for a human", actions[0])
+            self.assertEqual(len(journal.pending()), 1)
+
+    def test_an_unreadable_journal_is_not_replaced(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        from hydra_umc_sdk.promotion_journal import PromotionJournal, recover
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "journal.json").mkdir()  # present, and reading it fails with an OSError
+            journal = PromotionJournal(root / "journal.json")
+            with self.assertRaises(OSError):
+                journal.begin("p", root / "t", root / "s", root / "b")
+            self.assertIn("cannot be read", recover(journal)[0])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -182,7 +182,9 @@ class PromotionJournal:
         try:
             raw = json.loads(self.journal_path.read_text(encoding="utf-8"))
         except OSError:
-            return {}
+            # Present but unreadable (a disk error, permissions) is not "empty": going on would let the next write
+            # replace the pending records with none. The caller gets the error and nothing is written.
+            raise
         except (json.JSONDecodeError, UnicodeDecodeError):
             # A corrupt or partially-written journal must never crash the
             # installer that depends on it, and must not be silently replaced
@@ -317,7 +319,9 @@ def recover(journal: PromotionJournal) -> list[str]:
       - phase BACKED_UP: `target_path` was renamed to `backup_path`, but
         staging was never promoted - `target_path` is genuinely missing.
         Restores `backup_path` back to `target_path`, exactly reversing
-        the one completed step.
+        the one completed step. If `target_path` exists the crash may have
+        left a partial copy, so the record is completed only when a declared
+        health check passes; otherwise it stays pending for a human.
       - phase PROMOTED: `staging_path` was already renamed into
         `target_path` before the crash - the promotion in fact
         succeeded, only the journal never got to record COMPLETE. No
@@ -339,7 +343,12 @@ def recover(journal: PromotionJournal) -> list[str]:
     actions: list[str] = []
     for preserved in getattr(journal, "preserved_files", []):
         actions.append(f"journal: an unreadable journal or record was kept at {preserved} for a human to review")
-    for record in journal.pending():
+    try:
+        pending = journal.pending()
+    except OSError as exc:
+        actions.append(f"journal: {journal.journal_path} cannot be read ({exc}) - nothing was recovered and nothing was written")
+        return actions
+    for record in pending:
         target = Path(record.target_path)
         backup = Path(record.backup_path)
         try:
@@ -358,9 +367,22 @@ def recover(journal: PromotionJournal) -> list[str]:
                     actions.append(f"{record.project}: promotion {record.promotion_id} never reached a filesystem change - marking stale record complete")
             elif record.phase == PromotionPhase.BACKED_UP:
                 if target.exists():
+                    # The new version may be only half copied: it counts only if it answers its health check.
+                    healthy, reason = (
+                        check_service_health(record.health_check_url)
+                        if record.health_check_url
+                        else (False, "no health check is declared")
+                    )
+                    if not healthy:
+                        actions.append(
+                            f"{record.project}: promotion {record.promotion_id} recorded BACKED_UP and {target} already "
+                            f"exists, but it is not known to be complete ({reason}) - not touching it; leaving the record "
+                            "pending for a human"
+                        )
+                        continue
                     actions.append(
-                        f"{record.project}: promotion {record.promotion_id} recorded BACKED_UP but {target} already "
-                        "exists - not touching it; marking complete without restoring backup"
+                        f"{record.project}: promotion {record.promotion_id} recorded BACKED_UP and {target} exists and "
+                        f"passes its health check ({reason}) - completing"
                     )
                 elif not backup.exists():
                     actions.append(

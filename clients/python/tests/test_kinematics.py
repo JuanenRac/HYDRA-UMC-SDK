@@ -131,5 +131,55 @@ class KinematicsDocumentTests(unittest.TestCase):
             self.assertEqual(theirs, self.document["models"], str(path))
 
 
+# The limits and HOME of every model (first 16 hex digits of the SHA-256 of both, as sorted JSON). A change here moves real
+# arms: it is made on purpose, with the same change in the server and the apps.
+PINNED_LIMITS_AND_HOME = {
+    "AR3 (6-DOF)": "be361ff682d11e85",
+    "AR4 (6-DOF)": "b0d4c99b53115fdd",
+    "Faze4 (6-DOF)": "2ba5ca447139a6ae",
+    "Gen2 (6-DOF)": "43430af74ad162dd",
+    "Gen3 Lite (6-DOF)": "5d1aa0ee778781b3",
+    "Koch v1.1 (5-DOF)": "43430af74ad162dd",
+    "Lite 6 (6-DOF)": "dbb83a69646ad227",
+    "M-710iC (6-DOF)": "43430af74ad162dd",
+    "Parol6 (6-DOF)": "4977cc7492bda175",
+    "PiPER (6-DOF)": "7346ef9110bf485d",
+    "SO-ARM100 (5-DOF)": "43430af74ad162dd",
+    "UR10 (6-DOF)": "8b61f84561531e29",
+    "UR10e (6-DOF)": "c9c5545af7910e06",
+    "UR16e (6-DOF)": "c9c5545af7910e06",
+    "UR20 (6-DOF)": "c9c5545af7910e06",
+    "UR3 (6-DOF)": "8b61f84561531e29",
+    "UR3e (6-DOF)": "c9c5545af7910e06",
+    "UR5 (6-DOF)": "8b61f84561531e29",
+    "UR5e (6-DOF)": "c9c5545af7910e06",
+    "ViperX 300 (6-DOF)": "43430af74ad162dd",
+    "WidowX 250 (6-DOF)": "43430af74ad162dd",
+    "Z1 (6-DOF)": "f5ccf460b7ff1a6e",
+    "e.DO (6-DOF)": "43430af74ad162dd",
+    "xArm6 (6-DOF)": "ac93b8eca799a526",
+}
+
+
+class PinnedLimitsAndHomeTests(unittest.TestCase):
+    def test_no_limit_or_home_changes_unnoticed(self) -> None:
+        import hashlib
+        import json
+
+        models = json.loads((ROOT / "contracts" / "kinematics.json").read_text(encoding="utf-8"))["models"]
+        found = {
+            name: hashlib.sha256(json.dumps([m["limits"], m["home"]], sort_keys=True).encode()).hexdigest()[:16]
+            for name, m in models.items()
+        }
+        self.assertEqual(found, PINNED_LIMITS_AND_HOME)
+
+    def test_the_global_stop_stays_retained_with_quality_one(self) -> None:
+        import json
+
+        topics = json.loads((ROOT / "contracts" / "topics.json").read_text(encoding="utf-8"))
+        stop = [t for group in topics.values() if isinstance(group, list) for t in group if isinstance(t, dict) and t.get("topic") == "hydra/swarm/safety/estop"]
+        self.assertEqual([(t["retained"], t["qos"]) for t in stop], [(True, 1)])
+
+
 if __name__ == "__main__":
     unittest.main()

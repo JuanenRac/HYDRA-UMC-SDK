@@ -526,6 +526,7 @@
     "Settings": {
       "type": "object",
       "description": "The full settings document. Controllers and their robots are listed under controllers[].robots.",
+      "additionalProperties": true,
       "properties": {
         "controllers": {
           "type": "array",

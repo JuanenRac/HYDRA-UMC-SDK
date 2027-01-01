@@ -155,6 +155,14 @@ export class ServerRequestError extends Error {
   }
 }
 
+/** The server answered something this client cannot read. The request WAS sent and may have been carried out: do not repeat a command because of this error without looking at the robot first. */
+export class ServerResponseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ServerResponseError";
+  }
+}
+
 /** An error answer: HTTP status, readable text, the stable code when sent, and the whole body. */
 export class ApiError extends Error {
   constructor(
@@ -222,7 +230,7 @@ export function isValidControllerId(value: unknown): value is string {
 }
 
 function robotId(value: unknown): number {
-  if (typeof value !== "number" || !Number.isInteger(value)) throw new ServerRequestError("robotId must be an integer");
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) throw new ServerRequestError("robotId must be a whole number, 0 or more");
   return value;
 }
 
@@ -364,7 +372,7 @@ export function auditRequest(query: AuditQuery = {}): ServerRequest {
 // ---- Response parsers -----------------------------------------------------
 
 function asObject(value: unknown, what: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new ServerRequestError(`${what} must be a JSON object`);
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new ServerResponseError(`${what} must be a JSON object`);
   return value as Record<string, unknown>;
 }
 
@@ -397,7 +405,7 @@ export function parseClaimResult(body: unknown): ClaimResult {
 
 export function parseJogArmResult(body: unknown): JogArmResult {
   const data = asObject(body, "jog-arm answer");
-  if (typeof data.armed !== "boolean") throw new ServerRequestError("jog-arm answer has no boolean 'armed'");
+  if (typeof data.armed !== "boolean") throw new ServerResponseError("jog-arm answer has no boolean 'armed'");
   return {
     armed: data.armed,
     expiresAt: typeof data.expiresAt === "number" ? data.expiresAt : null,
@@ -407,7 +415,7 @@ export function parseJogArmResult(body: unknown): JogArmResult {
 
 export function parseClaims(body: unknown): ClaimEntry[] {
   const data = asObject(body, "claims answer");
-  if (!Array.isArray(data.claims)) throw new ServerRequestError("claims answer has no 'claims' list");
+  if (!Array.isArray(data.claims)) throw new ServerResponseError("claims answer has no 'claims' list");
   return data.claims.map((raw) => {
     const item = asObject(raw, "claim");
     return {
@@ -432,7 +440,7 @@ export function parseClaimsEvent(message: unknown): ClaimEntry[] | null {
 
 export function parseRobot(body: unknown): RobotView {
   const data = asObject(body, "robot answer");
-  if (typeof data.revision !== "string" || data.revision === "") throw new ServerRequestError("robot answer has no 'revision'");
+  if (typeof data.revision !== "string" || data.revision === "") throw new ServerResponseError("robot answer has no 'revision'");
   return { robot: asObject(data.robot, "robot"), revision: data.revision, cellId: data.cellId };
 }
 
@@ -521,11 +529,39 @@ export function parseApiError(status: number, body: unknown): ApiError {
 /** Sends one request and returns the status and the raw text of the answer. Never throws for an HTTP error status. */
 export type Transport = (method: string, url: string, headers: Record<string, string>, body: string | null) => Promise<{ status: number; text: string }>;
 
-export function fetchTransport(): Transport {
+export const DEFAULT_TIMEOUT_MS = 10_000;
+export const DEFAULT_STOP_TIMEOUT_MS = 2_000;
+
+export interface FetchTransportOptions {
+  /** How long one request may take, in milliseconds. */
+  timeoutMs?: number;
+  /** The shorter limit of a stop, so its caller learns soon that it is not confirmed. */
+  stopTimeoutMs?: number;
+}
+
+function isStop(url: string, body: string | null): boolean {
+  if (url.endsWith("/api/stop-all")) return true;
+  if (!url.endsWith("/command") || body === null) return false;
+  try {
+    return (JSON.parse(body) as { command?: unknown }).command === "stop";
+  } catch {
+    return false;
+  }
+}
+
+/** The default transport. It gives up after a time limit, and it never follows a redirect (a redirect would send the order to another server, or turn it into a read that looks like success): both reject. */
+export function fetchTransport(options: FetchTransportOptions = {}): Transport {
   return async (method, url, headers, body) => {
     const send = (globalThis as unknown as { fetch: (url: string, init: object) => Promise<{ status: number; text(): Promise<string> }> }).fetch;
-    const response = await send(url, { method, headers, body });
-    return { status: response.status, text: await response.text() };
+    const limit = isStop(url, body) ? (options.stopTimeoutMs ?? DEFAULT_STOP_TIMEOUT_MS) : (options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), limit);
+    try {
+      const response = await send(url, { method, headers, body, redirect: "error", signal: abort.signal });
+      return { status: response.status, text: await response.text() };
+    } finally {
+      clearTimeout(timer);
+    }
   };
 }
 
@@ -571,7 +607,10 @@ export class HydraServerClient {
     } catch {
       decoded = null;
     }
-    if (answer.status >= 400) throw parseApiError(answer.status, decoded);
+    if (answer.status >= 300 && answer.status < 400) {
+      throw new ApiError(answer.status, "the server answered with a redirect: the request was not followed and is not confirmed", null, decoded);
+    }
+    if (answer.status < 200 || answer.status >= 400) throw parseApiError(answer.status, decoded);
     return decoded;
   }
 

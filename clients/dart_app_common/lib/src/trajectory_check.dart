@@ -41,12 +41,19 @@ List<TrajectoryIssue> trajectoryIssues(
   if (points.isEmpty || points.length > maxTrajectoryPoints) {
     return const [TrajectoryIssue(-1, 'too-many-points')];
   }
+  // A limit that cannot be compared would switch the speed check off without a word.
+  if (maxSpeed != null) {
+    final limits = maxSpeed is Map ? maxSpeed.values : [maxSpeed];
+    if (!limits.every((limit) => limit is num && limit.isFinite && limit > 0)) {
+      return const [TrajectoryIssue(-1, 'bad-limit')];
+    }
+  }
   final issues = <TrajectoryIssue>[];
   List<String>? axes;
   Map<String, num>? previous;
   for (var index = 0; index < points.length; index++) {
     final raw = points[index];
-    if (raw is! Map || !raw.containsKey('t')) {
+    if (raw is! Map || !raw.containsKey('t') || raw.length < 2) {
       issues.add(TrajectoryIssue(index, 'bad-point'));
       previous = null;
       continue;
@@ -78,6 +85,10 @@ List<TrajectoryIssue> trajectoryIssues(
       }
     }
     previous = point;
+  }
+  final known = axes;
+  if (maxSpeed is Map && known != null && maxSpeed.keys.any((axis) => !known.contains(axis))) {
+    issues.add(const TrajectoryIssue(-1, 'bad-limit')); // a limit for an axis that does not exist limits nothing
   }
   return issues;
 }

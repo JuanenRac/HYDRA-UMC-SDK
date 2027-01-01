@@ -125,7 +125,7 @@ class ResponseTests(unittest.TestCase):
         off = api.parse_jog_arm_result(CASES["responses"]["jogArmOff"])
         self.assertFalse(off.armed)
         self.assertIsNone(off.expires_at)
-        with self.assertRaises(api.ServerRequestError):
+        with self.assertRaises(api.ServerResponseError):
             api.parse_jog_arm_result({"success": True})
 
     def test_claims(self):
@@ -288,6 +288,86 @@ class OpenApiContractTests(unittest.TestCase):
         self.assertIn("jog-not-armed", responses["403"]["description"])
         for code in ("other-account", "other-controller", "controller-id-required"):
             self.assertIn(code, responses["409"]["description"])
+
+
+class RedirectAndNumberTests(unittest.TestCase):
+    def _servers(self, status: int):
+        import http.server
+        import threading
+
+        seen: list[str] = []
+
+        class Target(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                seen.append("GET")
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"success": true}')
+
+            do_POST = do_GET
+
+            def log_message(self, *args):
+                pass
+
+        target = http.server.HTTPServer(("127.0.0.1", 0), Target)
+
+        class Redirecting(Target):
+            def do_POST(self):  # noqa: N802
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                self.send_response(status)
+                self.send_header("Location", f"http://127.0.0.1:{target.server_port}/")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+        first = http.server.HTTPServer(("127.0.0.1", 0), Redirecting)
+        for server in (first, target):
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            self.addCleanup(server.server_close)
+            self.addCleanup(server.shutdown)
+        return first, seen
+
+    def test_a_redirect_is_not_followed_and_the_stop_is_not_taken_as_done(self) -> None:
+        for status in (301, 302, 303, 307, 308):
+            first, seen = self._servers(status)
+            client = api.ServerClient(f"http://127.0.0.1:{first.server_port}", "token-sample")
+            with self.assertRaises(api.ApiError) as raised:
+                client.command(1, "stop")
+            self.assertEqual(raised.exception.status, status)
+            self.assertEqual(seen, [])
+
+    def test_a_silent_server_does_not_hold_a_stop(self) -> None:
+        import socket
+        import time
+
+        silent = socket.socket()
+        silent.bind(("127.0.0.1", 0))
+        silent.listen(1)
+        self.addCleanup(silent.close)
+        client = api.ServerClient(
+            f"http://127.0.0.1:{silent.getsockname()[1]}", transport=api.urllib_transport(30.0, stop_timeout=0.2)
+        )
+        started = time.monotonic()
+        with self.assertRaises(OSError):
+            client.command(1, "stop")
+        self.assertLess(time.monotonic() - started, 10)
+
+    def test_numbers_that_are_not_finite_and_negative_robots_are_not_sent(self) -> None:
+        for bad in (float("nan"), float("inf")):
+            with self.assertRaises(api.ServerRequestError):
+                api.table_command_request(1, bad, 0)
+        with self.assertRaises(api.ServerRequestError):
+            api.command_request(-5, "stop")
+        sent: list[int] = []
+        client = api.ServerClient("http://x", transport=lambda *a: sent.append(1) or (200, b"{}"))
+        with self.assertRaises(api.ServerRequestError):
+            client.command(1, "move", {"x": float("nan")})
+        self.assertEqual(sent, [])
+
+    def test_a_malformed_answer_says_that_the_request_was_sent(self) -> None:
+        client = api.ServerClient("http://x", transport=lambda *a: (200, b'{"success": true}'))
+        with self.assertRaises(api.ServerResponseError):
+            client.jog_arm(1, True)
+        self.assertFalse(issubclass(api.ServerResponseError, api.ServerRequestError))
 
 
 if __name__ == "__main__":

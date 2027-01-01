@@ -78,5 +78,14 @@ class SeededWalk(unittest.TestCase):
         self.assertEqual(trajectory_issues([{"t": 0, "j1": 10**400}]), [(0, "not-finite")])
 
 
+class LimitsThatCannotBeComparedTests(unittest.TestCase):
+    def test_a_limit_that_is_not_finite_and_positive_refuses_the_trajectory(self) -> None:
+        from hydra_umc_sdk.trajectory_check import trajectory_issues
+
+        points = [{"t": 0, "j1": 0}, {"t": 0.01, "j1": 1000}]
+        for bad in (float("nan"), float("inf"), 0, -1, "fast", {"j1": float("nan")}):
+            self.assertEqual(trajectory_issues(points, max_speed=bad), [(-1, "bad-limit")], repr(bad))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **An ABORT is no longer lost:** `JobIntake` accepts every well formed ABORT without consulting or claiming its idempotency key, so one that reuses the key of the job it stops, or that is sent again, reaches the bridge, and its answer does not replace the one of the job. Any spelling of the phase (`abort`, ` ABORT `) is an abort. A locked or failing idempotency store never raises out of `read_job_message`: an ABORT goes through and any other job is refused with the reason.
+- **Redirects are never followed and stops have a time limit** (Python, TypeScript and Go server clients): any answer that is not a success is an error, so a redirected stop is never taken as done and the session is not sent elsewhere; a request waits at most 10 seconds and a stop at most 2, both configurable.
+- **An answer that cannot be read has its own error** (`ServerResponseError` in Python, TypeScript, Go and Rust): the request was sent, so it must not be repeated blindly. The Rust parsers now return it.
+- **Numbers that are not finite and negative robot ids are not sent** (the four server clients).
+- **A speed limit that cannot be compared no longer switches the trajectory check off** (five clients and the shared vectors): a limit that is not finite and above zero, or for an axis that the points do not have, is the finding `bad-limit`; a point with only `t` is `bad-point`.
+- **A serial device identifier never picks among several ports:** an exact serial number wins, several partial matches and an empty identifier are refused; serial writes have a time limit of half a second.
+- **A zone occupancy message without `occupied` is refused** unless it says `known: false`.
+- **An interrupted update is not declared complete without proof:** with the target present, `recover()` completes the record only when its health check passes; a journal that cannot be read is reported and never overwritten.
+- **Saving the settings keeps what the contract does not list:** `Settings` is an open object, so the generated Kotlin and Dart clients write back every field.
+- Tests pin the limits and HOME of every robot model and the retained delivery of the global stop.
+
 - READMEs: the numbers of automated tests are the ones of the last run on GitHub (1384 in Python) and of the current suites of the other clients (43 in Go, 190 in TypeScript, 34 in Rust).
 
 ### Added

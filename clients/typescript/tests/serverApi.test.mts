@@ -99,7 +99,7 @@ test("responses", () => {
   assert.equal(on.ttlMs, 30000);
   const off = api.parseJogArmResult(CASES.responses.jogArmOff);
   assert.equal(off.expiresAt, null);
-  assert.throws(() => api.parseJogArmResult({ success: true }), api.ServerRequestError);
+  assert.throws(() => api.parseJogArmResult({ success: true }), api.ServerResponseError);
 
   const claims = api.parseClaims(CASES.responses.claims);
   assert.deepEqual(claims.map((e) => e.robotId), [1, 2]);

@@ -15,6 +15,10 @@
     {"name": "not an object", "points": [[0, 1]], "options": {}, "expect": [[0, "bad-point"]]},
     {"name": "a boolean is not a number", "points": [{"t": 0, "j1": true}], "options": {}, "expect": [[0, "not-finite"]]},
     {"name": "empty list", "points": [], "options": {}, "expect": [[-1, "too-many-points"]]},
-    {"name": "a text is not a list", "points": "abc", "options": {}, "expect": [[-1, "not-a-list"]]}
+    {"name": "a text is not a list", "points": "abc", "options": {}, "expect": [[-1, "not-a-list"]]},
+    {"name": "a limit of zero", "points": [{"t": 0, "j1": 0}, {"t": 1, "j1": 1}], "options": {"max_speed": 0}, "expect": [[-1, "bad-limit"]]},
+    {"name": "a negative limit for an axis", "points": [{"t": 0, "j1": 0}, {"t": 1, "j1": 1}], "options": {"max_speed": {"j1": -1}}, "expect": [[-1, "bad-limit"]]},
+    {"name": "a limit for an axis that does not exist", "points": [{"t": 0, "j1": 0}, {"t": 0.01, "j1": 1000}], "options": {"max_speed": {"J1": 1}}, "expect": [[-1, "bad-limit"]]},
+    {"name": "a point with only the time", "points": [{"t": 0}], "options": {}, "expect": [[0, "bad-point"]]}
   ]
 }
