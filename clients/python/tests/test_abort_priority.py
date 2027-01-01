@@ -23,6 +23,31 @@ class ExpiredAbortTest(unittest.TestCase):
     def test_an_expired_abort_with_a_good_signature_is_accepted(self) -> None:
         self.assertTrue(self.check("hydra/cnc/cmd/job", "ABORT"))
 
+    def test_an_accepted_expired_abort_is_written_to_the_log(self) -> None:
+        signed = sign_command("hydra/cnc/cmd/job", {"phase": "ABORT", "idempotency_key": "stop\n1"}, KEY, now_ms=1_000_000, expires_in_ms=1_000)
+        with self.assertLogs("hydra_umc_sdk.signed_commands", level="WARNING") as logs:
+            verdict = verify_command("hydra/cnc/cmd/job", signed, KEY, now_ms=9_000_000)
+        self.assertTrue(verdict.ok and verdict.expired)
+        self.assertEqual(len(logs.records), 1)
+        line = logs.records[0].getMessage()
+        self.assertIn("AUDIT accepted an expired ABORT", line)
+        self.assertIn("expired_for_ms=7999000", line)
+        self.assertNotIn("\n", line)
+
+    def test_a_current_abort_is_not_reported_as_expired(self) -> None:
+        signed = sign_command("hydra/cnc/cmd/job", {"phase": "ABORT"}, KEY, now_ms=1_000_000, expires_in_ms=1_000)
+        with self.assertNoLogs("hydra_umc_sdk.signed_commands"):
+            verdict = verify_command("hydra/cnc/cmd/job", signed, KEY, now_ms=1_000_500)
+        self.assertTrue(verdict.ok)
+        self.assertFalse(verdict.expired)
+
+    def test_an_expired_abort_with_a_bad_signature_is_refused(self) -> None:
+        signed = sign_command("hydra/cnc/cmd/job", {"phase": "ABORT"}, b"x" * 32, now_ms=1_000_000, expires_in_ms=1_000)
+        with self.assertNoLogs("hydra_umc_sdk.signed_commands"):
+            verdict = verify_command("hydra/cnc/cmd/job", signed, KEY, now_ms=9_000_000)
+        self.assertFalse(verdict.ok)
+        self.assertIn("signature", verdict.reason)
+
     def test_any_other_expired_command_is_still_refused(self) -> None:
         self.assertFalse(self.check("hydra/cnc/cmd/job", "PROCESS"))
         self.assertFalse(self.check("hydra/cnc/cmd/other", "ABORT"))

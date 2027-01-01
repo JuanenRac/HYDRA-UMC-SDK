@@ -20,7 +20,8 @@ It is off unless the service switches it on (`HYDRA_UMC_<NAME>_SIGNED_COMMANDS=y
 on, a command that is unsigned, signed with another key, altered after it was signed, expired, issued in the future (a clock that is off by more than the allowed skew),
 or that asks to stay valid longer than the largest expiry the bridge accepts, is refused, and a missing or unreadable key stops the start of the service instead of
 leaving the bridge open. The one exception is the expiry of a job whose phase is ABORT: with a good signature it is accepted after it has expired, because repeating a
-stop can only stop. Pure standard library.
+stop can only stop, and every such acceptance is written to the log
+as a warning that starts with `AUDIT`. Pure standard library.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import time
@@ -35,6 +37,8 @@ from dataclasses import dataclass
 from typing import Callable, Mapping, Optional
 
 from .bridge_contract import is_abort_phase
+
+_LOG = logging.getLogger(__name__)
 
 SIGNING_FIELDS = ("issued_at_ms", "expires_in_ms", "signature")
 DOMAIN = b"hydra-umc-cmd-v1"
@@ -155,6 +159,8 @@ class CommandVerdict:
 
     ok: bool
     reason: str
+    # True when an ABORT was accepted although its time had run out.
+    expired: bool = False
 
 
 def _is_abort_job(topic: str, payload: Mapping[str, object]) -> bool:
@@ -192,8 +198,18 @@ def verify_command(
     if issued > now_ms + max_clock_skew_ms:
         return CommandVerdict(False, "the command was issued in the future: the clock of the sender is off")
     # A well signed ABORT is taken however old it is: it only ever stops things, so one that arrives late can only stop again, never move.
-    if now_ms > issued + expires and not _is_abort_job(topic, payload):
-        return CommandVerdict(False, "the command has expired")
+    if now_ms > issued + expires:
+        if not _is_abort_job(topic, payload):
+            return CommandVerdict(False, "the command has expired")
+        # `%r` and the cut keep what a sender chose from forging a line of the log.
+        _LOG.warning(
+            "AUDIT accepted an expired ABORT with a good signature: topic=%r idempotency_key=%r issued_at_ms=%d expired_for_ms=%d",
+            topic[:200],
+            str(payload.get("idempotency_key", ""))[:200],
+            issued,
+            now_ms - issued - expires,
+        )
+        return CommandVerdict(True, "signed stop accepted after its expiry", expired=True)
     return CommandVerdict(True, "signed and current")
 
 

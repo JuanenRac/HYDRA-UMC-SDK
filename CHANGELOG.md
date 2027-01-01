@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
-- **A stop is not held back:** a signed ABORT on `cmd/job` is accepted even if it has expired (one issued in the future is still refused), it runs on a lane of its own and each stop verb on another; the queued jobs that are not an abort are cancelled without an answer (`abort_cancels_queued_jobs=False` keeps them). The global stop follower is set before the commands are subscribed and warns when the state of the stop is unknown.
+- **A stop is not held back:** a signed ABORT on `cmd/job` is accepted even if it has expired (one issued in the future or with a bad signature is still refused) and each one taken late is logged as a warning that starts with `AUDIT`, it runs on a lane of its own and each stop verb on another; the queued jobs that are not an abort are cancelled without an answer (`abort_cancels_queued_jobs=False` keeps them). The global stop follower is set before the commands are subscribed and warns when the state of the stop is unknown.
 - **A serial port being reopened does not hold every caller:** it is opened outside the lock and the others wait at most 2 seconds.
 - **Health and HTTP of the shared tools:** `/health` answers 503 with the names of the failing checks, a request has a total time limit, a body shorter than its declared length is refused, and the redaction hides the whole value of a key with a secret name (also `passphrase`).
 - **The synchronisation tools fail when they find nothing to check** instead of reporting success, and accept `--workspace`.
