@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.0.4] - Stops are never lost or held back, and stricter clients
+
 ### Fixed
 
 - **A stop is not held back:** a signed ABORT on `cmd/job` is accepted even if it has expired (one issued in the future or with a bad signature is still refused) and each one taken late is logged as a warning that starts with `AUDIT`, it runs on a lane of its own and each stop verb on another; the queued jobs that are not an abort are cancelled without an answer (`abort_cancels_queued_jobs=False` keeps them). The global stop follower is set before the commands are subscribed and warns when the state of the stop is unknown.
