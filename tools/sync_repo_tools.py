@@ -621,7 +621,7 @@ def main(argv: list[str] | None = None) -> int:
         for script in OTHER_SYNCS:
             command = [sys.executable, str(SDK_ROOT / "tools" / script), "--workspace", str(workspace)] + (["--check"] if args.check else [])
             print(f"== {script}")
-            if subprocess.run(command, cwd=SDK_ROOT).returncode != 0:
+            if subprocess.run(command, cwd=SDK_ROOT, timeout=3600).returncode != 0:
                 status = 1
     return status
 

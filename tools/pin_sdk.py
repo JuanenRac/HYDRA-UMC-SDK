@@ -65,7 +65,7 @@ WORKFLOWS = ".github/workflows"
 
 
 def newest_tag(sdk_root: Path = SDK_ROOT) -> str:
-    result = subprocess.run(["git", "tag", "--list", "v*"], cwd=sdk_root, capture_output=True, text=True, check=True)
+    result = subprocess.run(["git", "tag", "--list", "v*"], cwd=sdk_root, capture_output=True, text=True, check=True, timeout=120)
     tags = [t for t in result.stdout.split() if TAG_PATTERN.match(t)]
     if not tags:
         raise SystemExit("this checkout has no release tag")
@@ -74,7 +74,7 @@ def newest_tag(sdk_root: Path = SDK_ROOT) -> str:
 
 def tag_commit(tag: str, sdk_root: Path = SDK_ROOT) -> str | None:
     """The commit a tag of this checkout points at (what a lock file records), or None."""
-    result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{tag}^{{commit}}"], cwd=sdk_root, capture_output=True, text=True, check=False)
+    result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{tag}^{{commit}}"], cwd=sdk_root, capture_output=True, text=True, check=False, timeout=120)
     sha = result.stdout.strip()
     return sha if result.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else None
 

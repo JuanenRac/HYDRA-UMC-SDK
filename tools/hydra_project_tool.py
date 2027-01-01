@@ -459,6 +459,10 @@ def _capture(command: list[str], cwd: Path, env: dict[str, str] | None = None) -
         return subprocess.CompletedProcess(command, 124, "", f"timed out after {COMMAND_TIMEOUT_S:g} s")
 
 
+class TestsFailed(RuntimeError):
+    """The tests of a stack failed: a percentage from them says nothing."""
+
+
 def measure_coverage(entry: dict, root: Path) -> float | None:
     """Run the tests of one stack under its coverage tool; None when the tool is not installed or gives no figure."""
     import tempfile
@@ -471,8 +475,10 @@ def measure_coverage(entry: dict, root: Path) -> float | None:
                 env["PYTHONPATH"] = os.pathsep.join([str(root / entry["pythonpath"]), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
             run = _capture([sys.executable, "-m", "coverage", "run", "--branch", f"--source={entry['source']}", "-m", "pytest",
                             entry.get("tests", "tests"), "-q", "-p", "no:cacheprovider"], workdir, env)
-            if run.returncode != 0 and "No module named coverage" in run.stderr:
-                return None
+            if run.returncode != 0:
+                if "No module named coverage" in run.stderr:
+                    return None
+                raise TestsFailed(f"the tests ended with code {run.returncode}")
             report = _capture([sys.executable, "-m", "coverage", "json", "-o", "-"], workdir, env)
             try:
                 return float(json.loads(report.stdout)["totals"]["percent_covered"])
@@ -480,10 +486,14 @@ def measure_coverage(entry: dict, root: Path) -> float | None:
                 return None
         if stack == "go":
             profile = Path(tmp) / "cover.out"
-            _capture(["go", "test", "-count=1", f"-coverprofile={profile}", "./..."], workdir)
+            run = _capture(["go", "test", "-count=1", f"-coverprofile={profile}", "./..."], workdir)
+            if run.returncode != 0:
+                raise TestsFailed(f"the tests ended with code {run.returncode}")
             return parse_go_profile(profile.read_text(encoding="utf-8")) if profile.is_file() else None
         if stack == "node":
             run = _capture(["node", "--test", "--experimental-test-coverage", *entry.get("tests", ["tests/*.test.mjs"])], workdir)
+            if run.returncode != 0:
+                raise TestsFailed(f"the tests ended with code {run.returncode}")
             return parse_node_total(run.stdout + run.stderr)
     return None
 
@@ -503,10 +513,15 @@ def coverage(root: Path = ROOT, strict: bool = False, measure=measure_coverage) 
     except (OSError, json.JSONDecodeError) as exc:
         print(f"COVERAGE=FAIL {COVERAGE_FLOOR_FILE.as_posix()} cannot be read ({exc})", file=sys.stderr)
         return 1
-    below = 0
+    below = failed = 0
     for entry in entries:
         label = f"{entry.get('stack')}:{entry.get('workdir', '.')}"
-        value = measure(entry, root)
+        try:
+            value = measure(entry, root)
+        except TestsFailed as exc:
+            failed += 1
+            print(f"FAIL  {label}: {exc}")
+            continue
         if value is None:
             print(f"SKIP  {label}: no figure (coverage tool not installed or the tests did not run)")
         elif value + 1e-9 < float(entry["floor"]):
@@ -514,6 +529,9 @@ def coverage(root: Path = ROOT, strict: bool = False, measure=measure_coverage) 
             print(f"WARN  {label}: {value:.1f}% is below the floor of {entry['floor']}%")
         else:
             print(f"OK    {label}: {value:.1f}% (floor {entry['floor']}%)")
+    if failed:
+        print(f"COVERAGE=FAIL {failed} with failed tests")
+        return 1
     print("COVERAGE=" + ("PASS" if not below else f"WARN {below} below the floor"))
     return 1 if below and strict else 0
 

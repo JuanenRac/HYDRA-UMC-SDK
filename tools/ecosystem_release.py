@@ -51,7 +51,10 @@ def version_key(value: str) -> tuple[int, ...]:
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=False)
+    try:
+        return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=False, timeout=120)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(["git", *args], 124, "", "git timed out")
 
 
 def head_commit(root: Path) -> str | None:

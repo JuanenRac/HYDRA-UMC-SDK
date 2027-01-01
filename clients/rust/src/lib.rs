@@ -22,9 +22,9 @@ pub use types::{
     EventEnvelope, HealthReport, HealthState, NativeVersion, NativeVersionPattern,
     NativeVersionPatternComponents, Operation, OperationError, OperationOrigin, OperationOutcome,
     OperationResult, OperationStatus, ProjectManifest, ProjectManifestDeploymentTarget,
-    ProjectManifestMaturity, ProjectManifestRole, ProjectService, SCHEMA_VERSION, SafetyState, SafetyStateValue,
-    ScenarioObserved, ScenarioObservedOutcome, ScenarioOutcome, ScenarioPhase, ServerDiscovery,
-    Target, UpdateManifest,
+    ProjectManifestMaturity, ProjectManifestRole, ProjectService, SCHEMA_VERSION, SafetyState,
+    SafetyStateValue, ScenarioObserved, ScenarioObservedOutcome, ScenarioOutcome, ScenarioPhase,
+    ServerDiscovery, Target, UpdateManifest,
 };
 pub use validation::{
     ContractValidationError, known_contracts, load_contract_manifest, validate, validate_json,
