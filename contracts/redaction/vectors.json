@@ -3,6 +3,11 @@
   "marker": "[REDACTED]",
   "text": [
     {
+      "name": "spaced-value-that-contains-a-secret-word",
+      "input": "password = my_secret_word_x",
+      "expected": "password = [REDACTED]"
+    },
+    {
       "name": "env-password",
       "input": "DB_PASSWORD=hunter2 host=db",
       "expected": "DB_PASSWORD=[REDACTED] host=db"

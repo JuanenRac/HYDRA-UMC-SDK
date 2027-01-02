@@ -99,7 +99,7 @@ const List<HydraRoute> hydraRoutes = <HydraRoute>[
   HydraRoute('POST', '/api/ingest/dev-server/status', 'public', 'feeds', <String>[], <String>['201', '400', '503']),
   HydraRoute('POST', '/api/ingest/scenario-outcome', 'user', 'feeds', <String>[], <String>['201', '400', '503']),
   HydraRoute('GET', '/api/ingest/scenario-outcomes', 'user', 'feeds', <String>['fingerprint_kind', 'limit', 'scenario_id', 'verify'], <String>['200']),
-  HydraRoute('POST', '/api/integrations/test-connection', 'user', 'integrations', <String>[], <String>['200', '400']),
+  HydraRoute('POST', '/api/integrations/test-connection', 'admin', 'integrations', <String>[], <String>['200', '400']),
   HydraRoute('POST', '/api/login', 'public', 'login', <String>[], <String>['200', '400', '401', '429']),
   HydraRoute('POST', '/api/logout', 'public', 'logout', <String>[], <String>['200']),
   HydraRoute('GET', '/api/models', 'public', 'models', <String>[], <String>['200']),

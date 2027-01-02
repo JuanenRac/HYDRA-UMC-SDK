@@ -92,7 +92,7 @@ val HYDRA_ROUTES: List<HydraRoute> = listOf(
     HydraRoute("POST", "/api/ingest/dev-server/status", "public", "feeds", listOf(), listOf("201", "400", "503")),
     HydraRoute("POST", "/api/ingest/scenario-outcome", "user", "feeds", listOf(), listOf("201", "400", "503")),
     HydraRoute("GET", "/api/ingest/scenario-outcomes", "user", "feeds", listOf("fingerprint_kind", "limit", "scenario_id", "verify"), listOf("200")),
-    HydraRoute("POST", "/api/integrations/test-connection", "user", "integrations", listOf(), listOf("200", "400")),
+    HydraRoute("POST", "/api/integrations/test-connection", "admin", "integrations", listOf(), listOf("200", "400")),
     HydraRoute("POST", "/api/login", "public", "login", listOf(), listOf("200", "400", "401", "429")),
     HydraRoute("POST", "/api/logout", "public", "logout", listOf(), listOf("200")),
     HydraRoute("GET", "/api/models", "public", "models", listOf(), listOf("200")),

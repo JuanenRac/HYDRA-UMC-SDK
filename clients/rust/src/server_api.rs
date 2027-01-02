@@ -36,6 +36,9 @@ pub const CODE_REVISION_MISMATCH: &str = "revision-mismatch";
 pub const CODE_TABLE_INVALID: &str = "table-invalid";
 pub const CODE_TABLE_OUT_OF_LIMIT: &str = "table-out-of-limit";
 pub const CODE_TABLE_MISSING: &str = "table-missing";
+pub const CODE_STALE_SEQUENCE: &str = "stale-sequence";
+pub const CODE_GLOBAL_STOP_LATCHED: &str = "global-stop-latched";
+pub const CODE_ROBOT_DISABLED: &str = "robot-disabled";
 
 /// 1 to 64 characters of letters, digits and `. _ : -`.
 pub fn is_valid_controller_id(value: &str) -> bool {
@@ -675,6 +678,20 @@ pub enum ApiError {
         message: String,
         code: Option<String>,
     },
+    /// A motion command older than one already received (409): it was not applied; do not send it again.
+    StaleSequence {
+        status: u16,
+        message: String,
+        last_seq: Option<i64>,
+    },
+    /// The global stop is on (423): nothing moves until an administrator releases it.
+    GlobalStopLatched { status: u16, message: String },
+    /// The robot is in safe mode (423): only `stop`, `disable` and `enable` work on it.
+    RobotDisabled {
+        status: u16,
+        message: String,
+        robot_id: Option<i64>,
+    },
     /// Any other error; an unknown `code` is kept.
     Other {
         status: u16,
@@ -692,6 +709,9 @@ impl ApiError {
             | ApiError::JogNotArmed { status, .. }
             | ApiError::RevisionMismatch { status, .. }
             | ApiError::TableMove { status, .. }
+            | ApiError::StaleSequence { status, .. }
+            | ApiError::GlobalStopLatched { status, .. }
+            | ApiError::RobotDisabled { status, .. }
             | ApiError::Other { status, .. } => *status,
         }
     }
@@ -705,6 +725,9 @@ impl ApiError {
             ApiError::ControllerIdRequired { .. } => Some(CODE_CONTROLLER_ID_REQUIRED),
             ApiError::InvalidControllerId { .. } => Some(CODE_INVALID_CONTROLLER_ID),
             ApiError::JogNotArmed { .. } => Some(CODE_JOG_NOT_ARMED),
+            ApiError::StaleSequence { .. } => Some(CODE_STALE_SEQUENCE),
+            ApiError::GlobalStopLatched { .. } => Some(CODE_GLOBAL_STOP_LATCHED),
+            ApiError::RobotDisabled { .. } => Some(CODE_ROBOT_DISABLED),
         }
     }
 
@@ -716,6 +739,9 @@ impl ApiError {
             | ApiError::JogNotArmed { message, .. }
             | ApiError::RevisionMismatch { message, .. }
             | ApiError::TableMove { message, .. }
+            | ApiError::StaleSequence { message, .. }
+            | ApiError::GlobalStopLatched { message, .. }
+            | ApiError::RobotDisabled { message, .. }
             | ApiError::Other { message, .. } => message,
         }
     }
@@ -771,6 +797,17 @@ pub fn parse_api_error(status: u16, body: Option<&Value>) -> ApiError {
         },
         Some(CODE_INVALID_CONTROLLER_ID) => ApiError::InvalidControllerId { status, message },
         Some(CODE_JOG_NOT_ARMED) => ApiError::JogNotArmed { status, message },
+        Some(CODE_STALE_SEQUENCE) => ApiError::StaleSequence {
+            status,
+            message,
+            last_seq: body.and_then(|b| b.get("lastSeq")).and_then(Value::as_i64),
+        },
+        Some(CODE_GLOBAL_STOP_LATCHED) => ApiError::GlobalStopLatched { status, message },
+        Some(CODE_ROBOT_DISABLED) => ApiError::RobotDisabled {
+            status,
+            message,
+            robot_id: body.and_then(|b| b.get("robotId")).and_then(Value::as_i64),
+        },
         _ if code.as_deref() == Some(CODE_REVISION_MISMATCH) || status == 412 => {
             ApiError::RevisionMismatch {
                 status,
@@ -801,4 +838,124 @@ pub fn parse_api_error(status: u16, body: Option<&Value>) -> ApiError {
             code,
         },
     }
+}
+
+// ---- Global stop, sign-in and command sequence ----
+
+/// The answer of `POST /api/stop-all`. `success` is false when any robot could not be stopped.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StopAllResult {
+    pub success: bool,
+    pub stopped_count: u64,
+    pub failed_count: u64,
+    #[serde(default)]
+    pub persisted: bool,
+    #[serde(default)]
+    pub announced: Option<bool>,
+    #[serde(default)]
+    pub robots: Vec<Value>,
+}
+
+/// The answer of `login` and `refresh`. The server changes the refresh token on each use.
+/// Its `Debug` text never shows the tokens.
+#[derive(Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Session {
+    pub token: String,
+    #[serde(default)]
+    pub refresh_token: Option<String>,
+    #[serde(default)]
+    pub role: Option<String>,
+}
+
+impl fmt::Debug for Session {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Session {{ role: {:?} }}", self.role)
+    }
+}
+
+fn post(path: &str, body: Option<Value>) -> ServerRequest {
+    ServerRequest {
+        method: "POST",
+        path: path.into(),
+        body,
+        headers: Vec::new(),
+    }
+}
+
+fn filled<'a>(value: &'a str, name: &str) -> Result<&'a str, ServerRequestError> {
+    if value.is_empty() {
+        return Err(ServerRequestError(format!(
+            "{name} must be a non-empty string"
+        )));
+    }
+    Ok(value)
+}
+
+/// Builds `POST /api/stop-all`: stops every robot of the server.
+pub fn stop_all_request() -> ServerRequest {
+    post("/api/stop-all", None)
+}
+
+/// Builds `POST /api/stop-all/release` (administrators).
+pub fn stop_all_release_request() -> ServerRequest {
+    post("/api/stop-all/release", None)
+}
+
+/// Builds `POST /api/login`.
+pub fn login_request(
+    username: &str,
+    password: &str,
+    totp: Option<&str>,
+) -> Result<ServerRequest, ServerRequestError> {
+    let mut body = Map::new();
+    body.insert("username".into(), json!(filled(username, "username")?));
+    body.insert("password".into(), json!(filled(password, "password")?));
+    if let Some(totp) = totp {
+        body.insert("totp".into(), json!(filled(totp, "totp")?));
+    }
+    Ok(post("/api/login", Some(Value::Object(body))))
+}
+
+/// Builds `POST /api/refresh`.
+pub fn refresh_request(refresh_token: &str) -> Result<ServerRequest, ServerRequestError> {
+    let token = filled(refresh_token, "refresh_token")?;
+    Ok(post("/api/refresh", Some(json!({ "refreshToken": token }))))
+}
+
+/// `command_request_if_match` with the number of a motion command (from 1 up), so the server
+/// refuses one that arrives after a newer one.
+pub fn command_request_sequenced(
+    robot_id: i64,
+    command: &str,
+    params: Option<&Value>,
+    controller_id: Option<&str>,
+    if_match: Option<&str>,
+    seq: i64,
+) -> Result<ServerRequest, ServerRequestError> {
+    if seq < 1 {
+        return Err(ServerRequestError(
+            "seq must be a whole number from 1 up".into(),
+        ));
+    }
+    let mut request = command_request_if_match(robot_id, command, params, controller_id, if_match)?;
+    if let Some(Value::Object(body)) = request.body.as_mut() {
+        body.insert("seq".into(), json!(seq));
+    }
+    Ok(request)
+}
+
+/// Reads the answer of the global stop; without `success` and the counts it is not a confirmed stop.
+pub fn parse_stop_all(body: &Value) -> Result<StopAllResult, ServerResponseError> {
+    decode(body, "stop-all answer")
+}
+
+/// Reads the answer of `login` and `refresh`.
+pub fn parse_session(body: &Value) -> Result<Session, ServerResponseError> {
+    let session: Session = decode(body, "sign-in answer")?;
+    if session.token.is_empty() {
+        return Err(ServerResponseError("sign-in answer has no 'token'".into()));
+    }
+    Ok(session)
 }

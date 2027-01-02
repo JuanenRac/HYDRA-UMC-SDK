@@ -95,7 +95,8 @@ class StopAllResult {
   factory StopAllResult.fromRobots(List<StopAllRobot> robots, {bool viaFallback = false}) {
     final stopped = robots.where((r) => r.stopped).length;
     return StopAllResult(
-      success: stopped == robots.length,
+      // no robot to report is an unknown result, not a confirmed stop
+      success: robots.isNotEmpty && stopped == robots.length,
       stoppedCount: stopped,
       failedCount: robots.length - stopped,
       persisted: true,

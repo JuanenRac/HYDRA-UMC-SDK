@@ -403,6 +403,7 @@ EXAMPLE_PAYLOADS: dict[str, dict[str, Any]] = {
         "schema_version": "1.0",
         "models": {
             "Parol6 (6-DOF)": {
+                "limitsSource": "unverified",
                 "limits": {"j1": [-97.4, 187.4], "j2": [-56.15, 57.3]},
                 "home": {"j1": 0, "j2": -25}
             }

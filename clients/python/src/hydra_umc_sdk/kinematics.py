@@ -24,6 +24,9 @@ _REQUIRED = ("schema_version", "models")
 _OPTIONAL = ("note",)
 
 
+# Where the limits of a model come from; `placeholder` is the generic range, which protects no joint.
+LIMITS_SOURCES = ("measured", "manufacturer", "unverified", "placeholder")
+
 def _number(value: Any, label: str) -> float:
     if type(value) not in (int, float) or not math.isfinite(value):
         raise ContractValidationError(f"{label} must be a finite number")
@@ -84,7 +87,9 @@ def validate_kinematics(payload: dict[str, Any]) -> None:
         raise ContractValidationError(f"models must hold 1 to {MAX_MODELS} models")
     for name, entry in models.items():
         model = require_object(entry, f"model {name!r}")
-        check_fields(model, ("limits", "home"), ("chain",), f"model {name!r}")
+        check_fields(model, ("limitsSource", "limits", "home"), ("chain",), f"model {name!r}")
+        if model["limitsSource"] not in LIMITS_SOURCES:
+            raise ContractValidationError(f"model {name!r}: limitsSource must be one of {', '.join(LIMITS_SOURCES)}")
         _joint_map(model["limits"], f"model {name!r} limits", _limit)
         _joint_map(model["home"], f"model {name!r} home", lambda v, l: _number(v, l))
         if "chain" in model:

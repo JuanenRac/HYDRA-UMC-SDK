@@ -8360,9 +8360,9 @@ class HydraServerClient {
     await _transport(HydraRequest('GET', '/api/ingest/scenario-outcomes', queryOf({'fingerprint_kind': fingerprintKind, 'limit': limit, 'scenario_id': scenarioId, 'verify': verify}), null, 'user'));
   }
 
-  /// POST /api/integrations/test-connection (access: user)
+  /// POST /api/integrations/test-connection (access: admin)
   Future<HydraReachable> postIntegrationsTestConnection({required HydraPostIntegrationsTestConnectionBody body}) async {
-    final raw = await _transport(HydraRequest('POST', '/api/integrations/test-connection', const <String, String>{}, body.toJson(), 'user'));
+    final raw = await _transport(HydraRequest('POST', '/api/integrations/test-connection', const <String, String>{}, body.toJson(), 'admin'));
     return HydraReachable.fromJson(_hydraMap(raw));
   }
 

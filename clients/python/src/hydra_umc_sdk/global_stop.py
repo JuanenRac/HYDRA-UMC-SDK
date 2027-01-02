@@ -218,6 +218,8 @@ class GlobalStopGuard:
         self._saved: tuple[int, int | None] | None = None  # what the file holds
         self._broken = ""  # why the file of the mark cannot be trusted (nothing moves then)
         self._unsaved = False  # a READY was refused because the mark could not be written
+        self._refused = False  # the broker refused the subscription to the stop
+        self._listeners: list = []
         self._state_file = self.settings.ready_state_file
         if self._state_file is None and key is not None and self.settings.ready_key_file:
             self._state_file = default_state_file(self.settings.topic, self.settings.ready_key_file)
@@ -267,6 +269,43 @@ class GlobalStopGuard:
         with self._lock:
             return self._state
 
+    def connection_renewed(self) -> None:
+        """The link to the broker was made again: a `READY` heard before is no longer the current state (a stop stays a stop).
+        The retained message brings the state back; a signed `READY` already accepted is taken again."""
+        with self._lock:
+            self._refused = False
+            if self._state != STATE_READY:
+                return
+            self._state = STATE_UNKNOWN
+            self._restored_ready = self._ready_signed
+        self.notify()
+
+    def subscription_refused(self) -> None:
+        with self._lock:
+            self._refused = True
+        self.notify()
+
+    def add_listener(self, listener) -> None:
+        """`listener()` is called when the state of the stop may have changed (to publish it in a health report)."""
+        self._listeners.append(listener)
+
+    def notify(self) -> None:
+        for listener in list(self._listeners):
+            try:
+                listener()
+            except Exception:  # noqa: BLE001 - a report that fails never breaks the stop
+                _LOG.exception("could not report the state of the global stop")
+
+    def health_check(self) -> dict[str, str]:
+        """The check `global-stop` of a health report: failing while the state is not known."""
+        with self._lock:
+            state, refused = self._state, self._refused
+        if refused:
+            return {"state": "FAIL", "detail": "the broker refused the subscription to the global stop"}
+        if state in (STATE_READY, STATE_SAFE_STOP):
+            return {"state": "PASS", "detail": state}
+        return {"state": "FAIL", "detail": f"the state of the global stop is {state}"}
+
     def observe(self, payload: bytes) -> str:
         """One message of the announcement topic; returns the state it leaves the guard in. Anything but a clear `READY` is a stop; with a key, a `READY` counts only
         when it is signed and newer than the last signed announcement (or is the one already in force, delivered again)."""
@@ -308,6 +347,7 @@ class GlobalStopGuard:
             self._ready_signed, self._restored_ready = ready, None
             self._newest_signed = newest
             self._state = state
+        self.notify()
         return state
 
     def blocks(self) -> bool:
@@ -385,8 +425,24 @@ def follow_on_connect(guard: GlobalStopGuard):
     if not guard.enabled:
         return None
 
+    pending: set = set()
+
+    def on_subscribe(client: object, userdata: object, mid: object, reason_codes: object = None, properties: object = None) -> None:
+        if mid not in pending:
+            return
+        pending.discard(mid)
+        codes = reason_codes if isinstance(reason_codes, (list, tuple)) else [reason_codes]
+        # MQTT 3.1.1 answers 128 for a refused subscription; paho gives it as a number or as a reason code with `is_failure`
+        if any(getattr(code, "is_failure", False) or (isinstance(code, int) and code >= 128) for code in codes):
+            _LOG.error("the broker refused the subscription to the global stop %s: the state of the stop stays unknown", guard.topic)
+            guard.subscription_refused()
+
     def on_connected(client: object) -> None:
+        guard.connection_renewed()
+        client.on_subscribe = on_subscribe  # type: ignore[attr-defined]
         answer = client.subscribe(guard.topic, qos=1)  # type: ignore[attr-defined]
+        if isinstance(answer, tuple) and len(answer) > 1:
+            pending.add(answer[1])
         # paho answers (result, message id); a result other than 0 means the subscription was not sent
         result = answer[0] if isinstance(answer, tuple) and answer else 0
         if result != 0:
@@ -396,11 +452,13 @@ def follow_on_connect(guard: GlobalStopGuard):
         timer.start()
 
     on_connected.before_commands = True  # type: ignore[attr-defined]
+    on_connected.guard = guard  # type: ignore[attr-defined]
     return on_connected
 
 
 def _warn_if_unknown(guard: GlobalStopGuard) -> None:
     if guard.state == STATE_UNKNOWN:
+        guard.notify()
         _LOG.warning("nothing has been received on %s: the state of the global stop is unknown%s", guard.topic,
                      " and nothing moves" if guard.settings.strict else " and commands are being accepted")
 

@@ -441,11 +441,18 @@
             }
           },
           "409": {
-            "description": "A robot this command would move is claimed by another account (`other-account`), by another controller of your account (`other-controller`) or by a controller you did not name (`controller-id-required`). `stop` is never blocked.",
+            "description": "A robot this command would move is claimed by another account (`other-account`), by another controller of your account (`other-controller`) or by a controller you did not name (`controller-id-required`). `stop` is never blocked. Or the motion command is older than one already received (`stale-sequence`, with `lastSeq`).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReservationConflict"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReservationConflict"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -471,7 +478,7 @@
             }
           },
           "423": {
-            "description": "The robot is disabled (`robot-disabled`): only `stop`, `disable` and `enable` work on it until it is enabled again.",
+            "description": "The robot is disabled (`robot-disabled`): only `stop`, `disable` and `enable` work on it until it is enabled again. Or the global stop is on (`global-stop-latched`): nothing moves until an administrator releases it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1385,6 +1392,43 @@
         }
       }
     },
+    "/api/stop-all": {
+      "post": {
+        "tags": [
+          "safety"
+        ],
+        "operationId": "stopAllRobots",
+        "summary": "Stop every robot of the server",
+        "description": "Open to every signed-in account, never blocked by a claim and deliberately without a rate limit. The stop stays on until an administrator releases it. No body.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stop was applied; check `success` and `failedCount`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopAllResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid JWT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/stop-all/release": {
       "post": {
         "tags": [
@@ -1421,6 +1465,16 @@
           },
           "403": {
             "description": "The account is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The written stop could not be removed (`release-failed`): the server stays stopped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1491,11 +1545,15 @@
           },
           "code": {
             "type": "string",
-            "description": "Stable refusal codes: `other-account`, `other-controller`, `controller-id-required`, `invalid-controller-id`, `jog-not-armed`, `revision-mismatch`, `table-invalid`, `table-out-of-limit`, `table-missing`. A client must keep an unknown code as a plain error."
+            "description": "Stable refusal codes: `other-account`, `other-controller`, `controller-id-required`, `invalid-controller-id`, `jog-not-armed`, `revision-mismatch`, `table-invalid`, `table-out-of-limit`, `table-missing`, `invalid-sequence`, `stale-sequence`, `global-stop-latched`, `robot-disabled`. A client must keep an unknown code as a plain error."
           },
           "totpRequired": {
             "const": true,
             "description": "Present on a sign-in answered with 401 or 429 when the account has the second step on: the sign-in must be repeated with `totp`."
+          },
+          "lastSeq": {
+            "type": "integer",
+            "description": "With `stale-sequence`: the newest number received."
           }
         },
         "additionalProperties": true
@@ -1873,6 +1931,11 @@
                 }
               }
             }
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional number of a motion command. An older one than already received is refused with `409` (`stale-sequence`)."
           }
         }
       },
@@ -1922,6 +1985,11 @@
                 }
               }
             }
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional number of a motion command. An older one than already received is refused with `409` (`stale-sequence`)."
           }
         }
       },
@@ -2007,7 +2075,8 @@
             "properties": {
               "index": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 7
               },
               "state": {
                 "type": "boolean"
@@ -2036,7 +2105,8 @@
             "properties": {
               "index": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 7
               },
               "state": {
                 "type": "boolean"
@@ -2643,6 +2713,11 @@
           },
           "controllerId": {
             "$ref": "#/components/schemas/ControllerId"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional number of a motion command. An older one than already received is refused with `409` (`stale-sequence`)."
           }
         }
       },
@@ -3206,6 +3281,76 @@
             "description": "How long the relay waits for the detector, in milliseconds (8000 by default)."
           }
         }
+      },
+      "StopAllResult": {
+        "type": "object",
+        "required": [
+          "success",
+          "stoppedCount",
+          "failedCount",
+          "persisted",
+          "robots"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "stoppedCount": {
+            "type": "integer"
+          },
+          "failedCount": {
+            "type": "integer"
+          },
+          "persisted": {
+            "type": "boolean"
+          },
+          "announced": {
+            "type": "boolean",
+            "description": "Present only when announcing a global stop is configured (safety.publishGlobalStop): whether the retained SAFE_STOP went out on the MQTT bridge."
+          },
+          "robots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "robotId",
+                "controllerId",
+                "name",
+                "stopped",
+                "valvesOff",
+                "pumpsOff"
+              ],
+              "properties": {
+                "robotId": {
+                  "type": "integer"
+                },
+                "controllerId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "stopped": {
+                  "type": "boolean"
+                },
+                "valvesOff": {
+                  "type": "integer"
+                },
+                "pumpsOff": {
+                  "type": "integer"
+                },
+                "reservedBy": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "The answer of the global stop. `success` is false when any robot could not be stopped.",
+        "additionalProperties": true
       }
     },
     "parameters": {

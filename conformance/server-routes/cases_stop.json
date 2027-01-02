@@ -1,0 +1,26 @@
+{
+  "description": "The global stop, its release, the sign-in and its renewal, and the sequence number of a motion command. Every client of the SDK with these calls (Python, Go, TypeScript, Rust) replays the same cases.",
+  "requests": [
+    {"name": "stop-all", "call": "stopAll", "args": {}, "expect": {"method": "POST", "path": "/api/stop-all", "body": null}},
+    {"name": "stop-all-release", "call": "stopAllRelease", "args": {}, "expect": {"method": "POST", "path": "/api/stop-all/release", "body": null}},
+    {"name": "login", "call": "login", "args": {"username": "alice", "password": "pw-1"}, "expect": {"method": "POST", "path": "/api/login", "body": {"username": "alice", "password": "pw-1"}}},
+    {"name": "login-with-code", "call": "login", "args": {"username": "alice", "password": "pw-1", "totp": "123456"}, "expect": {"method": "POST", "path": "/api/login", "body": {"username": "alice", "password": "pw-1", "totp": "123456"}}},
+    {"name": "refresh", "call": "refresh", "args": {"refreshToken": "r-1"}, "expect": {"method": "POST", "path": "/api/refresh", "body": {"refreshToken": "r-1"}}},
+    {"name": "jog-with-seq", "call": "command", "args": {"robotId": 1, "command": "jog", "params": {"axis": "x", "amount": 5}, "seq": 7}, "expect": {"method": "POST", "path": "/api/robot/1/command", "body": {"command": "jog", "params": {"axis": "x", "amount": 5}, "seq": 7}}}
+  ],
+  "invalidRequests": [
+    {"name": "seq-zero", "call": "command", "args": {"robotId": 1, "command": "jog", "seq": 0}},
+    {"name": "login-without-password", "call": "login", "args": {"username": "alice", "password": ""}},
+    {"name": "refresh-empty", "call": "refresh", "args": {"refreshToken": ""}}
+  ],
+  "errors": [
+    {"name": "stale-sequence", "status": 409, "body": {"error": "an older motion command", "code": "stale-sequence", "lastSeq": 12}, "expect": {"kind": "stale-sequence", "code": "stale-sequence", "lastSeq": 12}},
+    {"name": "global-stop-latched", "status": 423, "body": {"error": "the global stop is on", "code": "global-stop-latched"}, "expect": {"kind": "global-stop-latched", "code": "global-stop-latched"}},
+    {"name": "robot-disabled", "status": 423, "body": {"error": "robot 2 is disabled", "code": "robot-disabled", "robotId": 2}, "expect": {"kind": "robot-disabled", "code": "robot-disabled", "robotId": 2}}
+  ],
+  "responses": {
+    "stopAll": {"success": false, "stoppedCount": 1, "failedCount": 1, "persisted": true, "announced": false, "robots": [{"robotId": 1}, {"robotId": 2}]},
+    "released": {"success": true, "announced": true},
+    "session": {"success": true, "token": "t-2", "refreshToken": "r-2", "role": "operator"}
+  }
+}

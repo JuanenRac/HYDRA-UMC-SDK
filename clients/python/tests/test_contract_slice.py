@@ -33,8 +33,8 @@ class GeneratedSliceTests(unittest.TestCase):
         document = json.loads(COMMITTED)
         self.assertEqual(list(document), ["openapi", "info", "servers", "tags", "paths", "components"])
         self.assertEqual(list(document["components"]), ["securitySchemes", "schemas", "parameters"])
-        self.assertEqual(len(document["paths"]), 19)
-        self.assertEqual(sum(len(item) for item in document["paths"].values()), 20)
+        self.assertEqual(len(document["paths"]), 20)
+        self.assertEqual(sum(len(item) for item in document["paths"].values()), 21)
 
     def test_every_route_is_in_the_full_inventory(self):
         self.assertEqual(cs.check_slice(SLICE, SOURCES), [])

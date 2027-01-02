@@ -1,10 +1,10 @@
 # =============================================================================
-# HYDRA-UMC-SDK - P07: useful observability across services
+# HYDRA-UMC-SDK - Useful observability across services
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """Shared structured-log entry, process-lifecycle states, and the one real
-capability P07 is actually about: given a chain of structured log entries
+capability this module is about: given a chain of structured log entries
 across several services that all trace back to the same real failure,
 identify the FIRST component that failed - not just the last one that
 happened to notice and report it.
@@ -29,7 +29,7 @@ from typing import Any
 
 
 class ProcessLifecycleState(str, Enum):
-    """The 5 real, distinct states P07 calls for - never collapsed into
+    """The 5 real, distinct states that are needed - never collapsed into
     a single boolean "up"/"down". A caller that only ever reports ALIVE
     or DISCONNECTED, skipping READY/DEGRADED/UNKNOWN, is under-using this
     enum, not using a simpler one correctly."""
@@ -43,7 +43,7 @@ class ProcessLifecycleState(str, Enum):
 
 @dataclass(frozen=True)
 class StructuredLogEntry:
-    """One real, structured log/diagnostic entry - the 4 fields P07 names
+    """One real, structured log/diagnostic entry - the 4 fields needed
     explicitly (`component`, `correlation_id`, `version`, and
     `error_cause` when this entry reports a real error) plus the one
     field that makes cross-service failure tracing possible at all:
@@ -113,7 +113,7 @@ def trace_first_failure(
     entries: list[StructuredLogEntry],
     start_correlation_id: str,
 ) -> StructuredLogEntry | None:
-    """P07's own literal acceptance criterion, as real, tested code: given
+    """The acceptance criterion, as real, tested code: given
     every structured log entry collected for one real incident (from
     however many services), walk the `caused_by` chain starting from the
     entry matching `start_correlation_id` back to the ROOT entry - the

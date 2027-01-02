@@ -351,6 +351,45 @@
       }
     },
     {
+      "path": "/api/stop-all",
+      "method": "post",
+      "operation": {
+        "tags": [
+          "safety"
+        ],
+        "operationId": "stopAllRobots",
+        "summary": "Stop every robot of the server",
+        "description": "Open to every signed-in account, never blocked by a claim and deliberately without a rate limit. The stop stays on until an administrator releases it. No body.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stop was applied; check `success` and `failedCount`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopAllResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid JWT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "path": "/api/stop-all/release",
       "method": "post",
       "operation": {
@@ -388,6 +427,16 @@
           },
           "403": {
             "description": "The account is not an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The written stop could not be removed (`release-failed`): the server stays stopped.",
             "content": {
               "application/json": {
                 "schema": {

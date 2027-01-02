@@ -48,6 +48,9 @@ CODE_REVISION_MISMATCH = "revision-mismatch"
 CODE_TABLE_INVALID = "table-invalid"
 CODE_TABLE_OUT_OF_LIMIT = "table-out-of-limit"
 CODE_TABLE_MISSING = "table-missing"
+CODE_STALE_SEQUENCE = "stale-sequence"
+CODE_GLOBAL_STOP_LATCHED = "global-stop-latched"
+CODE_ROBOT_DISABLED = "robot-disabled"
 TABLE_MODES: tuple[str, ...] = ("absolute", "relative")
 KNOWN_ERROR_CODES: tuple[str, ...] = (
     CODE_OTHER_ACCOUNT,
@@ -59,6 +62,9 @@ KNOWN_ERROR_CODES: tuple[str, ...] = (
     CODE_TABLE_INVALID,
     CODE_TABLE_OUT_OF_LIMIT,
     CODE_TABLE_MISSING,
+    CODE_STALE_SEQUENCE,
+    CODE_GLOBAL_STOP_LATCHED,
+    CODE_ROBOT_DISABLED,
 )
 
 
@@ -118,6 +124,27 @@ class RevisionMismatchError(ApiError):
 class TableMoveError(ApiError):
     """A table move was refused as a whole and nothing changed (400): ``code``
     is ``table-invalid``, ``table-out-of-limit`` or ``table-missing``."""
+
+
+class StaleSequenceError(ApiError):
+    """A motion command older than one already received (409): it was not applied. ``last_seq`` is the newest number the
+    server has; do not send the old command again."""
+
+    def __init__(self, status: int, message: str, code: str | None, body: Any, last_seq: int | None):
+        super().__init__(status, message, code, body)
+        self.last_seq = last_seq
+
+
+class GlobalStopLatchedError(ApiError):
+    """The global stop is on (423): nothing moves until an administrator releases it."""
+
+
+class RobotDisabledError(ApiError):
+    """The robot is in safe mode (423): only ``stop``, ``disable`` and ``enable`` work on it. ``robot_id`` says which one."""
+
+    def __init__(self, status: int, message: str, code: str | None, body: Any, robot_id: int | None):
+        super().__init__(status, message, code, body)
+        self.robot_id = robot_id
 
 
 class ServerResponseError(ValueError):
@@ -196,6 +223,33 @@ class CommandResult:
         """True only when the server accepted the command and had no warning about it. ``success`` alone is not enough: a jog beyond a limit is
         answered ``success: true`` with a warning that says it was not applied."""
         return self.success and not self.warnings
+
+
+@dataclass(frozen=True)
+class StopAllResult:
+    """The answer of ``POST /api/stop-all``. ``success`` is False when any robot could not be stopped."""
+
+    success: bool
+    stopped_count: int
+    failed_count: int
+    persisted: bool
+    announced: bool | None = None
+    robots: tuple[Mapping[str, Any], ...] = ()
+
+
+@dataclass(frozen=True)
+class StopReleaseResult:
+    success: bool
+    announced: bool
+
+
+@dataclass(frozen=True)
+class Session:
+    """The answer of ``login`` and ``refresh``. The tokens never appear in its ``repr``."""
+
+    token: str = field(repr=False)
+    refresh_token: str | None = field(default=None, repr=False)
+    role: str | None = None
 
 
 @dataclass(frozen=True)
@@ -361,7 +415,9 @@ def command_request(
     *,
     controller_id: str | None = None,
     if_match: str | None = None,
+    seq: int | None = None,
 ) -> Request:
+    """``seq`` (optional, from 1 up) numbers a motion command so the server refuses one that arrives after a newer one."""
     if not isinstance(command, str) or not command:
         raise ServerRequestError("command must be a non-empty string")
     body: dict[str, Any] = {"command": command}
@@ -370,6 +426,10 @@ def command_request(
     controller = _controller(controller_id)
     if controller is not None:
         body["controllerId"] = controller
+    if seq is not None:
+        if isinstance(seq, bool) or not isinstance(seq, int) or seq < 1:
+            raise ServerRequestError("seq must be a whole number from 1 up")
+        body["seq"] = seq
     return Request("POST", f"/api/robot/{_robot_id(robot_id)}/command", body, _if_match(if_match))
 
 
@@ -382,6 +442,7 @@ def table_command_request(
     mode: str = "absolute",
     controller_id: str | None = None,
     if_match: str | None = None,
+    seq: int | None = None,
 ) -> Request:
     """One move of the XY table in one request. The server checks it as a whole
     against the limits of the robot's model and applies all of it or none."""
@@ -390,7 +451,34 @@ def table_command_request(
     params: dict[str, Any] = {"x": _number(x, "x"), "y": _number(y, "y"), "mode": mode}
     if rz is not None:
         params["rz"] = _number(rz, "rz")
-    return command_request(robot_id, "table", params, controller_id=controller_id, if_match=if_match)
+    return command_request(robot_id, "table", params, controller_id=controller_id, if_match=if_match, seq=seq)
+
+
+def stop_all_request() -> Request:
+    """``POST /api/stop-all``: stops every robot of the server. Any signed-in account may call it."""
+    return Request("POST", "/api/stop-all")
+
+
+def stop_all_release_request() -> Request:
+    """``POST /api/stop-all/release`` (administrators). It moves no robot."""
+    return Request("POST", "/api/stop-all/release")
+
+
+def _text(value: object, name: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ServerRequestError(f"{name} must be a non-empty string")
+    return value
+
+
+def login_request(username: str, password: str, *, totp: str | None = None) -> Request:
+    body = {"username": _text(username, "username"), "password": _text(password, "password")}
+    if totp is not None:
+        body["totp"] = _text(totp, "totp")
+    return Request("POST", "/api/login", body)
+
+
+def refresh_request(refresh_token: str) -> Request:
+    return Request("POST", "/api/refresh", {"refreshToken": _text(refresh_token, "refresh_token")})
 
 
 def get_robot_request(robot_id: int) -> Request:
@@ -583,6 +671,47 @@ def parse_safety_limits(body: Any) -> SafetyLimitsView:
     )
 
 
+def _count(value: Any, what: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ServerResponseError(f"{what} must be a whole number")
+    return value
+
+
+def parse_stop_all(body: Any) -> StopAllResult:
+    data = _object(body, "stop-all answer")
+    if not isinstance(data.get("success"), bool):
+        raise ServerResponseError("stop-all answer has no boolean 'success'")
+    robots = data.get("robots")
+    announced = data.get("announced")
+    return StopAllResult(
+        success=data["success"],
+        stopped_count=_count(data.get("stoppedCount"), "stoppedCount"),
+        failed_count=_count(data.get("failedCount"), "failedCount"),
+        persisted=data.get("persisted") is True,
+        announced=announced if isinstance(announced, bool) else None,
+        robots=tuple(r for r in robots if isinstance(r, Mapping)) if isinstance(robots, list) else (),
+    )
+
+
+def parse_stop_release(body: Any) -> StopReleaseResult:
+    data = _object(body, "stop release answer")
+    return StopReleaseResult(success=data.get("success") is True, announced=data.get("announced") is True)
+
+
+def parse_session(body: Any) -> Session:
+    data = _object(body, "sign-in answer")
+    token = data.get("token")
+    if not isinstance(token, str) or not token:
+        raise ServerResponseError("sign-in answer has no 'token'")
+    refresh_token = data.get("refreshToken")
+    role = data.get("role")
+    return Session(
+        token=token,
+        refresh_token=refresh_token if isinstance(refresh_token, str) and refresh_token else None,
+        role=role if isinstance(role, str) else None,
+    )
+
+
 def parse_api_error(status: int, body: Any) -> ApiError:
     """Turns an error answer into the most specific typed error. ``body`` is
     the decoded JSON (or ``None`` when the answer was not JSON)."""
@@ -605,6 +734,14 @@ def parse_api_error(status: int, body: Any) -> ApiError:
         return RevisionMismatchError(status, message, code, body, revision if isinstance(revision, str) else None)
     if code in (CODE_TABLE_INVALID, CODE_TABLE_OUT_OF_LIMIT, CODE_TABLE_MISSING):
         return TableMoveError(status, message, code, body)
+    if code == CODE_STALE_SEQUENCE:
+        last = data.get("lastSeq")
+        return StaleSequenceError(status, message, code, body, last if isinstance(last, int) and not isinstance(last, bool) else None)
+    if code == CODE_GLOBAL_STOP_LATCHED:
+        return GlobalStopLatchedError(status, message, code, body)
+    if code == CODE_ROBOT_DISABLED:
+        robot = data.get("robotId")
+        return RobotDisabledError(status, message, code, body, robot if isinstance(robot, int) and not isinstance(robot, bool) else None)
     if status == 409 and reservation is not None:
         return ClaimConflictError(status, message, code, body, reservation)
     return ApiError(status, message, code, body)
@@ -691,6 +828,8 @@ class ServerClient:
             decoded = json.loads(raw.decode("utf-8")) if raw else None
         except (UnicodeDecodeError, ValueError):
             decoded = None
+            if 200 <= status < 300:
+                raise ServerResponseError(f"the server answered {status} with a body that is not JSON: the request is not confirmed") from None
         if not 200 <= status < 300:
             if 300 <= status < 400:
                 raise ApiError(status, "the server answered with a redirect: the request was not followed and is not confirmed", None, decoded)
@@ -723,18 +862,37 @@ class ServerClient:
     def update_safety_limits(self, patch: Mapping[str, Any]) -> SafetyLimitsView:
         return parse_safety_limits(self._send(update_safety_limits_request(patch)))
 
-    def command(self, robot_id: int, command: str, params: Mapping[str, Any] | None = None, *, controller_id=None, if_match=None) -> Any:
+    def stop_all(self) -> StopAllResult:
+        """The global stop. Check ``success`` and ``failed_count``: a robot may not have stopped."""
+        return parse_stop_all(self._send(stop_all_request()))
+
+    def stop_all_release(self) -> StopReleaseResult:
+        return parse_stop_release(self._send(stop_all_release_request()))
+
+    def login(self, username: str, password: str, *, totp: str | None = None) -> Session:
+        """Signs in; the access token is used by the next calls. Keep ``refresh_token`` for ``refresh``."""
+        session = parse_session(self._send(login_request(username, password, totp=totp)))
+        self.token = session.token
+        return session
+
+    def refresh(self, refresh_token: str) -> Session:
+        """Renews the access token. The server changes the refresh token on each use: keep the new one."""
+        session = parse_session(self._send(refresh_request(refresh_token)))
+        self.token = session.token
+        return session
+
+    def command(self, robot_id: int, command: str, params: Mapping[str, Any] | None = None, *, controller_id=None, if_match=None, seq=None) -> Any:
         """Sends a robot command and returns the decoded answer unchanged."""
-        request = command_request(robot_id, command, params, controller_id=self._controller_for(controller_id), if_match=if_match)
+        request = command_request(robot_id, command, params, controller_id=self._controller_for(controller_id), if_match=if_match, seq=seq)
         return self._send(request)
 
-    def command_result(self, robot_id: int, command: str, params: Mapping[str, Any] | None = None, *, controller_id=None, if_match=None) -> CommandResult:
+    def command_result(self, robot_id: int, command: str, params: Mapping[str, Any] | None = None, *, controller_id=None, if_match=None, seq=None) -> CommandResult:
         """Like ``command`` but parsed: the new revision of the robot, the warnings, the applied table position."""
-        return parse_command_result(self.command(robot_id, command, params, controller_id=controller_id, if_match=if_match))
+        return parse_command_result(self.command(robot_id, command, params, controller_id=controller_id, if_match=if_match, seq=seq))
 
-    def move_table(self, robot_id: int, x, y, *, rz=None, mode="absolute", controller_id=None, if_match=None) -> CommandResult:
+    def move_table(self, robot_id: int, x, y, *, rz=None, mode="absolute", controller_id=None, if_match=None, seq=None) -> CommandResult:
         request = table_command_request(
-            robot_id, x, y, rz=rz, mode=mode, controller_id=self._controller_for(controller_id), if_match=if_match,
+            robot_id, x, y, rz=rz, mode=mode, controller_id=self._controller_for(controller_id), if_match=if_match, seq=seq,
         )
         return parse_command_result(self._send(request))
 

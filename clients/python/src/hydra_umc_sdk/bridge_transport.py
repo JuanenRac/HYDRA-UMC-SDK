@@ -403,6 +403,7 @@ def open_bridge_client(
                 "(the topic-dispatch and gating logic works and is tested without it)"
             ) from error
     availability = f"{topic_prefix}availability"
+    stop_guard = getattr(on_connected, "guard", None)
 
     def on_connect(client: object, userdata: object, flags: object, reason_code: object, properties: object = None) -> None:
         if getattr(reason_code, "is_failure", False):
@@ -430,6 +431,14 @@ def open_bridge_client(
         last_will = health.will()  # type: ignore[attr-defined]
         client.will_set(last_will.topic, last_will.payload, qos=last_will.qos, retain=last_will.retain)
     client.on_connect = on_connect
+    if health is not None and stop_guard is not None:
+        def report_stop() -> None:
+            check = stop_guard.health_check()
+            state = "SAFE_STOP" if stop_guard.state == "SAFE_STOP" else "READY" if check["state"] == "PASS" else "DEGRADED"
+            report = health.report(state, {"global-stop": check})  # type: ignore[attr-defined]
+            client.publish(report.topic, report.payload, qos=report.qos, retain=report.retain)  # type: ignore[attr-defined]
+
+        stop_guard.add_listener(report_stop)
     client.on_message = dispatcher.on_message
     connect_with_retry(
         lambda: client.connect(host, port),

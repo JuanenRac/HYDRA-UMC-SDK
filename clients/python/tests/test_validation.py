@@ -48,7 +48,7 @@ class ValidationTests(unittest.TestCase):
         validate("Operation", self.fixture("operation.valid.json"))
 
     def test_rejects_operation_executed_status_and_incomplete_target(self):
-        # P03's own core point: an "executed" status doesn't exist in this
+        # The point: an "executed" status doesn't exist in this
         # contract at all, and the fixture's target is also missing `id`.
         with self.assertRaises(ContractValidationError):
             validate("Operation", self.fixture("operation.invalid.json"))

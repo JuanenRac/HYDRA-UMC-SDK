@@ -265,7 +265,8 @@ void main() {
       expect(AuditRecord.query(), '');
       expect(AuditRecord.query(limit: 5000, type: 'claim', robotId: 2, verify: true), '?limit=1000&type=claim&robotId=2&verify=1');
       expect(AuditRecord.query(limit: 0), '?limit=1');
-      expect(AuditRecord.query(limit: 100, type: 'no-such-type'), '?limit=100');
+      expect(AuditRecord.query(limit: 100, type: 'a-newer-type'), '?limit=100&type=a-newer-type');
+      expect(() => AuditRecord.query(type: 'a&verify=1'), throwsArgumentError);
       expect(AuditRecord.query(limit: 10, format: 'jsonl'), '?limit=10&format=jsonl');
     });
   });

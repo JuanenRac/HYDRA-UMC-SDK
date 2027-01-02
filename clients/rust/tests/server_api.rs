@@ -108,6 +108,9 @@ fn every_error_case_gets_its_typed_error() {
             ApiError::JogNotArmed { .. } => "jog-not-armed",
             ApiError::RevisionMismatch { .. } => "revision-mismatch",
             ApiError::TableMove { .. } => "table-move",
+            ApiError::StaleSequence { .. } => "stale-sequence",
+            ApiError::GlobalStopLatched { .. } => "global-stop-latched",
+            ApiError::RobotDisabled { .. } => "robot-disabled",
             ApiError::Other { .. } => "api-error",
         };
         assert_eq!(kind, expect["kind"].as_str().unwrap(), "{name}");

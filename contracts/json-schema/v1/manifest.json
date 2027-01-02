@@ -3,7 +3,7 @@
   "contracts": [
     {
       "file": "can-ids.schema.json",
-      "sha256": "63df368165dc79e05777a4fc58a76249a6ce279afd0a8487e92a2ca1a45bda94"
+      "sha256": "9520df9aa49c9352b19ee9ef99174100c9f240a125a95d6d54eaad9103a9b6ec"
     },
     {
       "file": "canary-deploy-result.schema.json",
@@ -39,7 +39,7 @@
     },
     {
       "file": "detection-frame.schema.json",
-      "sha256": "93c2cc477fdba4c98bd2cdd114890cafcf35b9f6a994f714bfff8f05cc79c362"
+      "sha256": "96aab8fd39f3e2106126af5dc6a6b71c82b830fc6e4508417a86d2ea6a5e9568"
     },
     {
       "file": "device-descriptor.schema.json",
@@ -75,11 +75,11 @@
     },
     {
       "file": "joint-poses.schema.json",
-      "sha256": "cd921a36d004c46660de6ce44a15ec9f734d6caa6574c266afc8fb29fcd3b947"
+      "sha256": "9316860c9dbf947c2d853c250b8e201b16a36588468c4b04eeffbc4783da229a"
     },
     {
       "file": "kinematics.schema.json",
-      "sha256": "5afe2fb3499ae0f9045b226697da9deeae3812b51561f9b99936423362bb0019"
+      "sha256": "49a1f5cb4867cd953c9738786ec78a24cdf19ce9d3236a0c681da50a20446c08"
     },
     {
       "file": "maintenance-incident.schema.json",
@@ -107,7 +107,7 @@
     },
     {
       "file": "pose.schema.json",
-      "sha256": "673abc376c8daacc25b9de39f5f47936ba68175aa2244281ba1e9b38a067af65"
+      "sha256": "df6edb168831657f78751afd5b9fa43b2a567a67e997423af2520e8cb6d51a5e"
     },
     {
       "file": "production-event.schema.json",
@@ -139,7 +139,7 @@
     },
     {
       "file": "scenario-outcome.schema.json",
-      "sha256": "f1818e36fc12b70035d4e7501b9a02fba053f4c3c08e7b70afe5ddd30b8fc318"
+      "sha256": "d0d0253f2a3f9b8f2862fe3fc62f8d04a8f87ffe93aa4a3419c8cbee29f9a4fc"
     },
     {
       "file": "server-discovery.schema.json",
@@ -159,7 +159,7 @@
     },
     {
       "file": "twin-state.schema.json",
-      "sha256": "157e9faa5ea12173b09708d92998e13636ff4fee65727a938c6a000bce46dddd"
+      "sha256": "880c2f6f65886a11e356776dd9b07e7665ce13d1779459afbfd40492162cc01a"
     },
     {
       "file": "update-manifest.schema.json",

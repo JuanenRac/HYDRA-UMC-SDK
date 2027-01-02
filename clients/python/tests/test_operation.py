@@ -1,5 +1,5 @@
 # =============================================================================
-# HYDRA-UMC-SDK - P03 Operation lifecycle tests
+# HYDRA-UMC-SDK - Operation lifecycle tests
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
@@ -53,7 +53,7 @@ class OperationLifecycleTests(unittest.TestCase):
 
     def test_skipping_a_stage_is_illegal(self):
         # received -> sent skips authorized and queued entirely - exactly
-        # the kind of silent collapse P03 exists to prevent.
+        # the kind of silent collapse this exists to prevent.
         self.assertFalse(validate_status_transition("received", "sent"))
         self.assertFalse(validate_status_transition("queued", "confirmed"))
 

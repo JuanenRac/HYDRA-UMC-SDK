@@ -142,6 +142,12 @@ class HydraWebSocket {
   });
 
   void connect() {
+    // a second call replaces the connection: the one already open is closed, not left behind
+    _reconnectTimer?.cancel();
+    _sub?.cancel();
+    _channel?.sink.close();
+    _channel = null;
+    _lastPayloadJson = null;
     _closingByUser = false;
     unawaited(_openSocket());
   }
@@ -298,9 +304,12 @@ class HydraWebSocket {
   /// socket is open.
   bool send(Map<String, dynamic> payload) {
     final payloadJson = jsonEncode(payload);
-    if (payloadJson == _lastPayloadJson) return true;
     final channel = _channel;
-    if (channel == null) return false;
+    if (channel == null) {
+      _lastPayloadJson = null;
+      return false;
+    }
+    if (payloadJson == _lastPayloadJson) return true;
     channel.sink.add(jsonEncode({'type': 'settings', 'payload': payload}));
     _lastPayloadJson = payloadJson;
     return true;

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://juanenrac.github.io/hydra-umc-sdk/contracts/v1/twin-state.schema.json",
   "title": "TwinState", "type": "object",
-  "description": "The state a digital twin exchanges: the joints and the named poses of one robot at one instant, whether the reading is of the real robot or of a simulation, and the frame the poses are in. Joint positions are radians for a revolute joint and meters for a prismatic one.",
+  "description": "The state a digital twin exchanges: the joints and the named poses of one robot at one instant, whether the reading is of the real robot or of a simulation, and the frame the poses are in. Joint positions are radians for a revolute joint and meters for a prismatic one. Of the clients of this SDK only the Python validator checks that no joint is repeated and that each pose is a valid Pose, which the schema does not say; the other clients check the schema alone.",
   "required": ["schema_version", "source", "frame", "timestamp_utc", "joint_states"],
   "properties": {
     "schema_version": {"const": "1.0"},

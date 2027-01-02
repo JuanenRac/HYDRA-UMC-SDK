@@ -1138,7 +1138,7 @@
     {
       "method": "POST",
       "path": "/api/integrations/test-connection",
-      "access": "user",
+      "access": "admin",
       "group": "integrations",
       "query": [],
       "statuses": [

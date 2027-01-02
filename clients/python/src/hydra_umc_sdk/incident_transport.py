@@ -80,7 +80,7 @@ def verify_incident_message(
     if not isinstance(message, dict):
         raise IncidentTransportError("the message is not a JSON object")
     mac = message.get("mac")
-    if not isinstance(mac, str) or not hmac.compare_digest(mac, sign_message(message, secret)):
+    if not isinstance(mac, str) or not hmac.compare_digest(mac.encode("utf-8", "surrogatepass"), sign_message(message, secret).encode("ascii")):
         raise IncidentTransportError("the signature of the message is wrong")
     if message.get("contract_version") != CONTRACT_VERSION or message.get("kind") != KIND_INCIDENT:
         raise IncidentTransportError("the message is not an incident of incident-transport/1")
