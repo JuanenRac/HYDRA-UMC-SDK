@@ -322,9 +322,8 @@ def write_canonical(workspace: Path, canonical_dir: Path = CANONICAL_DIR) -> lis
     return changed
 
 
-def own_lines(text: str) -> set[str]:
-    """The lines of a validator that carry logic: no comments, blanks, `import subprocess`, licence or banner."""
-    lines: set[str] = set()
+def _one_name_per_import(text: str) -> str:
+    """The same text with every `from x import a, b` written as one line per name."""
     text = re.sub(
         r"from (\S+) import \(([^)]*)\)",
         lambda m: "\n".join(f"from {m.group(1)} import {n.strip()}" for n in m.group(2).split(",") if n.strip()),
@@ -335,6 +334,13 @@ def own_lines(text: str) -> set[str]:
         lambda m: "\n".join(f"from {m.group(1)} import {n.strip()}" for n in m.group(2).split(",")),
         text,
     )
+    return text
+
+
+def own_lines(text: str) -> set[str]:
+    """The lines of a validator that carry logic: no comments, blanks, `import subprocess`, licence or banner."""
+    lines: set[str] = set()
+    text = _one_name_per_import(text)
     for line in text.split("\n"):
         stripped = line.strip()
         if not stripped or stripped.startswith("#") or stripped == "import subprocess":
@@ -354,7 +360,7 @@ def adopts_unified(current: str, canonical: str, previous: str = "") -> bool:
 def logic_lines(text: str) -> list[str]:
     """The lines of `own_lines`, in order and with their indentation."""
     wanted = own_lines(text)
-    return [line.rstrip() for line in text.replace("\r\n", "\n").split("\n") if line.strip() in wanted]
+    return [line.rstrip() for line in _one_name_per_import(text).split("\n") if line.strip() in wanted]
 
 
 def _in_order(part: list[str], whole: list[str]) -> bool:
