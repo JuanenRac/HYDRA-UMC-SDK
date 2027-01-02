@@ -21,6 +21,7 @@
     "get /api/ecosystem/health",
     "get /api/robots/liveness",
     "post /api/robot/{id}/heartbeat",
+    "post /api/stop-all",
     "post /api/stop-all/release",
     "get /api/rul/config"
   ],

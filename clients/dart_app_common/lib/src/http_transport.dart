@@ -137,15 +137,31 @@ bool isSessionAnswer(int status, String body) {
   }
 }
 
+/// True for a robot command that may move something: everything on `.../command` but stop, pause and disable.
+bool mayMove(HttpRequestData request) {
+  if (request.method != 'POST' || !request.path.endsWith('/command')) return false;
+  try {
+    final decoded = jsonDecode(request.body ?? '');
+    final command = decoded is Map ? decoded['command'] : null;
+    return command != 'stop' && command != 'pause' && command != 'disable';
+  } catch (_) {
+    return true;
+  }
+}
+
 /// A transport that, when a request carried a bearer token and was answered
 /// with an expired or invalid session, asks the owner of the session for a new
 /// token and sends the request once more with it. Any other answer, a request
 /// without a bearer token (login, refresh) and a failed renewal reach the
 /// caller untouched.
 class RenewingTransport implements HttpTransport {
-  RenewingTransport(this._inner, this._renewer);
+  RenewingTransport(this._inner, this._renewer, {this.resendMotion = false});
 
   final HttpTransport _inner;
+
+  /// A robot command that may move something is not sent again after a renewal: the caller sees the refusal and asks again.
+  /// True restores the repetition. Stop, pause, disable and the global stop are always repeated.
+  final bool resendMotion;
 
   /// Read at every request, so the owner can set it after the client exists
   /// (and clear it when the session ends).
@@ -181,6 +197,7 @@ class RenewingTransport implements HttpTransport {
     // behind their back. A stop only ever stops, so it still goes.
     final late = request.deadline != null && !DateTime.now().isBefore(request.deadline!);
     if (late && !request.path.startsWith('/api/stop-all')) return first;
+    if (!resendMotion && mayMove(request)) return first;
     return _inner.send(request.withHeader('Authorization', 'Bearer $token'));
   }
 

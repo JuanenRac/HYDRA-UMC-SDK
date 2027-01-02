@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://juanenrac.github.io/HYDRA-UMC-SDK/contracts/json-schema/v1/kinematics.schema.json",
   "title": "Kinematics",
-  "description": "The kinematic data of the robot models, in one place: for each model the range of every joint and its home pose (degrees) and, where it is known, the chain of the arm as a URDF states it (the offset from the parent in meters, the rotation in radians, the axis of each joint) together with the numbers it was built from. The apps and the server read this one document instead of keeping a copy each. The schema is closed.",
+  "description": "The kinematic data of the robot models, in one place: for each model the range of every joint and its home pose (degrees) and, where it is known, the chain of the arm as a URDF states it (the offset from the parent in meters, the rotation in radians, the axis of each joint) together with the numbers it was built from. The apps and the server read this one document instead of keeping a copy each. The schema is closed. Of the clients of this SDK only the Python validator checks that the lowest angle of a joint is not above the highest, which the schema does not say; the other clients check the schema alone.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "models"],
@@ -21,8 +21,9 @@
     "model": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["limits", "home"],
+      "required": ["limitsSource", "limits", "home"],
       "properties": {
+        "limitsSource": {"enum": ["measured", "manufacturer", "unverified", "placeholder"], "description": "Where the limits come from. placeholder: the generic range of -180 to 180, which protects no joint; unverified: a narrower range whose origin is not recorded."},
         "limits": {
           "type": "object",
           "minProperties": 1,

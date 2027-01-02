@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://juanenrac.github.io/HYDRA-UMC-SDK/contracts/json-schema/v1/joint-poses.schema.json",
   "title": "JointPoses",
-  "description": "The pose of every joint of a robot model at one set of joint positions, as the physics replica answers forward kinematics (`POST /fk`, and `fk --envelope` on its command line): the position in meters and the orientation as a unit quaternion (w, x, y, z) of each joint, all in one declared frame. The poses are listed from the root of the chain to the tip; a tool centre point asked for with an offset comes last under the name `tcp`. The quaternion of a pose is a unit quaternion within 1e-5 (checked by the clients, a schema cannot express it). The schema is closed.",
+  "description": "The pose of every joint of a robot model at one set of joint positions, as the physics replica answers forward kinematics (`POST /fk`, and `fk --envelope` on its command line): the position in meters and the orientation as a unit quaternion (w, x, y, z) of each joint, all in one declared frame. The poses are listed from the root of the chain to the tip; a tool centre point asked for with an offset comes last under the name `tcp`. The quaternion of a pose is a unit quaternion within 1e-5 (a schema cannot express it: of the clients of this SDK only the Python validator checks it, and that no joint appears twice). The schema is closed.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "frame", "poses"],

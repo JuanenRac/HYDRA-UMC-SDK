@@ -1,5 +1,5 @@
 # =============================================================================
-# HYDRA-UMC-SDK - P01: durable, transactional promotion journal
+# HYDRA-UMC-SDK - Durable, transactional promotion journal
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================

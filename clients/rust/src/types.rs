@@ -456,6 +456,9 @@ pub struct ScenarioOutcome {
     pub repro_case: String,
     pub observed: ScenarioObserved,
     pub timestamp_utc: String,
+    /// `manifest` (the default when absent) or `live-service`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fingerprint_kind: Option<String>,
     #[serde(flatten)]
     pub extra: BTreeMap<String, serde_json::Value>,
 }

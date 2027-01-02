@@ -415,7 +415,7 @@ def validate(contract: str, payload: dict[str, Any]) -> None:
         _require_date_time(payload, "requested_at_utc")
         _require_date_time(payload, "updated_at_utc")
         if not _is_one_of(payload["status"], {"received", "authorized", "queued", "sent", "confirmed", "terminated", "rejected"}):
-            # P03's own core point: "no presentar todos como ejecutado" -
+            # The point: "no presentar todos como ejecutado" -
             # this contract has no "executed" status at all, on purpose.
             raise ContractValidationError("status must be one of: received, authorized, queued, sent, confirmed, terminated, rejected")
         target = payload["target"]

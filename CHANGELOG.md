@@ -4,6 +4,28 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Global stop, sign-in and command numbers in the Python, TypeScript, Go and Rust clients:** `stop_all` and its release, `login`, `refresh`, the optional `seq` of a motion command, and typed errors for `stale-sequence`, `global-stop-latched` and `robot-disabled`.
+- **The typed OpenAPI describes `POST /api/stop-all`**, the `seq` field, the codes that go with it and the range 0 to 7 of valves and pumps.
+- **Every robot model says where its joint limits come from** (`limitsSource` in `contracts/kinematics.json`, required by the schema): 13 of the 24 carry the generic range and are marked `placeholder`.
+- **`ScenarioOutcome` has `fingerprint_kind`** in the Rust and TypeScript types.
+
+### Changed
+
+- **The Dart shared client no longer repeats a robot command after renewing the session** (stop, pause, disable and the global stop are still repeated). `RenewingTransport(..., resendMotion: true)` restores the repetition.
+- **A success answer that is not JSON is an error** in the Python and TypeScript clients: the order is not confirmed.
+- **A list with no robot is not a confirmed global stop** (Dart).
+
+### Fixed
+
+- **Global stop of the bridges:** a `READY` heard before a reconnect is no longer believed, a subscription refused by the broker is logged, and a bridge with the health topic on reports when the state of the stop is unknown.
+- **Secrets:** a value that only contains a secret word (`password = my_secret_word_x`) is hidden.
+- **A signature with non-ASCII characters** is answered as a wrong signature instead of raising.
+- **The Dart WebSocket does not report a message as sent while it is closed**, and the audit filter asks for the type it is given instead of returning every line.
+- **The inventory of routes** no longer marks the global stop as rate limited and asks for the administrator role on the connection test.
+- **The contracts say which rules only the Python validator applies**, and public files no longer carry internal codes.
+
 ## [0.8.0.4] - Stops are never lost or held back, and stricter clients
 
 ### Fixed

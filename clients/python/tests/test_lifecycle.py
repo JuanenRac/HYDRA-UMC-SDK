@@ -1,5 +1,5 @@
 # =============================================================================
-# HYDRA-UMC-SDK - P07 lifecycle/structured-log tests
+# HYDRA-UMC-SDK - Lifecycle/structured-log tests
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
@@ -95,7 +95,7 @@ class TraceFirstFailureTests(unittest.TestCase):
         self.assertIs(trace_first_failure([entry], "c-1"), entry)
 
     def test_walks_a_real_multi_service_chain_back_to_the_first_failure(self):
-        # The real P07 acceptance criterion: SERVER reported the failure
+        # The real acceptance criterion: SERVER reported the failure
         # last (an operator would be paged for THIS one), but the actual
         # first failure was in the URTC firmware relay, two hops upstream.
         root = _entry("urtc-relay", "c-urtc-9", caused_by=None, message="CAN bus timeout")

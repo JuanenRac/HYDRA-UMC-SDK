@@ -173,7 +173,8 @@ def _is_source_code(name: str, sep: str, value: str, rest: str) -> bool:
         if ref == name.rsplit(".", 1)[-1]:
             return True  # `token=token`
         spaced = sep[:1].isspace()
-        if spaced and ("_" in ref or "." in ref) and any(word in ref.lower() for word in _SECRET_KEY_NAMES):
+        last = ref.lower().rsplit(".", 1)[-1]
+        if spaced and ("_" in ref or "." in ref) and any(last.endswith(word) for word in _SECRET_KEY_NAMES):
             return True  # `self.token = new_token`
     call = _CALL_RE.match(value)
     if not call or not (sep[:1].isspace() or "." in call["callee"] or call["open"] == "()"):

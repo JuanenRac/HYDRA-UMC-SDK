@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # =============================================================================
-# HYDRA-UMC-SDK - Example: the P03 Operation lifecycle, end to end
+# HYDRA-UMC-SDK - Example: the Operation lifecycle, end to end
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
@@ -46,7 +46,7 @@ for next_status in forward_path:
 # "queued" to "confirmed" - silently treating "sent" as if it never
 # mattered - must be rejected, not accepted as a shortcut.
 skip_attempt = validate_status_transition("queued", "confirmed")
-print(f"\nqueued -> confirmed (skipping sent): {'legal' if skip_attempt else 'REJECTED - exactly what P03 exists to catch'}")
+print(f"\nqueued -> confirmed (skipping sent): {'legal' if skip_attempt else 'REJECTED - exactly what this exists to catch'}")
 
 print("\nfinal operation payload:")
 print(json.dumps({**operation, "status": status, "updated_at_utc": "2026-01-05T10:00:07Z"}, indent=2))

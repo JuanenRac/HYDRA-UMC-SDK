@@ -29,6 +29,9 @@ export const CODE_REVISION_MISMATCH = "revision-mismatch";
 export const CODE_TABLE_INVALID = "table-invalid";
 export const CODE_TABLE_OUT_OF_LIMIT = "table-out-of-limit";
 export const CODE_TABLE_MISSING = "table-missing";
+export const CODE_STALE_SEQUENCE = "stale-sequence";
+export const CODE_GLOBAL_STOP_LATCHED = "global-stop-latched";
+export const CODE_ROBOT_DISABLED = "robot-disabled";
 export const TABLE_MODES = ["absolute", "relative"] as const;
 export type TableMode = (typeof TABLE_MODES)[number];
 export const KNOWN_ERROR_CODES = [
@@ -41,6 +44,9 @@ export const KNOWN_ERROR_CODES = [
   CODE_TABLE_INVALID,
   CODE_TABLE_OUT_OF_LIMIT,
   CODE_TABLE_MISSING,
+  CODE_STALE_SEQUENCE,
+  CODE_GLOBAL_STOP_LATCHED,
+  CODE_ROBOT_DISABLED,
 ] as const;
 export type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];
 
@@ -225,6 +231,109 @@ export class TableMoveError extends ApiError {
   }
 }
 
+/** A motion command older than one already received (409): it was not applied; do not send it again. */
+export class StaleSequenceError extends ApiError {
+  constructor(status: number, message: string, code: string | null, body: unknown, readonly lastSeq: number | null) {
+    super(status, message, code, body);
+    this.name = "StaleSequenceError";
+  }
+}
+
+/** The global stop is on (423): nothing moves until an administrator releases it. */
+export class GlobalStopLatchedError extends ApiError {
+  constructor(status: number, message: string, code: string | null, body: unknown) {
+    super(status, message, code, body);
+    this.name = "GlobalStopLatchedError";
+  }
+}
+
+/** The robot is in safe mode (423): only stop, disable and enable work on it. */
+export class RobotDisabledError extends ApiError {
+  constructor(status: number, message: string, code: string | null, body: unknown, readonly robotId: number | null) {
+    super(status, message, code, body);
+    this.name = "RobotDisabledError";
+  }
+}
+
+// ---- Global stop and sign-in ----------------------------------------------
+
+/** The answer of POST /api/stop-all. success is false when any robot could not be stopped. */
+export interface StopAllResult {
+  success: boolean;
+  stoppedCount: number;
+  failedCount: number;
+  persisted: boolean;
+  announced: boolean | null;
+  robots: Record<string, unknown>[];
+}
+
+export interface StopReleaseResult {
+  success: boolean;
+  announced: boolean;
+}
+
+/** The answer of login and refresh. The server changes the refresh token on each use. */
+export interface Session {
+  token: string;
+  refreshToken: string | null;
+  role: string | null;
+}
+
+export function stopAllRequest(): ServerRequest {
+  return { method: "POST", path: "/api/stop-all", body: null, headers: {} };
+}
+
+export function stopAllReleaseRequest(): ServerRequest {
+  return { method: "POST", path: "/api/stop-all/release", body: null, headers: {} };
+}
+
+function filled(value: unknown, name: string): string {
+  if (typeof value !== "string" || value === "") throw new ServerRequestError(`${name} must be a non-empty string`);
+  return value;
+}
+
+export function loginRequest(username: string, password: string, totp?: string): ServerRequest {
+  const body: Record<string, unknown> = { username: filled(username, "username"), password: filled(password, "password") };
+  if (totp !== undefined) body.totp = filled(totp, "totp");
+  return { method: "POST", path: "/api/login", body, headers: {} };
+}
+
+export function refreshRequest(refreshToken: string): ServerRequest {
+  return { method: "POST", path: "/api/refresh", body: { refreshToken: filled(refreshToken, "refreshToken") }, headers: {} };
+}
+
+export function parseStopAll(body: unknown): StopAllResult {
+  const data = asObject(body, "stop-all answer");
+  const count = (value: unknown, name: string): number => {
+    if (typeof value !== "number" || !Number.isInteger(value) || value < 0) throw new ServerResponseError(`${name} must be a whole number`);
+    return value;
+  };
+  if (typeof data.success !== "boolean") throw new ServerResponseError("stop-all answer has no boolean 'success'");
+  return {
+    success: data.success,
+    stoppedCount: count(data.stoppedCount, "stoppedCount"),
+    failedCount: count(data.failedCount, "failedCount"),
+    persisted: data.persisted === true,
+    announced: typeof data.announced === "boolean" ? data.announced : null,
+    robots: (Array.isArray(data.robots) ? data.robots : []).filter((r): r is Record<string, unknown> => typeof r === "object" && r !== null && !Array.isArray(r)),
+  };
+}
+
+export function parseStopRelease(body: unknown): StopReleaseResult {
+  const data = asObject(body, "stop release answer");
+  return { success: data.success === true, announced: data.announced === true };
+}
+
+export function parseSession(body: unknown): Session {
+  const data = asObject(body, "sign-in answer");
+  if (typeof data.token !== "string" || data.token === "") throw new ServerResponseError("sign-in answer has no 'token'");
+  return {
+    token: data.token,
+    refreshToken: typeof data.refreshToken === "string" && data.refreshToken !== "" ? data.refreshToken : null,
+    role: typeof data.role === "string" ? data.role : null,
+  };
+}
+
 // ---- Request builders -----------------------------------------------------
 
 export function isValidControllerId(value: unknown): value is string {
@@ -318,6 +427,8 @@ export interface CommandOptions {
   params?: Record<string, unknown>;
   controllerId?: string;
   ifMatch?: string;
+  /** Numbers a motion command (from 1 up) so the server refuses one that arrives after a newer one. */
+  seq?: number;
 }
 
 export function commandRequest(id: number, command: string, options: CommandOptions = {}): ServerRequest {
@@ -326,6 +437,10 @@ export function commandRequest(id: number, command: string, options: CommandOpti
   if (options.params !== undefined) body.params = { ...options.params };
   const controllerId = controller(options.controllerId);
   if (controllerId !== undefined) body.controllerId = controllerId;
+  if (options.seq !== undefined) {
+    if (!Number.isInteger(options.seq) || options.seq < 1) throw new ServerRequestError("seq must be a whole number from 1 up");
+    body.seq = options.seq;
+  }
   return { method: "POST", path: `/api/robot/${robotId(id)}/command`, body, headers: ifMatchHeaders(options.ifMatch) };
 }
 
@@ -334,6 +449,7 @@ export interface TableOptions {
   mode?: TableMode;
   controllerId?: string;
   ifMatch?: string;
+  seq?: number;
 }
 
 /** One move of the XY table in one request; the server checks it as a whole and applies all of it or none. */
@@ -342,7 +458,7 @@ export function tableCommandRequest(id: number, x: number, y: number, options: T
   if (!(TABLE_MODES as readonly string[]).includes(mode)) throw new ServerRequestError('mode must be "absolute" or "relative"');
   const params: Record<string, unknown> = { x: finite(x, "x"), y: finite(y, "y"), mode };
   if (options.rz !== undefined) params.rz = finite(options.rz, "rz");
-  return commandRequest(id, "table", { params, controllerId: options.controllerId, ifMatch: options.ifMatch });
+  return commandRequest(id, "table", { params, controllerId: options.controllerId, ifMatch: options.ifMatch, seq: options.seq });
 }
 
 export function getRobotRequest(id: number): ServerRequest {
@@ -523,6 +639,9 @@ export function parseApiError(status: number, body: unknown): ApiError {
     return new RevisionMismatchError(status, message, code, body, typeof data.revision === "string" ? data.revision : null);
   }
   if (code === CODE_TABLE_INVALID || code === CODE_TABLE_OUT_OF_LIMIT || code === CODE_TABLE_MISSING) return new TableMoveError(status, message, code, body);
+  if (code === CODE_STALE_SEQUENCE) return new StaleSequenceError(status, message, code, body, typeof data.lastSeq === "number" ? data.lastSeq : null);
+  if (code === CODE_GLOBAL_STOP_LATCHED) return new GlobalStopLatchedError(status, message, code, body);
+  if (code === CODE_ROBOT_DISABLED) return new RobotDisabledError(status, message, code, body, typeof data.robotId === "number" ? data.robotId : null);
   if (status === 409 && reservation !== null) return new ClaimConflictError(status, message, code, body, reservation);
   return new ApiError(status, message, code, body);
 }
@@ -584,7 +703,7 @@ function withoutTrailingSlashes(address: string): string {
 
 export class HydraServerClient {
   private readonly baseUrl: string;
-  private readonly token: string | undefined;
+  private token: string | undefined;
   private readonly defaultController: string | undefined;
   private readonly transport: Transport;
 
@@ -609,6 +728,7 @@ export class HydraServerClient {
       decoded = answer.text ? JSON.parse(answer.text) : null;
     } catch {
       decoded = null;
+      if (answer.status >= 200 && answer.status < 300) throw new ServerResponseError(`the server answered ${answer.status} with a body that is not JSON: the request is not confirmed`);
     }
     if (answer.status >= 300 && answer.status < 400) {
       throw new ApiError(answer.status, "the server answered with a redirect: the request was not followed and is not confirmed", null, decoded);
@@ -643,6 +763,31 @@ export class HydraServerClient {
 
   async updateSafetyLimits(patch: Record<string, unknown>): Promise<SafetyLimitsView> {
     return parseSafetyLimits(await this.send(updateSafetyLimitsRequest(patch)));
+  }
+
+  /** The global stop. Check success and failedCount: a robot may not have stopped. */
+  async stopAll(): Promise<StopAllResult> {
+    return parseStopAll(await this.send(stopAllRequest()));
+  }
+
+  async stopAllRelease(): Promise<StopReleaseResult> {
+    return parseStopRelease(await this.send(stopAllReleaseRequest()));
+  }
+
+  /** Signs in; the access token is used by the next calls. Keep the refresh token for refresh. */
+  async login(username: string, password: string, totp?: string): Promise<Session> {
+    return this.signIn(loginRequest(username, password, totp));
+  }
+
+  /** Renews the access token. The server changes the refresh token on each use: keep the new one. */
+  async refresh(refreshToken: string): Promise<Session> {
+    return this.signIn(refreshRequest(refreshToken));
+  }
+
+  private async signIn(request: ServerRequest): Promise<Session> {
+    const session = parseSession(await this.send(request));
+    this.token = session.token;
+    return session;
   }
 
   /** Sends a robot command and returns the decoded answer unchanged. */

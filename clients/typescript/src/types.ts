@@ -287,6 +287,8 @@ export interface ScenarioOutcome {
   repro_case: string;
   observed: ScenarioObserved;
   timestamp_utc: string;
+  /** "manifest" is the default when absent. */
+  fingerprint_kind?: "manifest" | "live-service";
   [extra: string]: unknown;
 }
 

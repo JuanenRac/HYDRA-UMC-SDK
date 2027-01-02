@@ -1227,9 +1227,9 @@ export class HydraServerClient {
     return this.transport({ method: "GET", path: "/api/ingest/scenario-outcomes", query: queryOf(args?.query), headers: {}, body: undefined, access: "user" }) as Promise<void>;
   }
 
-  /** POST /api/integrations/test-connection (access: user) */
+  /** POST /api/integrations/test-connection (access: admin) */
   postIntegrationsTestConnection(args: { body: { host: string; port: number } }): Promise<Reachable> {
-    return this.transport({ method: "POST", path: "/api/integrations/test-connection", query: {}, headers: {}, body: args?.body, access: "user" }) as Promise<Reachable>;
+    return this.transport({ method: "POST", path: "/api/integrations/test-connection", query: {}, headers: {}, body: args?.body, access: "admin" }) as Promise<Reachable>;
   }
 
   /** POST /api/login (access: public) */

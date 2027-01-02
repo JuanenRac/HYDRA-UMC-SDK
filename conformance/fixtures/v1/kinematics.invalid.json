@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "models": {
     "Parol6 (6-DOF)": {
-      "limits": {
+      "limitsSource":"unverified","limits": {
         "j1": [
           -97.4,
           187.4
@@ -42,7 +42,7 @@
       }
     },
     "UR5 (6-DOF)": {
-      "limits": {
+      "limitsSource":"unverified","limits": {
         "j1": [
           -180,
           180

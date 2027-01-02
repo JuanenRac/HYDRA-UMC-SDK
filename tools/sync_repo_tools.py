@@ -344,8 +344,22 @@ def own_lines(text: str) -> set[str]:
 
 
 def adopts_unified(current: str, canonical: str, previous: str = "") -> bool:
-    """True when a copy has no line of its own beyond the canonical file (or the text it had before its last change)."""
-    return own_lines(current) <= own_lines(canonical) | (own_lines(previous) if previous else set())
+    """True when a copy is the canonical file (or the text it had before its last change), possibly with lines missing: the
+    logic lines that are there keep their order and their indentation. A line added anywhere (a `return []` on top of a
+    function) makes it an adaptation, even when the same words exist somewhere else."""
+    mine = logic_lines(current)
+    return any(_in_order(mine, logic_lines(text)) for text in (canonical, previous) if text)
+
+
+def logic_lines(text: str) -> list[str]:
+    """The lines of `own_lines`, in order and with their indentation."""
+    wanted = own_lines(text)
+    return [line.rstrip() for line in text.replace("\r\n", "\n").split("\n") if line.strip() in wanted]
+
+
+def _in_order(part: list[str], whole: list[str]) -> bool:
+    rest = iter(whole)
+    return all(line in rest for line in part)
 
 
 def previous_text(canonical_name: str, previous_dir: Path | None = None) -> str:

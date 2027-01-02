@@ -1,5 +1,5 @@
 # =============================================================================
-# HYDRA-UMC-SDK - Operation lifecycle (P03: shared, strict, versioned contracts)
+# HYDRA-UMC-SDK - Operation lifecycle (shared, strict, versioned contracts)
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
@@ -57,7 +57,7 @@ OPERATION_STATUSES: tuple[str, ...] = (
     "rejected",
 )
 
-# "terminado" in P03's own words - once here, no later message can walk an
+# "terminado" as the contract says - once here, no later message can walk an
 # Operation back to any other status. `rejected` counts as terminal too:
 # a refused operation is exactly as finished as a completed one, just
 # with a different outcome.
@@ -81,7 +81,7 @@ _ALLOWED_TRANSITIONS: dict[str, frozenset[str]] = {
 
 
 def is_terminal(status: str) -> bool:
-    """True for the 2 statuses P03 means by "terminado" - no further
+    """True for the 2 statuses that mean "finished" - no further
     transition is ever legal from either one."""
     return status in TERMINAL_STATUSES
 
@@ -89,7 +89,7 @@ def is_terminal(status: str) -> bool:
 def validate_status_transition(previous: str, next_status: str) -> bool:
     """Whether moving an Operation from `previous` to `next_status` is a
     legal step in the shared lifecycle above - the concrete, enforced
-    form of P03's "distinguir recibido, autorizado, encolado, enviado,
+    form of "distinguir recibido, autorizado, encolado, enviado,
     confirmado por destino y terminado: no presentar todos como
     ejecutado". Returns False (never raises) for an unrecognised status
     on either side, exactly like for an illegal transition - the caller

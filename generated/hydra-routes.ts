@@ -100,7 +100,7 @@ export const HYDRA_ROUTES: readonly HydraRoute[] = [
   { method: "POST", path: "/api/ingest/dev-server/status", access: "public", group: "feeds", query: [], statuses: ["201", "400", "503"] },
   { method: "POST", path: "/api/ingest/scenario-outcome", access: "user", group: "feeds", query: [], statuses: ["201", "400", "503"] },
   { method: "GET", path: "/api/ingest/scenario-outcomes", access: "user", group: "feeds", query: ["fingerprint_kind", "limit", "scenario_id", "verify"], statuses: ["200"] },
-  { method: "POST", path: "/api/integrations/test-connection", access: "user", group: "integrations", query: [], statuses: ["200", "400"] },
+  { method: "POST", path: "/api/integrations/test-connection", access: "admin", group: "integrations", query: [], statuses: ["200", "400"] },
   { method: "POST", path: "/api/login", access: "public", group: "login", query: [], statuses: ["200", "400", "401", "429"] },
   { method: "POST", path: "/api/logout", access: "public", group: "logout", query: [], statuses: ["200"] },
   { method: "GET", path: "/api/models", access: "public", group: "models", query: [], statuses: ["200"] },

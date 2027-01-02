@@ -46,6 +46,9 @@ const (
 	CodeTableInvalid         = "table-invalid"
 	CodeTableOutOfLimit      = "table-out-of-limit"
 	CodeTableMissing         = "table-missing"
+	CodeStaleSequence        = "stale-sequence"
+	CodeGlobalStopLatched    = "global-stop-latched"
+	CodeRobotDisabled        = "robot-disabled"
 )
 
 var controllerIDPattern = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,64}$`)
@@ -327,6 +330,8 @@ func ParseAPIError(status int, body []byte) error {
 		Code        string          `json:"code"`
 		Reservation json.RawMessage `json:"reservation"`
 		Revision    string          `json:"revision"`
+		LastSeq     *int64          `json:"lastSeq"`
+		RobotID     *int            `json:"robotId"`
 	}
 	_ = json.Unmarshal(body, &data) // a body that is not a JSON object leaves the zero values
 	message := data.Error
@@ -354,6 +359,12 @@ func ParseAPIError(status int, body []byte) error {
 		return &RevisionMismatchError{APIError: base, Revision: data.Revision}
 	case data.Code == CodeTableInvalid || data.Code == CodeTableOutOfLimit || data.Code == CodeTableMissing:
 		return &TableMoveError{base}
+	case data.Code == CodeStaleSequence:
+		return &StaleSequenceError{APIError: base, LastSeq: data.LastSeq}
+	case data.Code == CodeGlobalStopLatched:
+		return &GlobalStopLatchedError{base}
+	case data.Code == CodeRobotDisabled:
+		return &RobotDisabledError{APIError: base, RobotID: data.RobotID}
 	case status == http.StatusConflict && reservation != nil:
 		return &ClaimConflictError{base, reservation}
 	}

@@ -13,7 +13,7 @@
    (declared), AND was that support actually, recently verified?
    A capability can be declared forever without ever being usable.
 
-    PYTHONPATH=clients/python/src python examples/python/i02_result_and_capability.py
+    PYTHONPATH=clients/python/src python examples/python/result_and_capability.py
 """
 from __future__ import annotations
 

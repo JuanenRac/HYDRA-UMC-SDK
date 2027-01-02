@@ -39,9 +39,18 @@ Every error answer becomes a typed error that keeps the HTTP status, the readabl
 | A jog on a robot that is not armed | 403 | `jog-not-armed` | `JogNotArmedError` | `*JogNotArmedError` | `ApiError::JogNotArmed` |
 | A 409 with a `reservation` and no code (a server that predates the codes) | 409 | none | `ClaimConflictError` with no code | `*ClaimConflictError` | `ApiError::ClaimConflict` |
 | A route by a robot id that more than one robot uses (`GET /api/robot/{id}`, `heartbeat`, `GET /api/safety-limits`, the commands) | 409 | `robot_id_ambiguous` (the administrator sees the ids with `GET /api/admin/robot-ids`) | `ApiError` | `*APIError` | `ApiError::Other` |
+| A motion command older than one already received | 409 | `stale-sequence` | `StaleSequenceError` (`last_seq` / `lastSeq`) | `*StaleSequenceError` | `ApiError::StaleSequence` |
+| The global stop is on | 423 | `global-stop-latched` | `GlobalStopLatchedError` | `*GlobalStopLatchedError` | `ApiError::GlobalStopLatched` |
+| The robot is disabled | 423 | `robot-disabled` | `RobotDisabledError` | `*RobotDisabledError` | `ApiError::RobotDisabled` |
 | Anything else, including an unknown code | any | kept | `ApiError` | `*APIError` | `ApiError::Other` |
 
 `ClaimConflictError` and `ControllerIdRequiredError` carry the `reservation` that blocks the caller. In Go every typed error unwraps to `*APIError` (`errors.As`, or `AsAPIError`). A `409` on the settings tree (a revision conflict) has no reservation and stays a plain error.
+
+## Global stop, sign-in and command numbers
+
+- `stop_all` / `stopAll` / `StopAll` / `stop_all_request` calls `POST /api/stop-all`. Check `success` and the failed count: a robot may not have stopped. An answer without them is a `ServerResponseError`, never a stop. `stop_all_release` releases it (administrators).
+- `login` and `refresh` use the new access token for the next calls (Rust builds the requests and reads the answers; it has no client object). The server changes the refresh token on each use: keep the new one. The tokens are never printed.
+- A motion command (`jog`, `table`, `reset`, `joints`) may carry `seq`, from 1 up (Go: `SequencedCommandRequest`; Rust: `command_request_sequenced`). Nothing adds it by itself.
 
 ## Jog arming and the safety limits
 
@@ -109,12 +118,12 @@ except RevisionMismatchError as stale:
 
 ## Contract and tests
 
-- `contracts/openapi/v1/server.openapi.json` (the typed slice, document version 1.5.0) describes the nine routes, the health of the ecosystem, the liveness of the robots, the heartbeat of a robot and the release of the global stop, the `X-Controller-Id` parameter, the `Reservation`, claim, arming and safety-limit schemas and the stable error codes. `contracts/openapi/v1/server.full.openapi.json` is a copy of the openapi that the server generates from its routes; the typed slice never invents a route the full copy does not have.
-- `conformance/server-routes/cases.json` holds the request, invalid-request, error and response cases. `conformance/server-routes/cases_v2.json` does the same for blocks 2 to 5 (revision, `If-Match`, the table command, the audit record and the `claims` message). The Python, TypeScript, Go and Rust tests replay the same files, so the four clients build the same requests and tell the same errors apart. The Python tests also check every route against both OpenAPI documents, the body fields against the typed slice, the controller-id pattern against the client and that the stable codes are documented.
+- `contracts/openapi/v1/server.openapi.json` (the typed slice, document version 1.5.0) describes the nine routes, the health of the ecosystem, the liveness of the robots, the heartbeat of a robot the global stop and its release, the `X-Controller-Id` parameter, the `Reservation`, claim, arming and safety-limit schemas and the stable error codes. `contracts/openapi/v1/server.full.openapi.json` is a copy of the openapi that the server generates from its routes; the typed slice never invents a route the full copy does not have.
+- `conformance/server-routes/cases.json` holds the request, invalid-request, error and response cases. `conformance/server-routes/cases_v2.json` does the same for blocks 2 to 5 (revision, `If-Match`, the table command, the audit record and the `claims` message). The Python, TypeScript, Go and Rust tests replay the same files (the stop, sign-in and sequence cases are in `cases_stop.json`), so the four clients build the same requests and tell the same errors apart. The Python tests also check every route against both OpenAPI documents, the body fields against the typed slice, the controller-id pattern against the client and that the stable codes are documented.
 - The server's generated copy lists only `ttlMs`, `force` and `reason` for `claim` and does not list `controllerId` there; the typed slice does, because the server reads it.
 
 ## Time limits, redirects and answers that cannot be read
 
 - The Python, TypeScript and Go clients give a request 10 seconds and a stop 2 seconds. Python: `urllib_transport(timeout, stop_timeout=...)`; TypeScript: `fetchTransport({ timeoutMs, stopTimeoutMs })`; Go: `NewHTTPClient(timeout)` (the stop limit is `DefaultStopTimeout`). A stop that ran out of time is not confirmed: check the robot.
-- No redirect is followed, and every status that is not a success is an error.
+- No redirect is followed, and every status that is not a success is an error. A success whose body is not JSON is a `ServerResponseError` too (Python, TypeScript).
 - `ServerRequestError` means that nothing was sent. `ServerResponseError` means that the request was sent, and may have been carried out, but the answer could not be read.

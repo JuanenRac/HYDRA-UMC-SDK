@@ -6835,9 +6835,9 @@ class HydraServerClient(private val transport: HydraTransport) {
         return Unit
     }
 
-    /** POST /api/integrations/test-connection (access: user) */
+    /** POST /api/integrations/test-connection (access: admin) */
     suspend fun postIntegrationsTestConnection(body: HydraPostIntegrationsTestConnectionBody): HydraReachable {
-        val raw = transport.send(HydraRequest("POST", "/api/integrations/test-connection", emptyMap(), body.toJson(), "user"))
+        val raw = transport.send(HydraRequest("POST", "/api/integrations/test-connection", emptyMap(), body.toJson(), "admin"))
         return HydraReachable.fromJson(hydraMap(raw))
     }
 

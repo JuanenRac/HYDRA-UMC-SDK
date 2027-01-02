@@ -107,11 +107,23 @@ from .server_api import (
     ServerClient,
     ServerRequestError,
     ServerResponseError,
+    GlobalStopLatchedError,
+    RobotDisabledError,
+    Session,
+    StaleSequenceError,
+    StopAllResult,
+    StopReleaseResult,
     parse_api_error,
 )
 from .validation import ContractValidationError, validate
 
 __all__ = [
+    "GlobalStopLatchedError",
+    "RobotDisabledError",
+    "Session",
+    "StaleSequenceError",
+    "StopAllResult",
+    "StopReleaseResult",
     "POSE_FRAMES",
     "TWIN_STATE_SOURCES",
     "ROBOT_STATES",

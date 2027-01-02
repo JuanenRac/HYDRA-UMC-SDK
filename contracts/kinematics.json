@@ -3,6 +3,7 @@
   "note": "One source for the joint ranges, the home pose and, where it is known, the chain of each robot model. Angles of limits and home are in degrees; a chain is a list of joints as a URDF states them (the offset in meters from the parent, the rotation in radians, the axis), with the numbers it was built from. A model that is not listed uses the generic range of -180 to 180.",
   "models": {
     "Parol6 (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -97.4,
@@ -39,6 +40,7 @@
       }
     },
     "Faze4 (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -75,6 +77,7 @@
       }
     },
     "AR3 (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -111,6 +114,7 @@
       }
     },
     "AR4 (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -170,
@@ -147,6 +151,7 @@
       }
     },
     "UR3e (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -360,
@@ -183,6 +188,7 @@
       }
     },
     "UR5e (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -360,
@@ -219,6 +225,7 @@
       }
     },
     "UR10e (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -360,
@@ -255,6 +262,7 @@
       }
     },
     "UR16e (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -360,
@@ -291,6 +299,7 @@
       }
     },
     "UR20 (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -360,
@@ -327,6 +336,7 @@
       }
     },
     "xArm6 (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -360,
@@ -363,6 +373,7 @@
       }
     },
     "Lite 6 (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -360,
@@ -399,6 +410,7 @@
       }
     },
     "e.DO (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -435,6 +447,7 @@
       }
     },
     "Gen3 Lite (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -154.1,
@@ -471,6 +484,7 @@
       }
     },
     "M-710iC (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -507,6 +521,7 @@
       }
     },
     "SO-ARM100 (5-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -543,6 +558,7 @@
       }
     },
     "Gen2 (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -579,6 +595,7 @@
       }
     },
     "PiPER (6-DOF)": {
+      "limitsSource": "unverified",
       "limits": {
         "j1": [
           -150,
@@ -615,6 +632,7 @@
       }
     },
     "Z1 (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -651,6 +669,7 @@
       }
     },
     "ViperX 300 (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -687,6 +706,7 @@
       }
     },
     "WidowX 250 (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -723,6 +743,7 @@
       }
     },
     "Koch v1.1 (5-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -759,6 +780,7 @@
       }
     },
     "UR3 (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -912,6 +934,7 @@
       }
     },
     "UR5 (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,
@@ -1065,6 +1088,7 @@
       }
     },
     "UR10 (6-DOF)": {
+      "limitsSource": "placeholder",
       "limits": {
         "j1": [
           -180,

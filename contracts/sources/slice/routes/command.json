@@ -155,11 +155,18 @@
             }
           },
           "409": {
-            "description": "A robot this command would move is claimed by another account (`other-account`), by another controller of your account (`other-controller`) or by a controller you did not name (`controller-id-required`). `stop` is never blocked.",
+            "description": "A robot this command would move is claimed by another account (`other-account`), by another controller of your account (`other-controller`) or by a controller you did not name (`controller-id-required`). `stop` is never blocked. Or the motion command is older than one already received (`stale-sequence`, with `lastSeq`).",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReservationConflict"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReservationConflict"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -185,7 +192,7 @@
             }
           },
           "423": {
-            "description": "The robot is disabled (`robot-disabled`): only `stop`, `disable` and `enable` work on it until it is enabled again.",
+            "description": "The robot is disabled (`robot-disabled`): only `stop`, `disable` and `enable` work on it until it is enabled again. Or the global stop is on (`global-stop-latched`): nothing moves until an administrator releases it.",
             "content": {
               "application/json": {
                 "schema": {

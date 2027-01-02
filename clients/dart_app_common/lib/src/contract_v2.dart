@@ -260,7 +260,7 @@ class AuditRecord {
   AuditRecord._();
 
   /// The types of line the server writes (the filter of the screen).
-  static const List<String> types = ['claim', 'force-claim', 'release', 'force-release', 'jog-arm', 'safety-limits', 'stop-all'];
+  static const List<String> types = ['claim', 'force-claim', 'release', 'force-release', 'jog-arm', 'safety-limits', 'stop-all', 'stop-all-release', 'robot-command', 'robot-motion'];
 
   /// The sizes of the window of lines the screen offers (the server gives 1 to 1000).
   static const List<int> limits = [50, 100, 250, 1000];
@@ -454,7 +454,11 @@ class AuditRecord {
   static String query({int? limit, String? type, Object? robotId, bool verify = false, String? format}) {
     final pairs = <String>[];
     if (limit != null) pairs.add('limit=${limit.clamp(1, 1000)}');
-    if (type != null && types.contains(type)) pairs.add('type=$type');
+    if (type != null) {
+      // a type this list does not know yet is still asked for: ignoring it would answer with every line
+      if (!RegExp(r'^[A-Za-z0-9._-]{1,40}$').hasMatch(type)) throw ArgumentError.value(type, 'type', 'not a plain name');
+      pairs.add('type=$type');
+    }
     if (robotId != null) pairs.add('robotId=${Uri.encodeQueryComponent('$robotId')}');
     if (verify) pairs.add('verify=1');
     if (format != null && format.isNotEmpty) pairs.add('format=$format');

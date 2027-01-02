@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # =============================================================================
-# HYDRA-UMC-SDK - Example: P07's own acceptance criterion, end to end
+# HYDRA-UMC-SDK - Example: The first failure, end to end
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
